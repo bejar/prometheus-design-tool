@@ -1,11 +1,6 @@
-import {
-  ARTIFACT_LABELS,
-  PHASE_DESCRIPTIONS,
-  PHASE_LABELS,
-  collectArtifacts,
-  type Project,
-  type SpecificationKind
-} from '@prometheus/core'
+import { useTranslation } from 'react-i18next'
+import { collectArtifacts, type Project, type SpecificationKind } from '@prometheus/core'
+import { useLabels } from '../hooks/useLabels'
 import { useProjectStore } from '../store/projectStore'
 import { ArtifactTable } from './ArtifactTable'
 import { GoalDiagram } from './GoalDiagram'
@@ -23,6 +18,8 @@ const SPECIFICATION_KINDS: SpecificationKind[] = [
 ]
 
 export function SpecificationOverview({ project }: { project: Project }) {
+  const { t } = useTranslation()
+  const labels = useLabels()
   const tab = useProjectStore((state) => state.specificationTab)
   const setTab = useProjectStore((state) => state.setSpecificationTab)
   const createArtifact = useProjectStore((state) => state.createArtifact)
@@ -34,11 +31,13 @@ export function SpecificationOverview({ project }: { project: Project }) {
     <div className="phase-overview">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Phase</p>
-          <h1>{PHASE_LABELS.specification}</h1>
-          <p className="page-subtitle">{PHASE_DESCRIPTIONS.specification}</p>
+          <p className="eyebrow">{t('common.phase')}</p>
+          <h1>{labels.phase('specification')}</h1>
+          <p className="page-subtitle">{labels.phaseDescription('specification')}</p>
         </div>
-        <span className="phase-count">{artifacts.length} artifacts</span>
+        <span className="phase-count">
+          {t('common.artifactsCount', { count: artifacts.length })}
+        </span>
       </header>
 
       <div className="phase-toolbar">
@@ -50,7 +49,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'artifacts' ? 'is-active' : ''}`}
             onClick={() => setTab('artifacts')}
           >
-            Artifacts
+            {t('tabs.artifacts')}
           </button>
           <button
             type="button"
@@ -59,7 +58,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'scenarioHierarchy' ? 'is-active' : ''}`}
             onClick={() => setTab('scenarioHierarchy')}
           >
-            Scenario hierarchy
+            {t('tabs.scenarioHierarchy')}
           </button>
           <button
             type="button"
@@ -68,7 +67,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'goalDiagram' ? 'is-active' : ''}`}
             onClick={() => setTab('goalDiagram')}
           >
-            Goal diagram
+            {t('tabs.goalDiagram')}
           </button>
           <button
             type="button"
@@ -77,7 +76,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'roleDiagram' ? 'is-active' : ''}`}
             onClick={() => setTab('roleDiagram')}
           >
-            Role diagram
+            {t('tabs.roleDiagram')}
           </button>
         </div>
 
@@ -90,7 +89,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
                 className="button button-outline button-small"
                 onClick={() => createArtifact(kind)}
               >
-                + {ARTIFACT_LABELS[kind].singular}
+                + {labels.artifact(kind)}
               </button>
             ))
           ) : tab === 'goalDiagram' ? (
@@ -99,7 +98,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
               className="button button-outline button-small"
               onClick={() => createArtifact('goal')}
             >
-              + Goal
+              + {labels.artifact('goal')}
             </button>
           ) : tab === 'scenarioHierarchy' ? (
             <button
@@ -107,7 +106,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
               className="button button-outline button-small"
               onClick={() => createArtifact('scenario')}
             >
-              + Scenario
+              + {labels.artifact('scenario')}
             </button>
           ) : (
             <button
@@ -115,7 +114,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
               className="button button-outline button-small"
               onClick={() => createArtifact('role')}
             >
-              + Role
+              + {labels.artifact('role')}
             </button>
           )}
         </div>

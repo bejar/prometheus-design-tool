@@ -6,6 +6,7 @@ import {
   flattenScenarioForest,
   type Project
 } from '@prometheus/core'
+import { translate, type Locale } from '@prometheus/i18n'
 import { diagramExports } from './diagrams'
 
 export interface LatexDiagramAsset {
@@ -158,13 +159,17 @@ ${execution}
 `
 }
 
-function specificationSection(project: Project, figure: (id: string, caption: string) => string): string {
+function specificationSection(
+  project: Project,
+  figure: (id: string, caption: string) => string,
+  locale: Locale
+): string {
   const specification = project.specification
   const scenarioOrder = flattenScenarioForest(
     buildScenarioForest(specification.scenarios)
   )
 
-  return `\\section{System Specification}
+  return `\\section{${translate(locale, 'reportSections.specification')}}
 
 \\subsection{Goals}
 ${table(
@@ -264,7 +269,11 @@ ${figure('role-diagram', 'Role associations')}
 `
 }
 
-function architectureSection(project: Project, figure: (id: string, caption: string) => string): string {
+function architectureSection(
+  project: Project,
+  figure: (id: string, caption: string) => string,
+  locale: Locale
+): string {
   const architecture = project.architecture
   const protocols = architecture.protocols
     .map(
@@ -292,7 +301,7 @@ ${figure(`protocol-${protocol.id}`, `Message sequence for ${protocol.id}`)}`
     )
     .join('\n')
 
-  return `\\section{Architectural Design}
+  return `\\section{${translate(locale, 'reportSections.architecture')}}
 
 \\subsection{Agent Types}
 ${table(
@@ -347,7 +356,11 @@ ${figure('data-coupling', 'Data coupling')}
 `
 }
 
-function detailedDesignSection(project: Project, figure: (id: string, caption: string) => string): string {
+function detailedDesignSection(
+  project: Project,
+  figure: (id: string, caption: string) => string,
+  locale: Locale
+): string {
   const detailed = project.detailedDesign
 
   const planBlocks = detailed.plans
@@ -379,7 +392,7 @@ ${plan.body ? `\\textbf{Plan body:}\n\\begin{verbatim}\n${plan.body}\n\\end{verb
     })
     .join('\n')
 
-  return `\\section{Detailed Design}
+  return `\\section{${translate(locale, 'reportSections.detailedDesign')}}
 
 \\subsection{Capabilities}
 ${table(
@@ -443,7 +456,7 @@ ${figure('plan-diagram', 'Plan diagram')}
 `
 }
 
-function traceabilitySection(project: Project): string {
+function traceabilitySection(project: Project, locale: Locale): string {
   const scenarios = project.specification.scenarios
   const agents = project.architecture.agents
   const plans = project.detailedDesign.plans
@@ -473,7 +486,7 @@ function traceabilitySection(project: Project): string {
   })
 
   return `\\begin{landscape}
-\\section{Traceability Matrix}
+\\section{${translate(locale, 'reportSections.traceability')}}
 
 \\subsection{Goals}
 ${table(
@@ -576,7 +589,10 @@ ${table(
 `
 }
 
-export function generateLatexReport(project: Project): LatexReport {
+export function generateLatexReport(
+  project: Project,
+  locale: Locale = 'en'
+): LatexReport {
   const diagrams: LatexDiagramAsset[] = diagramExports(project).map((diagram) => ({
     id: diagram.id,
     label: diagram.label,
@@ -614,7 +630,7 @@ export function generateLatexReport(project: Project): LatexReport {
 \\usepackage{pdflscape}
 \\setlength{\\parindent}{0pt}
 \\setlength{\\parskip}{4pt}
-\\title{Full Design Report \\\\ \\large ${latexText(project.metadata.name)}}
+\\title{${latexText(translate(locale, 'reportTitles.full'))} \\\\ \\large ${latexText(project.metadata.name)}}
 \\author{${authors}}
 \\date{${latexText(project.metadata.updatedAt.slice(0, 10))}}
 \\begin{document}
@@ -622,10 +638,10 @@ export function generateLatexReport(project: Project): LatexReport {
 \\tableofcontents
 \\newpage
 
-${specificationSection(project, figure)}
-${architectureSection(project, figure)}
-${detailedDesignSection(project, figure)}
-${traceabilitySection(project)}
+${specificationSection(project, figure, locale)}
+${architectureSection(project, figure, locale)}
+${detailedDesignSection(project, figure, locale)}
+${traceabilitySection(project, locale)}
 
 \\end{document}
 `

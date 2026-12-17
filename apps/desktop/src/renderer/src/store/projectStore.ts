@@ -114,26 +114,12 @@ function touchProject(project: Project): Project {
   }
 }
 
-function migrationMessage(from: number): string {
-  if (from === 1) {
-    return 'Project migrated from schema v1. Legacy percept/action text is preserved for manual re-linking; role associations were derived from existing scenarios where possible.'
+function migrationIssue(from: number): ProjectIssue {
+  return {
+    ...makeIssue('', 'schemaVersion', 'info', { ruleId: 'migration' }),
+    messageKey: 'migration.notice',
+    params: { version: from }
   }
-  if (from === 2) {
-    return 'Project migrated from schema v2. Role associations were derived from existing scenarios.'
-  }
-  if (from === 3) {
-    return 'Project migrated from schema v3. Diagram layouts will be generated on first open.'
-  }
-  if (from === 4) {
-    return 'Project migrated from schema v4. The role diagram layout will be generated on first open.'
-  }
-  if (from === 5) {
-    return 'Project migrated from schema v5. Existing scenarios remain top-level; sub-scenarios can be added from the scenario view.'
-  }
-  if (from === 6) {
-    return 'Project migrated from schema v6. Functionality data was merged into scenarios and plans now link to those scenarios.'
-  }
-  return 'Project migrated from schema v7. Data-source artifacts, role links and the data-coupling diagram layout were added.'
 }
 
 export const useProjectStore = create<ProjectStore>((set, get) => ({
@@ -174,9 +160,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       project: parsed.project,
       filePath: null,
       dirty: true,
-      issues: parsed.migratedFrom
-        ? [makeIssue(migrationMessage(parsed.migratedFrom), 'schemaVersion', 'info')]
-        : [],
+      issues: parsed.migratedFrom ? [migrationIssue(parsed.migratedFrom)] : [],
       view: 'project',
       selectedArtifactId: null,
       specificationTab: 'artifacts',
@@ -207,9 +191,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
         project: parsed.project,
         filePath: result.filePath,
         dirty: false,
-        issues: parsed.migratedFrom
-          ? [makeIssue(migrationMessage(parsed.migratedFrom), 'schemaVersion', 'info')]
-          : [],
+        issues: parsed.migratedFrom ? [migrationIssue(parsed.migratedFrom)] : [],
         view: 'project',
         selectedArtifactId: null,
         specificationTab: 'artifacts',

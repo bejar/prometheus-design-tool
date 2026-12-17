@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Internationalisation foundation: shared `@prometheus/i18n` resources for English, Spanish and Catalan, an i18next UI setup with a persisted language selector, translated migration notices, locale-aware report titles and section headings, translated validation messages keyed by rule ID, and an `en-XA` pseudo-locale check. Full string extraction from every editor and report remains in progress.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

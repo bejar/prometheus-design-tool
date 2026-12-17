@@ -1,10 +1,6 @@
-import {
-  ARTIFACT_LABELS,
-  PHASE_DESCRIPTIONS,
-  PHASE_LABELS,
-  collectArtifacts,
-  type Project
-} from '@prometheus/core'
+import { useTranslation } from 'react-i18next'
+import { collectArtifacts, type Project } from '@prometheus/core'
+import { useLabels } from '../hooks/useLabels'
 import { useProjectStore } from '../store/projectStore'
 import { ArtifactTable } from './ArtifactTable'
 import { PlanDiagram } from './diagrams/PlanDiagram'
@@ -12,6 +8,8 @@ import { PlanDiagram } from './diagrams/PlanDiagram'
 const DETAILED_KINDS = ['capability', 'belief', 'event', 'plan', 'planMessage'] as const
 
 export function DetailedDesignOverview({ project }: { project: Project }) {
+  const { t } = useTranslation()
+  const labels = useLabels()
   const tab = useProjectStore((state) => state.detailedDesignTab)
   const setTab = useProjectStore((state) => state.setDetailedDesignTab)
   const createArtifact = useProjectStore((state) => state.createArtifact)
@@ -23,11 +21,13 @@ export function DetailedDesignOverview({ project }: { project: Project }) {
     <div className="phase-overview">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Phase</p>
-          <h1>{PHASE_LABELS.detailedDesign}</h1>
-          <p className="page-subtitle">{PHASE_DESCRIPTIONS.detailedDesign}</p>
+          <p className="eyebrow">{t('common.phase')}</p>
+          <h1>{labels.phase('detailedDesign')}</h1>
+          <p className="page-subtitle">{labels.phaseDescription('detailedDesign')}</p>
         </div>
-        <span className="phase-count">{artifacts.length} artifacts</span>
+        <span className="phase-count">
+          {t('common.artifactsCount', { count: artifacts.length })}
+        </span>
       </header>
 
       <div className="phase-toolbar">
@@ -39,7 +39,7 @@ export function DetailedDesignOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'artifacts' ? 'is-active' : ''}`}
             onClick={() => setTab('artifacts')}
           >
-            Artifacts
+            {t('tabs.artifacts')}
           </button>
           <button
             type="button"
@@ -48,7 +48,7 @@ export function DetailedDesignOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'planDiagram' ? 'is-active' : ''}`}
             onClick={() => setTab('planDiagram')}
           >
-            Plan diagram
+            {t('tabs.planDiagram')}
           </button>
         </div>
 
@@ -61,7 +61,7 @@ export function DetailedDesignOverview({ project }: { project: Project }) {
                 className="button button-outline button-small"
                 onClick={() => createArtifact(kind)}
               >
-                + {ARTIFACT_LABELS[kind].singular}
+                + {labels.artifact(kind)}
               </button>
             ))
           ) : (
@@ -70,7 +70,7 @@ export function DetailedDesignOverview({ project }: { project: Project }) {
               className="button button-outline button-small"
               onClick={() => createArtifact('plan')}
             >
-              + Plan
+              + {labels.artifact('plan')}
             </button>
           )}
         </div>

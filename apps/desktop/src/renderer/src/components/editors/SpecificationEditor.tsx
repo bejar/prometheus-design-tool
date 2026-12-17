@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ARTIFACT_LABELS,
   scenarioAncestors,
@@ -44,6 +45,7 @@ function goalDescendants(goals: Goal[], goalId: string): Set<string> {
 }
 
 function GoalForm({ project, goal }: { project: Project; goal: Goal }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const blocked = goalDescendants(project.specification.goals, goal.id)
   const parentOptions = [
@@ -59,14 +61,14 @@ function GoalForm({ project, goal }: { project: Project; goal: Goal }) {
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={goal.name}
           onChange={(name) => update('goal', goal.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={goal.description}
           onChange={(description) => update('goal', goal.id, { description })}
         />

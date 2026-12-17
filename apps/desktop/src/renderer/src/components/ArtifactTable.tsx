@@ -1,4 +1,6 @@
-import { ARTIFACT_LABELS, type ArtifactRef } from '@prometheus/core'
+import { useTranslation } from 'react-i18next'
+import type { ArtifactRef } from '@prometheus/core'
+import { useLabels } from '../hooks/useLabels'
 import { useProjectStore } from '../store/projectStore'
 
 export function ArtifactTable({
@@ -8,13 +10,15 @@ export function ArtifactTable({
   artifacts: ArtifactRef[]
   emptyMessage?: string
 }) {
+  const { t } = useTranslation()
+  const labels = useLabels()
   const selectArtifact = useProjectStore((state) => state.selectArtifact)
 
   if (artifacts.length === 0) {
     return (
       <div className="card empty-card">
-        <h2>No artifacts yet</h2>
-        <p>{emptyMessage ?? 'Create an artifact to get started.'}</p>
+        <h2>{t('navigator.noArtifacts')}</h2>
+        <p>{emptyMessage ?? t('navigator.noArtifacts')}</p>
       </div>
     )
   }
@@ -36,7 +40,7 @@ export function ArtifactTable({
               <td>
                 <code>{artifact.id}</code>
               </td>
-              <td>{ARTIFACT_LABELS[artifact.kind].singular}</td>
+              <td>{labels.artifact(artifact.kind)}</td>
               <td>
                 <button
                   type="button"

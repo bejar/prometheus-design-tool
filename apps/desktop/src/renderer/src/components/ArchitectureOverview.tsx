@@ -1,10 +1,6 @@
-import {
-  ARTIFACT_LABELS,
-  PHASE_DESCRIPTIONS,
-  PHASE_LABELS,
-  collectArtifacts,
-  type Project
-} from '@prometheus/core'
+import { useTranslation } from 'react-i18next'
+import { collectArtifacts, type Project } from '@prometheus/core'
+import { useLabels } from '../hooks/useLabels'
 import { useProjectStore } from '../store/projectStore'
 import { ArtifactTable } from './ArtifactTable'
 import { AcquaintanceDiagram } from './diagrams/AcquaintanceDiagram'
@@ -16,6 +12,8 @@ const ARCHITECTURE_KINDS = ['agentType', 'agent', 'protocol', 'dataSource'] as c
 
 
 export function ArchitectureOverview({ project }: { project: Project }) {
+  const { t } = useTranslation()
+  const labels = useLabels()
   const tab = useProjectStore((state) => state.architectureTab)
   const setTab = useProjectStore((state) => state.setArchitectureTab)
   const createArtifact = useProjectStore((state) => state.createArtifact)
@@ -27,11 +25,13 @@ export function ArchitectureOverview({ project }: { project: Project }) {
     <div className="phase-overview">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Phase</p>
-          <h1>{PHASE_LABELS.architecture}</h1>
-          <p className="page-subtitle">{PHASE_DESCRIPTIONS.architecture}</p>
+          <p className="eyebrow">{t('common.phase')}</p>
+          <h1>{labels.phase('architecture')}</h1>
+          <p className="page-subtitle">{labels.phaseDescription('architecture')}</p>
         </div>
-        <span className="phase-count">{artifacts.length} artifacts</span>
+        <span className="phase-count">
+          {t('common.artifactsCount', { count: artifacts.length })}
+        </span>
       </header>
 
       <div className="phase-toolbar">
@@ -43,7 +43,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'artifacts' ? 'is-active' : ''}`}
             onClick={() => setTab('artifacts')}
           >
-            Artifacts
+            {t('tabs.artifacts')}
           </button>
           <button
             type="button"
@@ -52,7 +52,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'systemOverview' ? 'is-active' : ''}`}
             onClick={() => setTab('systemOverview')}
           >
-            System overview
+            {t('tabs.systemOverview')}
           </button>
           <button
             type="button"
@@ -61,7 +61,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'acquaintance' ? 'is-active' : ''}`}
             onClick={() => setTab('acquaintance')}
           >
-            Acquaintance
+            {t('tabs.acquaintance')}
           </button>
           <button
             type="button"
@@ -70,7 +70,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'dataCoupling' ? 'is-active' : ''}`}
             onClick={() => setTab('dataCoupling')}
           >
-            Data coupling
+            {t('tabs.dataCoupling')}
           </button>
           <button
             type="button"
@@ -79,7 +79,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
             className={`tab ${tab === 'agentRole' ? 'is-active' : ''}`}
             onClick={() => setTab('agentRole')}
           >
-            Agent–role grouping
+            {t('tabs.agentRole')}
           </button>
         </div>
 
@@ -92,7 +92,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
                 className="button button-outline button-small"
                 onClick={() => createArtifact(kind)}
               >
-                + {ARTIFACT_LABELS[kind].singular}
+                + {labels.artifact(kind)}
               </button>
             ))
           ) : tab === 'dataCoupling' ? (
@@ -101,7 +101,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
               className="button button-outline button-small"
               onClick={() => createArtifact('dataSource')}
             >
-              + Data source
+              + {labels.artifact('dataSource')}
             </button>
           ) : tab === 'agentRole' ? (
             <>
@@ -110,14 +110,14 @@ export function ArchitectureOverview({ project }: { project: Project }) {
                 className="button button-outline button-small"
                 onClick={() => createArtifact('agent')}
               >
-                + Agent
+                + {labels.artifact('agent')}
               </button>
               <button
                 type="button"
                 className="button button-outline button-small"
                 onClick={() => createArtifact('role')}
               >
-                + Role
+                + {labels.artifact('role')}
               </button>
             </>
           ) : (
@@ -126,7 +126,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
               className="button button-outline button-small"
               onClick={() => createArtifact('agent')}
             >
-              + Agent
+              + {labels.artifact('agent')}
             </button>
           )}
         </div>

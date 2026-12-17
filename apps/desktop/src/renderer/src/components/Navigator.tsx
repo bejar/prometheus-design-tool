@@ -1,7 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import {
-  ARTIFACT_LABELS,
   PHASES,
-  PHASE_LABELS,
   collectArtifacts,
   countArtifacts,
   flattenScenarioForest,
@@ -22,6 +21,7 @@ function groupByKind(artifacts: ArtifactRef[]): Array<[ArtifactKind, ArtifactRef
 }
 
 export function Navigator() {
+  const { t } = useTranslation()
   const project = useProjectStore((state) => state.project)
   const view = useProjectStore((state) => state.view)
   const selectedArtifactId = useProjectStore((state) => state.selectedArtifactId)
@@ -31,7 +31,7 @@ export function Navigator() {
   if (!project) {
     return (
       <aside className="navigator">
-        <p className="navigator-empty">Open or create a project to begin.</p>
+        <p className="navigator-empty">{t('navigator.openOrCreate')}</p>
       </aside>
     )
   }
@@ -50,7 +50,7 @@ export function Navigator() {
         <span className="nav-overview-icon" aria-hidden="true">
           ▦
         </span>
-        Project overview
+        {t('navigator.projectOverview')}
       </button>
 
       {PHASES.map((phase) => {
@@ -62,19 +62,19 @@ export function Navigator() {
               className={`nav-phase ${view === phase ? 'is-active' : ''}`}
               onClick={() => setView(phase)}
             >
-              <span>{PHASE_LABELS[phase]}</span>
+              <span>{t(`phases.${phase}.label`)}</span>
               <span className="count-badge">{counts[phase]}</span>
             </button>
 
             {view === phase && (
               <div className="nav-artifacts">
                 {phaseArtifacts.length === 0 && (
-                  <p className="navigator-empty">No artifacts yet.</p>
+                  <p className="navigator-empty">{t('navigator.noArtifacts')}</p>
                 )}
                 {groupByKind(phaseArtifacts).map(([kind, items]) => (
                   <div key={kind} className="nav-group">
                     <h3>
-                      {ARTIFACT_LABELS[kind].plural}
+                      {t(`artifacts.${kind}.many`)}
                       <span>{items.length}</span>
                     </h3>
                     <ul>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   ARTIFACT_LABELS,
   effectiveActionIds,
@@ -29,19 +30,20 @@ import { optionsFor, withNoneOption } from './artifactOptions'
 import { LegacyInterfaceNotice } from './LegacyInterfaceNotice'
 
 function AgentTypeForm({ agentType }: { agentType: AgentType }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={agentType.name}
           onChange={(name) => update('agentType', agentType.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={agentType.description}
           onChange={(description) => update('agentType', agentType.id, { description })}
         />
@@ -51,6 +53,7 @@ function AgentTypeForm({ agentType }: { agentType: AgentType }) {
 }
 
 function AgentForm({ project, agent }: { project: Project; agent: AgentDescriptor }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const roles = rolesForAgent(project, agent)
   const inheritedPerceptions = inheritedPerceptionIds(project, agent)
@@ -73,7 +76,7 @@ function AgentForm({ project, agent }: { project: Project; agent: AgentDescripto
           onChange={(description) => update('agent', agent.id, { description })}
         />
         <SelectField
-          label="Agent type"
+          label={t('fields.agentType')}
           value={agent.agentTypeId ?? ''}
           options={withNoneOption(optionsFor(project, ['agentType']))}
           onChange={(agentTypeId) =>
@@ -83,29 +86,29 @@ function AgentForm({ project, agent }: { project: Project; agent: AgentDescripto
       </section>
 
       <section className="editor-section">
-        <h2>Interface</h2>
+        <h2>{t('editors.interface')}</h2>
         <MultiSelectField
-          label="Roles"
+          label={t('fields.roles')}
           options={optionsFor(project, ['role'])}
           value={agent.roleIds}
           onChange={(roleIds) => update('agent', agent.id, { roleIds })}
         />
         <MultiSelectField
-          label="Direct perceptions"
+          label={t('fields.directPerceptions')}
           options={optionsFor(project, ['perception'])}
           value={agent.perceptionIds}
           onChange={(perceptionIds) => update('agent', agent.id, { perceptionIds })}
         />
         <MultiSelectField
-          label="Direct actions"
+          label={t('fields.directActions')}
           options={optionsFor(project, ['action'])}
           value={agent.actionIds}
           onChange={(actionIds) => update('agent', agent.id, { actionIds })}
         />
         <div className="field">
-          <span className="field-label">Inherited from roles</span>
+          <span className="field-label">{t('editors.inheritedFromRoles')}</span>
           {roles.length === 0 ? (
-            <p className="hint">No roles linked.</p>
+            <p className="hint">{t('editors.noRolesLinked')}</p>
           ) : (
             <ul className="reference-chips">
               {roles.map((role) => (
@@ -117,12 +120,15 @@ function AgentForm({ project, agent }: { project: Project; agent: AgentDescripto
             </ul>
           )}
           <p className="hint">
-            Inherited: {inheritedPerceptions.join(', ') || 'no perceptions'} ·{' '}
-            {inheritedActions.join(', ') || 'no actions'}
+            {t('editors.inherited')}:{' '}
+            {inheritedPerceptions.join(', ') || t('common.none')} ·{' '}
+            {inheritedActions.join(', ') || t('common.none')}
           </p>
           <p className="hint">
-            Effective interface: {effectivePerceptions.length} perceptions,{' '}
-            {effectiveActions.length} actions.
+            {t('editors.effectiveInterface', {
+              perceptions: effectivePerceptions.length,
+              actions: effectiveActions.length
+            })}
           </p>
         </div>
         <LegacyInterfaceNotice

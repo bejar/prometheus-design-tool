@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   ARTIFACT_LABELS,
   agentsForPlan,
@@ -28,24 +29,25 @@ function CapabilityForm({
   project: Project
   capability: Capability
 }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={capability.name}
           onChange={(name) => update('capability', capability.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={capability.description}
           onChange={(description) => update('capability', capability.id, { description })}
         />
         <MultiSelectField
-          label="Agents"
+          label={t('artifacts.agent.many')}
           options={optionsFor(project, ['agent'])}
           value={capability.agentIds}
           onChange={(agentIds) => update('capability', capability.id, { agentIds })}
@@ -56,19 +58,19 @@ function CapabilityForm({
         <h2>Members</h2>
         <div className="form-columns form-columns-3">
           <MultiSelectField
-            label="Plans"
+            label={t('artifacts.plan.many')}
             options={optionsFor(project, ['plan'])}
             value={capability.planIds}
             onChange={(planIds) => update('capability', capability.id, { planIds })}
           />
           <MultiSelectField
-            label="Beliefs"
+            label={t('artifacts.belief.many')}
             options={optionsFor(project, ['belief'])}
             value={capability.beliefIds}
             onChange={(beliefIds) => update('capability', capability.id, { beliefIds })}
           />
           <MultiSelectField
-            label="Events"
+            label={t('artifacts.event.many')}
             options={optionsFor(project, ['event'])}
             value={capability.eventIds}
             onChange={(eventIds) => update('capability', capability.id, { eventIds })}

@@ -12,6 +12,10 @@ export interface ProjectIssue extends IssueLocation {
   /** Dotted path to the offending value, e.g. specification.goals.0.id */
   path: string
   message: string
+  /** Optional translation key for the UI. */
+  messageKey?: string
+  /** Parameters for messageKey interpolation. */
+  params?: Record<string, string | number>
 }
 
 export function makeIssue(

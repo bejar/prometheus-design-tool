@@ -1,4 +1,11 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  LOCALE_LABELS,
+  SUPPORTED_LOCALES,
+  localeFrom,
+  type Locale
+} from '@prometheus/i18n'
 import {
   REPORT_KINDS,
   diagramExports,
@@ -24,14 +31,18 @@ function slug(value: string): string {
 }
 
 export function ReportsDialog({ onClose }: { onClose: () => void }) {
+  const { t, i18n } = useTranslation()
   const project = useProjectStore((state) => state.project)
   const [kind, setKind] = useState<ReportKind>('full')
+  const [reportLocale, setReportLocale] = useState<Locale>(() =>
+    localeFrom(i18n.language)
+  )
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
 
   const report = useMemo(
-    () => (project ? generateReport(project, kind) : null),
-    [project, kind]
+    () => (project ? generateReport(project, kind, reportLocale) : null),
+    [project, kind, reportLocale]
   )
   const diagrams = useMemo(() => (project ? diagramExports(project) : []), [project])
 
@@ -86,7 +97,7 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
     setBusy('latex')
     setNotice(null)
     try {
-      const latexReport = generateLatexReport(project)
+      const latexReport = generateLatexReport(project, reportLocale)
       const assets = []
       for (const diagram of latexReport.diagrams) {
         const png = await svgToPng(diagram.svg, 2)
@@ -125,14 +136,14 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="reports-title">
         <header className="modal-header">
           <div>
-            <p className="eyebrow">Documentation</p>
-            <h2 id="reports-title">Reports &amp; diagram export</h2>
+            <p className="eyebrow">{t('reports.eyebrow')}</p>
+            <h2 id="reports-title">{t('reports.title')}</h2>
           </div>
           <button
             type="button"
             className="icon-button"
             onClick={onClose}
-            aria-label="Close reports dialog"
+            aria-label={t('common.close')}
           >
             ×
           </button>
@@ -140,54 +151,66 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
 
         <div className="modal-body">
           <section className="modal-section">
-            <h3>PDF report</h3>
+            <h3>{t('reports.pdfReport')}</h3>
             <label className="field">
-              <span>Report</span>
+              <span>{t('reports.report')}</span>
               <select
                 value={kind}
                 onChange={(event) => setKind(event.target.value as ReportKind)}
               >
                 {REPORT_KINDS.map((item) => (
                   <option key={item.value} value={item.value}>
-                    {item.label}
+                    {t(`reportTitles.${item.value}`)}
                   </option>
                 ))}
               </select>
             </label>
-            <p className="hint">Sections: {report.sections.join(' · ')}</p>
+            <label className="field">
+              <span>{t('reports.language')}</span>
+              <select
+                value={reportLocale}
+                onChange={(event) =>
+                  setReportLocale(localeFrom(event.target.value))
+                }
+              >
+                {SUPPORTED_LOCALES.map((locale) => (
+                  <option key={locale} value={locale}>
+                    {LOCALE_LABELS[locale]}
+                  </option>
+                ))}
+              </select>
+            </label>
             <p className="hint">
-              The document is generated in English and printed to PDF by Electron.
+              {t('reports.sections', { sections: report.sections.join(' · ') })}
             </p>
+            <p className="hint">{t('reports.pdfHint')}</p>
             <button
               type="button"
               className="button button-primary"
               onClick={() => void exportPdf()}
               disabled={busy !== null}
             >
-              {busy === 'pdf' ? 'Generating PDF…' : 'Export PDF'}
+              {busy === 'pdf' ? t('reports.generatingPdf') : t('reports.exportPdf')}
             </button>
           </section>
 
           <section className="modal-section">
-            <h3>LaTeX bundle</h3>
-            <p className="hint">
-              Exports the full design report as <code>report.tex</code> with every diagram
-              converted to a 2× PNG under <code>diagrams/</code>.
-            </p>
+            <h3>{t('reports.latexBundle')}</h3>
+            <p className="hint">{t('reports.latexHint')}</p>
             <button
               type="button"
               className="button button-outline"
               onClick={() => void exportLatex()}
               disabled={busy !== null}
             >
-              {busy === 'latex' ? 'Preparing LaTeX…' : 'Export full report as LaTeX'}
+              {busy === 'latex' ? t('reports.preparingLatex') : t('reports.exportLatex')}
             </button>
           </section>
 
           <section className="modal-section">
-            <h3>Diagram export</h3>
+            <h3>{t('reports.diagramExport')}</h3>
             {diagrams.length === 0 ? (
-              <p className="hint">No diagrams are available for this project yet.</p>
+              <p className="hint">{t('reports.noDiagrams')}</p>
             ) : (
               <ul className="export-list">
                 {diagrams.map((diagram) => (
@@ -202,7 +225,9 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
                       onClick={() => void exportDiagram(diagram)}
                       disabled={busy !== null}
                     >
-                      {busy === diagram.id ? 'Saving…' : 'Save SVG'}
+                      {busy === diagram.id
+                        ? t('reports.saving')
+                        : t('reports.saveSvg')}
                     </button>
                   </li>
                 ))}

@@ -4,6 +4,7 @@ import {
   effectiveActionIds,
   effectivePerceptionIds
 } from '@prometheus/core'
+import { translate, type Locale } from '@prometheus/i18n'
 import type {
   DataDescriptor,
   Plan,
@@ -45,14 +46,6 @@ interface ReportSection {
   id: string
   title: string
   body: string
-}
-
-const REPORT_TITLES: Record<ReportKind, string> = {
-  full: 'Full Design Document',
-  specification: 'System Specification',
-  architecture: 'Architectural Design',
-  detailedDesign: 'Detailed Design',
-  traceability: 'Traceability Matrix'
 }
 
 const REPORT_FILE_SUFFIX: Record<ReportKind, string> = {
@@ -218,7 +211,7 @@ ${table(
 </div>`
 }
 
-function specificationSection(project: Project): ReportSection {
+function specificationSection(project: Project, locale: Locale): ReportSection {
   const { goals, scenarios, roles, perceptions, actions, actors, data } =
     project.specification
 
@@ -311,7 +304,11 @@ function specificationSection(project: Project): ReportSection {
       : '<p class="muted">No data descriptors.</p>'
   ].join('\n')
 
-  return { id: 'specification', title: 'System Specification', body }
+  return {
+    id: 'specification',
+    title: translate(locale, 'reportSections.specification'),
+    body
+  }
 }
 
 function protocolBlock(project: Project, protocol: Protocol): string {
@@ -342,7 +339,7 @@ ${figure(
 </div>`
 }
 
-function architectureSection(project: Project): ReportSection {
+function architectureSection(project: Project, locale: Locale): ReportSection {
   const { agentTypes, agents, protocols, dataSources } = project.architecture
 
   const body = [
@@ -423,7 +420,11 @@ function architectureSection(project: Project): ReportSection {
     figure(acquaintanceDiagramSvg(project), 'Agent acquaintance derived from protocol messages')
   ].join('\n')
 
-  return { id: 'architecture', title: 'Architectural Design', body }
+  return {
+    id: 'architecture',
+    title: translate(locale, 'reportSections.architecture'),
+    body
+  }
 }
 
 function planBlock(project: Project, plan: Plan): string {
@@ -455,7 +456,7 @@ ${plan.body ? `<h5>Plan body</h5><pre>${escapeXml(plan.body)}</pre>` : ''}
 </div>`
 }
 
-function detailedDesignSection(project: Project): ReportSection {
+function detailedDesignSection(project: Project, locale: Locale): ReportSection {
   const { capabilities, beliefs, events, plans, planMessages } = project.detailedDesign
 
   const body = [
@@ -520,10 +521,14 @@ function detailedDesignSection(project: Project): ReportSection {
     figure(planDiagramSvg(project), 'Plan, event, goal, belief, data and message relationships')
   ].join('\n')
 
-  return { id: 'detailed-design', title: 'Detailed Design', body }
+  return {
+    id: 'detailed-design',
+    title: translate(locale, 'reportSections.detailedDesign'),
+    body
+  }
 }
 
-function traceabilitySection(project: Project): ReportSection {
+function traceabilitySection(project: Project, locale: Locale): ReportSection {
   const scenarios = project.specification.scenarios
   const agents = project.architecture.agents
   const plans = project.detailedDesign.plans
@@ -653,7 +658,11 @@ ${table(
   actionRows
 )}`
 
-  return { id: 'traceability', title: 'Traceability Matrix', body }
+  return {
+    id: 'traceability',
+    title: translate(locale, 'reportSections.traceability'),
+    body
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -837,23 +846,27 @@ function slug(value: string): string {
   )
 }
 
-export function generateReport(project: Project, kind: ReportKind): GeneratedReport {
+export function generateReport(
+  project: Project,
+  kind: ReportKind,
+  locale: Locale = 'en'
+): GeneratedReport {
   const sections: ReportSection[] = []
 
   if (kind === 'full' || kind === 'specification') {
-    sections.push(specificationSection(project))
+    sections.push(specificationSection(project, locale))
   }
   if (kind === 'full' || kind === 'architecture') {
-    sections.push(architectureSection(project))
+    sections.push(architectureSection(project, locale))
   }
   if (kind === 'full' || kind === 'detailedDesign') {
-    sections.push(detailedDesignSection(project))
+    sections.push(detailedDesignSection(project, locale))
   }
   if (kind === 'full' || kind === 'traceability') {
-    sections.push(traceabilitySection(project))
+    sections.push(traceabilitySection(project, locale))
   }
 
-  const title = REPORT_TITLES[kind]
+  const title = translate(locale, `reportTitles.${kind}`)
   const body = sections
     .map(
       (section, index) =>
@@ -865,7 +878,7 @@ ${section.body}
     .join('\n')
 
   const html = `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8" />
 <title>${escapeXml(title)} · ${escapeXml(project.metadata.name)}</title>

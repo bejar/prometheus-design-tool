@@ -1,14 +1,23 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  LOCALE_LABELS,
+  SUPPORTED_LOCALES,
+  localeFrom
+} from '@prometheus/i18n'
+import { setLocale } from '../i18n'
 import { useProjectStore } from '../store/projectStore'
 import { ReportsDialog } from './ReportsDialog'
 
 export function Toolbar() {
   const [reportsOpen, setReportsOpen] = useState(false)
+  const { t, i18n } = useTranslation()
   const project = useProjectStore((state) => state.project)
   const busy = useProjectStore((state) => state.busy)
   const newProject = useProjectStore((state) => state.newProject)
   const openProject = useProjectStore((state) => state.openProject)
   const saveProject = useProjectStore((state) => state.saveProject)
+  const currentLocale = localeFrom(i18n.language)
 
   return (
     <>
@@ -18,14 +27,27 @@ export function Toolbar() {
             P
           </span>
           <div className="brand-text">
-            <strong>Prometheus</strong>
-            <span>Design Tool</span>
+            <strong>{t('app.name')}</strong>
+            <span>{t('app.subtitle')}</span>
           </div>
         </div>
 
         <nav className="toolbar-actions" aria-label="Project actions">
+          <label className="toolbar-language">
+            <span>{t('toolbar.language')}</span>
+            <select
+              value={currentLocale}
+              onChange={(event) => setLocale(localeFrom(event.target.value))}
+            >
+              {SUPPORTED_LOCALES.map((locale) => (
+                <option key={locale} value={locale}>
+                  {LOCALE_LABELS[locale]}
+                </option>
+              ))}
+            </select>
+          </label>
           <button type="button" className="button button-ghost" onClick={newProject}>
-            New
+            {t('toolbar.new')}
           </button>
           <button
             type="button"
@@ -33,7 +55,7 @@ export function Toolbar() {
             onClick={() => void openProject()}
             disabled={busy}
           >
-            Open…
+            {t('toolbar.open')}
           </button>
           <button
             type="button"
@@ -41,7 +63,7 @@ export function Toolbar() {
             onClick={() => void saveProject(false)}
             disabled={!project || busy}
           >
-            Save
+            {t('toolbar.save')}
           </button>
           <button
             type="button"
@@ -49,7 +71,7 @@ export function Toolbar() {
             onClick={() => void saveProject(true)}
             disabled={!project || busy}
           >
-            Save As…
+            {t('toolbar.saveAs')}
           </button>
           <button
             type="button"
@@ -57,7 +79,7 @@ export function Toolbar() {
             onClick={() => setReportsOpen(true)}
             disabled={!project || busy}
           >
-            Reports
+            {t('toolbar.reports')}
           </button>
         </nav>
       </header>

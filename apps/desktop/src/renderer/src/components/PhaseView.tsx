@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
-  ARTIFACT_LABELS,
   PHASES,
-  PHASE_DESCRIPTIONS,
-  PHASE_LABELS,
   collectArtifacts,
   countArtifacts,
   findArtifact,
@@ -11,6 +9,7 @@ import {
   type Phase,
   type Project
 } from '@prometheus/core'
+import { useLabels } from '../hooks/useLabels'
 import { useProjectStore } from '../store/projectStore'
 import { ArchitectureOverview } from './ArchitectureOverview'
 import { ArtifactTable } from './ArtifactTable'
@@ -49,6 +48,7 @@ function renderValue(value: unknown): ReactNode {
 }
 
 function EmptyState() {
+  const { t } = useTranslation()
   const newProject = useProjectStore((state) => state.newProject)
   const loadExample = useProjectStore((state) => state.loadExample)
   const openProject = useProjectStore((state) => state.openProject)
@@ -58,35 +58,32 @@ function EmptyState() {
       <span className="empty-mark" aria-hidden="true">
         P
       </span>
-      <p className="eyebrow">Prometheus methodology</p>
-      <h1>Design your multi-agent system</h1>
-      <p className="empty-copy">
-        Capture the specification, architectural design and detailed design of a multi-agent
-        system, with the artifacts and diagrams defined by the Prometheus methodology.
-      </p>
+      <p className="eyebrow">{t('empty.eyebrow')}</p>
+      <h1>{t('empty.title')}</h1>
+      <p className="empty-copy">{t('empty.copy')}</p>
       <div className="empty-actions">
         <button type="button" className="button button-primary" onClick={newProject}>
-          New project
+          {t('empty.new')}
         </button>
         <button type="button" className="button button-outline" onClick={loadExample}>
-          Open example
+          {t('empty.example')}
         </button>
         <button
           type="button"
           className="button button-outline"
           onClick={() => void openProject()}
         >
-          Open project…
+          {t('empty.open')}
         </button>
       </div>
-      <p className="empty-hint">
-        The example is a small smart-library system covering all three Prometheus phases.
-      </p>
+      <p className="empty-hint">{t('project.exampleHint')}</p>
     </div>
   )
 }
 
 function ProjectOverview({ project }: { project: Project }) {
+  const { t, i18n } = useTranslation()
+  const labels = useLabels()
   const filePath = useProjectStore((state) => state.filePath)
   const dirty = useProjectStore((state) => state.dirty)
   const updateMetadata = useProjectStore((state) => state.updateMetadata)
@@ -98,29 +95,29 @@ function ProjectOverview({ project }: { project: Project }) {
     <div className="overview">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Project overview</p>
+          <p className="eyebrow">{t('project.overview')}</p>
           <h1>{project.metadata.name}</h1>
           <p className="page-subtitle">
-            {project.metadata.description || 'No project description yet.'}
+            {project.metadata.description || t('project.noDescription')}
           </p>
         </div>
         <span className={`save-pill ${dirty ? 'is-dirty' : ''}`}>
-          {dirty ? 'Unsaved changes' : 'Saved'}
+          {dirty ? t('project.unsaved') : t('project.saved')}
         </span>
       </header>
 
       <div className="overview-grid">
         <section className="card">
-          <h2>Project details</h2>
+          <h2>{t('project.details')}</h2>
           <label className="field">
-            <span>Name</span>
+            <span>{t('project.name')}</span>
             <input
               value={project.metadata.name}
               onChange={(event) => updateMetadata({ name: event.target.value })}
             />
           </label>
           <label className="field">
-            <span>Description</span>
+            <span>{t('project.description')}</span>
             <textarea
               rows={4}
               value={project.metadata.description}
@@ -128,45 +125,47 @@ function ProjectOverview({ project }: { project: Project }) {
             />
           </label>
           <label className="field">
-            <span>Course</span>
+            <span>{t('project.course')}</span>
             <input
               value={project.metadata.course}
               onChange={(event) => updateMetadata({ course: event.target.value })}
             />
           </label>
           <div className="metadata-row">
-            <span>Authors</span>
-            <strong>{project.metadata.authors.join(', ') || 'None'}</strong>
+            <span>{t('project.authors')}</span>
+            <strong>
+              {project.metadata.authors.join(', ') || t('common.none')}
+            </strong>
           </div>
           <div className="metadata-row">
-            <span>Version</span>
+            <span>{t('project.version')}</span>
             <strong>{project.metadata.version}</strong>
           </div>
           <div className="metadata-row">
-            <span>Last updated</span>
-            <strong>{new Date(project.metadata.updatedAt).toLocaleString()}</strong>
+            <span>{t('project.lastUpdated')}</span>
+            <strong>
+              {new Date(project.metadata.updatedAt).toLocaleString(i18n.language)}
+            </strong>
           </div>
         </section>
 
         <section className="card">
-          <h2>Phase summary</h2>
+          <h2>{t('project.phaseSummary')}</h2>
           <ul className="summary-list">
             {PHASES.map((phase) => (
               <li key={phase}>
-                <span>{PHASE_LABELS[phase]}</span>
+                <span>{labels.phase(phase)}</span>
                 <strong>{counts[phase]}</strong>
               </li>
             ))}
           </ul>
-          <p className="card-note">
-            Use the navigator to open a phase and inspect its artifacts.
-          </p>
+          <p className="card-note">{t('project.navigatorHint')}</p>
         </section>
 
         <section className="card">
-          <h2>Project file</h2>
+          <h2>{t('project.file')}</h2>
           <p className="file-path" title={filePath ?? undefined}>
-            {filePath ?? 'Not saved yet'}
+            {filePath ?? t('project.notSaved')}
           </p>
           <div className="card-actions">
             <button
@@ -174,33 +173,30 @@ function ProjectOverview({ project }: { project: Project }) {
               className="button button-primary"
               onClick={() => void saveProject(false)}
             >
-              Save
+              {t('project.save')}
             </button>
             <button
               type="button"
               className="button button-outline"
               onClick={() => void saveProject(true)}
             >
-              Save As…
+              {t('project.saveAs')}
             </button>
             <button type="button" className="button button-outline" onClick={loadExample}>
-              Load example
+              {t('project.loadExample')}
             </button>
           </div>
-          <p className="card-note">
-            Projects are stored as plain JSON (<code>.pdproj</code>), which makes them easy to
-            version, review and grade.
-          </p>
+          <p className="card-note">{t('project.fileHint')}</p>
         </section>
       </div>
 
       <section className="guidance-card">
-        <h2>Suggested design flow</h2>
+        <h2>{t('project.suggestedFlow')}</h2>
         <ol>
-          <li>Start with goals and use case scenarios in the system specification.</li>
-          <li>Derive functionalities, then group them into agent types and agents.</li>
-          <li>Design the protocols that connect the agents.</li>
-          <li>Detail beliefs, events, plans and capabilities for each agent.</li>
+          <li>{t('project.flow1')}</li>
+          <li>{t('project.flow2')}</li>
+          <li>{t('project.flow3')}</li>
+          <li>{t('project.flow4')}</li>
         </ol>
       </section>
     </div>
@@ -208,17 +204,21 @@ function ProjectOverview({ project }: { project: Project }) {
 }
 
 function PhaseOverview({ project, phase }: { project: Project; phase: Phase }) {
+  const { t } = useTranslation()
+  const labels = useLabels()
   const artifacts = collectArtifacts(project).filter((artifact) => artifact.phase === phase)
 
   return (
     <div className="phase-overview">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Phase</p>
-          <h1>{PHASE_LABELS[phase]}</h1>
-          <p className="page-subtitle">{PHASE_DESCRIPTIONS[phase]}</p>
+          <p className="eyebrow">{t('common.phase')}</p>
+          <h1>{labels.phase(phase)}</h1>
+          <p className="page-subtitle">{labels.phaseDescription(phase)}</p>
         </div>
-        <span className="phase-count">{artifacts.length} artifacts</span>
+        <span className="phase-count">
+          {t('common.artifactsCount', { count: artifacts.length })}
+        </span>
       </header>
 
       <ArtifactTable
@@ -230,6 +230,8 @@ function PhaseOverview({ project, phase }: { project: Project; phase: Phase }) {
 }
 
 function ArtifactDetail({ artifact, onBack }: { artifact: ArtifactRef; onBack: () => void }) {
+  const { t } = useTranslation()
+  const labels = useLabels()
   const data = artifact.data as Record<string, unknown>
   const entries = Object.entries(data).filter(
     ([key]) => !['id', 'name', 'description'].includes(key)
@@ -238,19 +240,19 @@ function ArtifactDetail({ artifact, onBack }: { artifact: ArtifactRef; onBack: (
   return (
     <article className="artifact-detail">
       <button type="button" className="back-button" onClick={onBack}>
-        ← {PHASE_LABELS[artifact.phase]}
+        ← {labels.phase(artifact.phase)}
       </button>
 
       <header className="detail-header">
         <div>
-          <p className="eyebrow">{ARTIFACT_LABELS[artifact.kind].singular}</p>
+          <p className="eyebrow">{labels.artifact(artifact.kind)}</p>
           <h1>{artifact.name}</h1>
         </div>
         <span className="artifact-id artifact-id-large">{artifact.id}</span>
       </header>
 
       <p className="detail-description">
-        {artifact.description || 'No description yet.'}
+        {artifact.description || t('detail.noDescription')}
       </p>
 
       <dl className="property-grid">

@@ -65,9 +65,14 @@ export function validateDesign(project: Project): ProjectIssue[] {
     severity: IssueSeverity,
     path: string,
     message: string,
-    artifactId?: string
+    artifactId?: string,
+    params?: Record<string, string | number>
   ): void => {
-    issues.push(makeIssue(message, path, severity, { ruleId, artifactId }))
+    issues.push({
+      ...makeIssue(message, path, severity, { ruleId, artifactId }),
+      messageKey: `validation.${ruleId}`,
+      ...(params ? { params } : {})
+    })
   }
 
   const checkRef = (
@@ -78,7 +83,9 @@ export function validateDesign(project: Project): ProjectIssue[] {
     label: string
   ): void => {
     if (!value || known.has(value)) return
-    add('unknown-reference', 'error', path, `${label} ${value} does not exist.`, ownerId)
+    add('unknown-reference', 'error', path, `${label} ${value} does not exist.`, ownerId, {
+      id: value
+    })
   }
 
   const checkRefs = (
@@ -90,7 +97,14 @@ export function validateDesign(project: Project): ProjectIssue[] {
   ): void => {
     for (const value of values) {
       if (!known.has(value)) {
-        add('unknown-reference', 'error', path, `${label} ${value} does not exist.`, ownerId)
+        add(
+          'unknown-reference',
+          'error',
+          path,
+          `${label} ${value} does not exist.`,
+          ownerId,
+          { id: value }
+        )
       }
     }
   }
