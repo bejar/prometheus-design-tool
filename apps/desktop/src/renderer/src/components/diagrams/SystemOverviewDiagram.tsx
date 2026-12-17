@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Background, Controls, MiniMap, ReactFlow, useNodesState, type Edge } from '@xyflow/react'
 import {
   effectiveActionIds,
@@ -75,6 +76,7 @@ async function computeLayout(
 }
 
 export function SystemOverviewDiagram({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const [toggles, setToggles] = useState<CategoryToggles>(DEFAULT_TOGGLES)
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
@@ -408,7 +410,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
             onClick={() => void autoArrange()}
             disabled={busy}
           >
-            {busy ? 'Arranging…' : 'Auto-arrange'}
+            {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
           {toggleItems.map(([key, label]) => (
             <label key={key} className="toggle-chip">
@@ -445,7 +447,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
             agent–data source
           </span>
           <span className="selection-hint">
-            Shift+drag to select · drag a selected node to move the group
+            {t('common.selectionHint')}
           </span>
         </div>
       </div>

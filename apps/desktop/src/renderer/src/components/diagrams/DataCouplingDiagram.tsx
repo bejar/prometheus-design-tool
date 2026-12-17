@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Background, Controls, MiniMap, ReactFlow, useNodesState, type Edge } from '@xyflow/react'
 import type { Project } from '@prometheus/core'
 import { useProjectStore } from '../../store/projectStore'
@@ -32,6 +33,7 @@ async function computeCouplingLayout(
 }
 
 export function DataCouplingDiagram({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const [roleFilter, setRoleFilter] = useState('all')
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
@@ -248,7 +250,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
       <div className="diagram-controls">
         <div className="diagram-controls-left">
           <label className="inline-field">
-            <span>Role</span>
+            <span>{t('artifacts.role.one')}</span>
             <select
               value={roleFilter}
               onChange={(event) => setRoleFilter(event.target.value)}
@@ -267,7 +269,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
             onClick={() => void autoArrange()}
             disabled={busy}
           >
-            {busy ? 'Arranging…' : 'Auto-arrange'}
+            {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
         </div>
 
@@ -281,7 +283,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
             source–data
           </span>
           <span className="selection-hint">
-            Shift+drag to select · drag a selected node to move the group
+            {t('common.selectionHint')}
           </span>
         </div>
       </div>

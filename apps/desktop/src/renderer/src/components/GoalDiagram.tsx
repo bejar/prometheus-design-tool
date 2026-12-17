@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Background,
   Controls,
@@ -58,6 +59,7 @@ function GoalNode({ data, selected }: NodeProps<GoalFlowNode>) {
 const nodeTypes = { goal: GoalNode }
 
 export function GoalDiagram({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const selectArtifact = useProjectStore((state) => state.selectArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
   const replaceDiagramLayout = useProjectStore((state) => state.replaceDiagramLayout)
@@ -224,14 +226,14 @@ export function GoalDiagram({ project }: { project: Project }) {
           onClick={() => void autoArrange()}
           disabled={busy}
         >
-          {busy ? 'Arranging…' : 'Auto-arrange'}
+          {busy ? t('common.arranging') : t('common.autoArrange')}
         </button>
         <span className="hint">
           Drag nodes to adjust. Positions are saved in the project; Auto-arrange
           recomputes them.
         </span>
         <span className="selection-hint">
-          Shift+drag to select · drag a selected node to move the group
+          {t('common.selectionHint')}
         </span>
       </div>
 

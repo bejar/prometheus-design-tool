@@ -150,6 +150,7 @@ function DataSourceForm({
   project: Project
   dataSource: DataSourceDescriptor
 }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const roles = project.specification.roles.filter((role) =>
     role.dataSourceIds.includes(dataSource.id)
@@ -158,21 +159,21 @@ function DataSourceForm({
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={dataSource.name}
           onChange={(name) => update('dataSource', dataSource.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={dataSource.description}
           onChange={(description) =>
             update('dataSource', dataSource.id, { description })
           }
         />
         <SelectField
-          label="Kind"
+          label={t('fields.kind')}
           value={dataSource.kind}
           options={[
             { value: 'database', label: 'Database' },
@@ -228,6 +229,7 @@ function MessageFields({
   project: Project
   message: MessageDescriptor
 }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const agentOptions = withNoneOption(optionsFor(project, ['agent']))
 
@@ -235,19 +237,19 @@ function MessageFields({
     <>
       <div className="form-columns">
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={message.name}
           onChange={(name) => update('message', message.id, { name })}
         />
         <NumberField
-          label="Order"
+          label={t('fields.order')}
           value={message.order}
           onChange={(order) => update('message', message.id, { order })}
         />
       </div>
 
       <TextAreaField
-        label="Description"
+        label={t('fields.description')}
         value={message.description}
         rows={2}
         onChange={(description) => update('message', message.id, { description })}
@@ -255,7 +257,7 @@ function MessageFields({
 
       <div className="form-columns">
         <SelectField
-          label="Sender"
+          label={t('fields.sender')}
           value={message.senderAgentId ?? ''}
           options={agentOptions}
           onChange={(senderAgentId) =>
@@ -263,7 +265,7 @@ function MessageFields({
           }
         />
         <SelectField
-          label="Receiver"
+          label={t('fields.receiver')}
           value={message.receiverAgentId ?? ''}
           options={agentOptions}
           onChange={(receiverAgentId) =>
@@ -273,13 +275,13 @@ function MessageFields({
       </div>
 
       <TextField
-        label="Content"
+        label={t('fields.content')}
         value={message.content}
         onChange={(content) => update('message', message.id, { content })}
       />
 
       <MultiSelectField
-        label="Data in the message"
+        label={t('fields.dataInMessage')}
         options={optionsFor(project, ['data'])}
         value={message.dataIds}
         onChange={(dataIds) => update('message', message.id, { dataIds })}
@@ -289,6 +291,7 @@ function MessageFields({
 }
 
 function ProtocolForm({ project, protocol }: { project: Project; protocol: Protocol }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const createArtifact = useProjectStore((state) => state.createArtifact)
   const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
@@ -297,29 +300,29 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={protocol.name}
           onChange={(name) => update('protocol', protocol.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={protocol.description}
           onChange={(description) => update('protocol', protocol.id, { description })}
         />
       </section>
 
       <section className="editor-section">
-        <h2>Participants</h2>
+        <h2>{t('editors.participants')}</h2>
         <StringListEditor
-          label="Role names"
+          label={t('editors.roleNames')}
           values={protocol.roleNames}
           onChange={(roleNames) => update('protocol', protocol.id, { roleNames })}
           placeholder="Role played in this protocol"
         />
         <MultiSelectField
-          label="Agents"
+          label={t('artifacts.agent.many')}
           options={optionsFor(project, ['agent'])}
           value={protocol.agentIds}
           onChange={(agentIds) => update('protocol', protocol.id, { agentIds })}
@@ -327,7 +330,7 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Messages</h2>
+        <h2>{t('editors.messages')}</h2>
         {messages.length === 0 && <p className="hint">No messages yet.</p>}
         {messages.map((message) => (
           <div className="subcard" key={message.id}>

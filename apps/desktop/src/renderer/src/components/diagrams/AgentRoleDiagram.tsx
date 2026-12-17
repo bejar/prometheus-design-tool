@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Background, Controls, MiniMap, ReactFlow, useNodesState, type Edge } from '@xyflow/react'
 import {
   agentsForRole,
@@ -24,6 +25,7 @@ async function computeAgentRoleLayout(
 }
 
 export function AgentRoleDiagram({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const [agentTypeFilter, setAgentTypeFilter] = useState('all')
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
@@ -246,7 +248,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
       <div className="diagram-controls">
         <div className="diagram-controls-left">
           <label className="inline-field">
-            <span>Agent type</span>
+            <span>{t('fields.agentType')}</span>
             <select
               value={agentTypeFilter}
               onChange={(event) => setAgentTypeFilter(event.target.value)}
@@ -265,7 +267,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
             onClick={() => void autoArrange()}
             disabled={busy}
           >
-            {busy ? 'Arranging…' : 'Auto-arrange'}
+            {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
         </div>
 
@@ -275,7 +277,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
           </span>
           <span>P / A = effective perceptions / actions</span>
           <span className="selection-hint">
-            Shift+drag to select · drag a selected node to move the group
+            {t('common.selectionHint')}
           </span>
         </div>
       </div>

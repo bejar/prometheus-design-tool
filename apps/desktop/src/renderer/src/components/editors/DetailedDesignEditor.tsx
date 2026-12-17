@@ -82,19 +82,20 @@ function CapabilityForm({
 }
 
 function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={belief.name}
           onChange={(name) => update('belief', belief.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={belief.description}
           onChange={(description) => update('belief', belief.id, { description })}
         />
@@ -103,7 +104,7 @@ function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
       <section className="editor-section">
         <h2>Owner</h2>
         <SelectField
-          label="Agent"
+          label={t('artifacts.agent.one')}
           value={belief.ownerAgentId ?? ''}
           options={withNoneOption(optionsFor(project, ['agent']))}
           onChange={(ownerAgentId) =>
@@ -141,24 +142,25 @@ function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
 }
 
 function EventForm({ project, event }: { project: Project; event: Event }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={event.name}
           onChange={(name) => update('event', event.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={event.description}
           onChange={(description) => update('event', event.id, { description })}
         />
         <SelectField
-          label="Kind"
+          label={t('fields.kind')}
           value={event.kind}
           options={[
             { value: 'percept', label: 'Percept' },
@@ -200,6 +202,7 @@ function EventForm({ project, event }: { project: Project; event: Event }) {
 }
 
 function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const owners = agentsForPlan(project, plan)
@@ -213,14 +216,14 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={plan.name}
           onChange={(name) => update('plan', plan.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={plan.description}
           onChange={(description) => update('plan', plan.id, { description })}
         />
@@ -229,7 +232,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
       <section className="editor-section">
         <h2>Ownership and trigger</h2>
         <SelectField
-          label="Capability"
+          label={t('fields.capability')}
           value={plan.capabilityId ?? ''}
           options={withNoneOption(optionsFor(project, ['capability']))}
           onChange={(capabilityId) =>
@@ -385,26 +388,27 @@ function PlanMessageForm({
   project: Project
   message: PlanMessage
 }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={message.name}
           onChange={(name) => update('planMessage', message.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={message.description}
           onChange={(description) =>
             update('planMessage', message.id, { description })
           }
         />
         <NumberField
-          label="Order"
+          label={t('fields.order')}
           value={message.order}
           onChange={(order) => update('planMessage', message.id, { order })}
         />

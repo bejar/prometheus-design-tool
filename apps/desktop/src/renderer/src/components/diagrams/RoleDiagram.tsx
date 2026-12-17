@@ -352,22 +352,24 @@ export function RoleDiagram({ project }: { project: Project }) {
 
         <div className="diagram-legend">
           <span>
-            <i className="legend-line" style={{ background: EDGE_COLORS.goal }} /> role–goal
+            <i className="legend-line" style={{ background: EDGE_COLORS.goal }} />{' '}
+            {t('artifacts.role.one')}–{t('artifacts.goal.one')}
           </span>
           <span>
             <i className="legend-line" style={{ background: EDGE_COLORS.perception }} />{' '}
-            role–perception
+            {t('artifacts.role.one')}–{t('artifacts.perception.one')}
           </span>
           <span>
             <i className="legend-line" style={{ background: EDGE_COLORS.action }} />{' '}
-            role–action
+            {t('artifacts.role.one')}–{t('artifacts.action.one')}
           </span>
           <span>
             <i className="legend-line" style={{ background: '#ec4899' }} />{' '}
-            actor–perception
+            {t('artifacts.actor.one')}–{t('artifacts.perception.one')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#f59e0b' }} /> actor–action
+            <i className="legend-line" style={{ background: '#f59e0b' }} />{' '}
+            {t('artifacts.actor.one')}–{t('artifacts.action.one')}
           </span>
           <span className="selection-hint">
             {t('common.selectionHint')}

@@ -180,7 +180,13 @@
     "kind": "Tipus",
     "agentType": "Tipus d'agent",
     "capability": "Capacitat",
-    "triggerEvent": "Esdeveniment desencadenant"
+    "triggerEvent": "Esdeveniment desencadenant",
+    "parentScenario": "Escenari pare",
+    "relatedGoals": "Objectius relacionats",
+    "inputData": "Dades d'entrada",
+    "outputData": "Dades de sortida",
+    "generatedByActor": "Actor generador",
+    "receivedByActor": "Actor receptor"
   },
   "editors": {
     "identity": "Identitat",
@@ -201,7 +207,9 @@
     "parentProtocol": "Protocol pare",
     "message": "Missatge",
     "notAttached": "No està vinculat a cap protocol.",
-    "messageEditorHint": "Els missatges pertanyen a un protocol. Editeu-los aquí o dins de l'editor del protocol."
+    "messageEditorHint": "Els missatges pertanyen a un protocol. Editeu-los aquí o dins de l'editor del protocol.",
+    "associations": "Associacions",
+    "importAssociationsHint": "Combina els objectius, percepcions i accions dels escenaris seleccionats en aquest rol."
   },
   "validation": {
     "unknown-reference": "L'artefacte referenciat {{id}} no existeix.",

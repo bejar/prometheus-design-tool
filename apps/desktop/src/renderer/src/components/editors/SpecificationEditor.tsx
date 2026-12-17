@@ -181,6 +181,7 @@ function ExecutionStepSelect({
 }
 
 function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCaseScenario }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const createSubScenario = useProjectStore((state) => state.createSubScenario)
@@ -291,13 +292,13 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
           onChange={(description) => update('scenario', scenario.id, { description })}
         />
         <SelectField
-          label="Goal"
+          label={t('artifacts.goal.one')}
           value={scenario.goalId ?? ''}
           options={withNoneOption(optionsFor(project, ['goal']))}
           onChange={(goalId) => updateLinks({ goalId: goalId || null })}
         />
         <SelectField
-          label="Parent scenario"
+          label={t('fields.parentScenario')}
           value={scenario.parentId ?? ''}
           options={[
             { value: '', label: 'No parent' },
@@ -317,19 +318,19 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       <section className="editor-section">
         <h2>Actors and stimuli</h2>
         <MultiSelectField
-          label="Actors"
+          label={t('artifacts.actor.many')}
           options={optionsFor(project, ['actor'])}
           value={scenario.actorIds}
           onChange={(actorIds) => update('scenario', scenario.id, { actorIds })}
         />
         <MultiSelectField
-          label="Perceptions"
+          label={t('artifacts.perception.many')}
           options={optionsFor(project, ['perception'])}
           value={scenario.perceptionIds}
           onChange={(perceptionIds) => updateLinks({ perceptionIds })}
         />
         <MultiSelectField
-          label="Actions"
+          label={t('artifacts.action.many')}
           options={optionsFor(project, ['action'])}
           value={scenario.actionIds}
           onChange={(actionIds) => updateLinks({ actionIds })}
@@ -349,31 +350,31 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       <section className="editor-section">
         <h2>Data and responsibilities</h2>
         <MultiSelectField
-          label="Input data"
+          label={t('fields.inputData')}
           options={optionsFor(project, ['data'])}
           value={scenario.inputDataIds}
           onChange={(inputDataIds) => update('scenario', scenario.id, { inputDataIds })}
         />
         <MultiSelectField
-          label="Output data"
+          label={t('fields.outputData')}
           options={optionsFor(project, ['data'])}
           value={scenario.outputDataIds}
           onChange={(outputDataIds) => update('scenario', scenario.id, { outputDataIds })}
         />
         <MultiSelectField
-          label="Agent types"
+          label={t('artifacts.agentType.many')}
           options={optionsFor(project, ['agentType'])}
           value={scenario.agentTypeIds}
           onChange={(agentTypeIds) => update('scenario', scenario.id, { agentTypeIds })}
         />
         <MultiSelectField
-          label="Agents"
+          label={t('artifacts.agent.many')}
           options={optionsFor(project, ['agent'])}
           value={scenario.agentIds}
           onChange={(agentIds) => update('scenario', scenario.id, { agentIds })}
         />
         <MultiSelectField
-          label="Related goals"
+          label={t('fields.relatedGoals')}
           options={optionsFor(project, ['goal']).filter(
             (option) => option.id !== scenario.goalId
           )}
@@ -563,6 +564,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
 }
 
 function RoleForm({ project, role }: { project: Project; role: Role }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   const importFromScenarios = (): void => {
@@ -591,47 +593,47 @@ function RoleForm({ project, role }: { project: Project; role: Role }) {
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={role.name}
           onChange={(name) => update('role', role.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={role.description}
           onChange={(description) => update('role', role.id, { description })}
         />
       </section>
 
       <section className="editor-section">
-        <h2>Associations</h2>
+        <h2>{t('editors.associations')}</h2>
         <MultiSelectField
-          label="Goals"
+          label={t('artifacts.goal.many')}
           options={optionsFor(project, ['goal'])}
           value={role.goalIds}
           onChange={(goalIds) => update('role', role.id, { goalIds })}
         />
         <MultiSelectField
-          label="Perceptions"
+          label={t('artifacts.perception.many')}
           options={optionsFor(project, ['perception'])}
           value={role.perceptionIds}
           onChange={(perceptionIds) => update('role', role.id, { perceptionIds })}
         />
         <MultiSelectField
-          label="Actions"
+          label={t('artifacts.action.many')}
           options={optionsFor(project, ['action'])}
           value={role.actionIds}
           onChange={(actionIds) => update('role', role.id, { actionIds })}
         />
         <MultiSelectField
-          label="Data sources"
+          label={t('artifacts.dataSource.many')}
           options={optionsFor(project, ['dataSource'])}
           value={role.dataSourceIds}
           onChange={(dataSourceIds) => update('role', role.id, { dataSourceIds })}
         />
         <MultiSelectField
-          label="Participates in scenarios"
+          label={t('artifacts.scenario.many')}
           options={optionsFor(project, ['scenario'])}
           value={role.scenarioIds}
           onChange={(scenarioIds) => update('role', role.id, { scenarioIds })}
@@ -645,7 +647,7 @@ function RoleForm({ project, role }: { project: Project; role: Role }) {
           Import associations from scenarios
         </button>
         <p className="hint">
-          Merges the goals, perceptions and actions of the selected scenarios into this role.
+          {t('editors.importAssociationsHint')}
         </p>
       </section>
 
@@ -668,6 +670,7 @@ function ActorForm({
   project: Project
   actor: ActorDescriptor
 }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const perceptions = project.specification.perceptions.filter(
     (perception) => perception.actorId === actor.id
@@ -679,19 +682,19 @@ function ActorForm({
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={actor.name}
           onChange={(name) => update('actor', actor.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={actor.description}
           onChange={(description) => update('actor', actor.id, { description })}
         />
         <SelectField
-          label="Kind"
+          label={t('fields.kind')}
           value={actor.kind}
           options={[
             { value: 'person', label: 'Person' },
@@ -745,6 +748,7 @@ function BoundaryForm({
   kind: 'perception' | 'action'
   descriptor: PerceptionDescriptor | ActionDescriptor
 }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
   const isPerception = kind === 'perception'
   const relatedPlans = project.detailedDesign.plans.filter((plan) =>
@@ -779,24 +783,24 @@ function BoundaryForm({
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={descriptor.name}
           onChange={(name) => set({ name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={descriptor.description}
           onChange={(description) => set({ description })}
         />
         <TextField
-          label={isPerception ? 'Source external system' : 'Target external system'}
+          label={t('fields.externalSystem')}
           value={descriptor.externalSystem}
           onChange={(externalSystem) => set({ externalSystem })}
         />
         <SelectField
-          label={isPerception ? 'Generated by actor' : 'Received by actor'}
+          label={t(isPerception ? 'fields.generatedByActor' : 'fields.receivedByActor')}
           value={descriptor.actorId ?? ''}
           options={actorChoices}
           onChange={(actorId) => set({ actorId: actorId || null })}
@@ -840,24 +844,25 @@ function BoundaryForm({
 }
 
 function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
+  const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={descriptor.name}
           onChange={(name) => update('data', descriptor.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={descriptor.description}
           onChange={(description) => update('data', descriptor.id, { description })}
         />
         <SelectField
-          label="Kind"
+          label={t('fields.kind')}
           value={descriptor.kind}
           options={[
             { value: 'entity', label: 'Entity' },

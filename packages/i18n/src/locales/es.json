@@ -180,7 +180,13 @@
     "kind": "Tipo",
     "agentType": "Tipo de agente",
     "capability": "Capacidad",
-    "triggerEvent": "Evento desencadenante"
+    "triggerEvent": "Evento desencadenante",
+    "parentScenario": "Escenario padre",
+    "relatedGoals": "Objetivos relacionados",
+    "inputData": "Datos de entrada",
+    "outputData": "Datos de salida",
+    "generatedByActor": "Actor generador",
+    "receivedByActor": "Actor receptor"
   },
   "editors": {
     "identity": "Identidad",
@@ -201,7 +207,9 @@
     "parentProtocol": "Protocolo padre",
     "message": "Mensaje",
     "notAttached": "No está vinculado a ningún protocolo.",
-    "messageEditorHint": "Los mensajes pertenecen a un protocolo. Edítelos aquí o dentro del editor del protocolo."
+    "messageEditorHint": "Los mensajes pertenecen a un protocolo. Edítelos aquí o dentro del editor del protocolo.",
+    "associations": "Asociaciones",
+    "importAssociationsHint": "Combina los objetivos, percepciones y acciones de los escenarios seleccionados en este rol."
   },
   "validation": {
     "unknown-reference": "El artefacto referenciado {{id}} no existe.",
