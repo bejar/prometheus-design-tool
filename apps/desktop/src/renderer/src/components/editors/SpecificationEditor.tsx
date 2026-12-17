@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ARTIFACT_LABELS,
   scenarioAncestors,
@@ -11,6 +12,7 @@ import {
   type PerceptionDescriptor,
   type Project,
   type Role,
+  type ScenarioExecutionStep,
   type SpecificationKind,
   type UseCaseScenario
 } from '@prometheus/core'
@@ -104,6 +106,78 @@ function GoalForm({ project, goal }: { project: Project; goal: Goal }) {
   )
 }
 
+interface StepOption {
+  value: string
+  label: string
+}
+
+function parseStepValue(value: string): ScenarioExecutionStep | null {
+  const separator = value.indexOf(':')
+  if (separator < 0) return null
+  const kind = value.slice(0, separator)
+  const artifactId = value.slice(separator + 1)
+  if (
+    (kind === 'goal' || kind === 'action' || kind === 'perception') &&
+    artifactId
+  ) {
+    return { kind, artifactId }
+  }
+  return null
+}
+
+function ExecutionStepSelect({
+  value,
+  onChange,
+  goals,
+  actions,
+  perceptions,
+  placeholder = 'Select an artifact…'
+}: {
+  value: string
+  onChange: (value: string) => void
+  goals: StepOption[]
+  actions: StepOption[]
+  perceptions: StepOption[]
+  placeholder?: string
+}) {
+  return (
+    <select
+      className="step-select"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">{placeholder}</option>
+      {goals.length > 0 && (
+        <optgroup label="Goals">
+          {goals.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {actions.length > 0 && (
+        <optgroup label="Actions">
+          {actions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {perceptions.length > 0 && (
+        <optgroup label="Perceptions">
+          {perceptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </select>
+  )
+}
+
 function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCaseScenario }) {
   const update = useProjectStore((state) => state.updateArtifact)
   const openArtifact = useProjectStore((state) => state.openArtifact)
@@ -113,6 +187,68 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
   const ancestors = scenarioAncestors(scenarios, scenario.id)
   const blocked = scenarioDescendants(scenarios, scenario.id)
   const children = scenarios.filter((item) => item.parentId === scenario.id)
+
+  const [pendingStep, setPendingStep] = useState('')
+
+  const goalOptions: StepOption[] = [
+    ...new Set([
+      ...(scenario.goalId ? [scenario.goalId] : []),
+      ...scenario.relatedGoalIds
+    ])
+  ].map((id) => ({
+    value: `goal:${id}`,
+    label: `Goal ${id} · ${
+      project.specification.goals.find((goal) => goal.id === id)?.name ?? id
+    }`
+  }))
+  const actionOptions: StepOption[] = scenario.actionIds.map((id) => ({
+    value: `action:${id}`,
+    label: `Action ${id} · ${
+      project.specification.actions.find((action) => action.id === id)?.name ?? id
+    }`
+  }))
+  const perceptionOptions: StepOption[] = scenario.perceptionIds.map((id) => ({
+    value: `perception:${id}`,
+    label: `Perception ${id} · ${
+      project.specification.perceptions.find((perception) => perception.id === id)
+        ?.name ?? id
+    }`
+  }))
+  const hasAvailableSteps =
+    goalOptions.length + actionOptions.length + perceptionOptions.length > 0
+
+  const updateLinks = (patch: Partial<UseCaseScenario>): void => {
+    const next = { ...scenario, ...patch }
+    const available = new Set([
+      ...(next.goalId ? [`goal:${next.goalId}`] : []),
+      ...next.relatedGoalIds.map((id) => `goal:${id}`),
+      ...next.actionIds.map((id) => `action:${id}`),
+      ...next.perceptionIds.map((id) => `perception:${id}`)
+    ])
+    const executionSteps = next.executionSteps.filter((step) =>
+      available.has(`${step.kind}:${step.artifactId}`)
+    )
+    update('scenario', scenario.id, { ...patch, executionSteps })
+  }
+
+  const moveStep = (index: number, delta: number): void => {
+    const target = index + delta
+    if (target < 0 || target >= scenario.executionSteps.length) return
+    const next = [...scenario.executionSteps]
+    const [item] = next.splice(index, 1)
+    if (!item) return
+    next.splice(target, 0, item)
+    update('scenario', scenario.id, { executionSteps: next })
+  }
+
+  const addStep = (): void => {
+    const step = parseStepValue(pendingStep)
+    if (!step) return
+    update('scenario', scenario.id, {
+      executionSteps: [...scenario.executionSteps, step]
+    })
+    setPendingStep('')
+  }
 
   const setAlternatePath = (index: number, path: AlternatePath): void => {
     const alternatePaths = scenario.alternatePaths.map((item, itemIndex) =>
@@ -156,7 +292,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
           label="Goal"
           value={scenario.goalId ?? ''}
           options={withNoneOption(optionsFor(project, ['goal']))}
-          onChange={(goalId) => update('scenario', scenario.id, { goalId: goalId || null })}
+          onChange={(goalId) => updateLinks({ goalId: goalId || null })}
         />
         <SelectField
           label="Parent scenario"
@@ -188,15 +324,13 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
           label="Perceptions"
           options={optionsFor(project, ['perception'])}
           value={scenario.perceptionIds}
-          onChange={(perceptionIds) =>
-            update('scenario', scenario.id, { perceptionIds })
-          }
+          onChange={(perceptionIds) => updateLinks({ perceptionIds })}
         />
         <MultiSelectField
           label="Actions"
           options={optionsFor(project, ['action'])}
           value={scenario.actionIds}
-          onChange={(actionIds) => update('scenario', scenario.id, { actionIds })}
+          onChange={(actionIds) => updateLinks({ actionIds })}
         />
         <LegacyInterfaceNotice
           legacyPercepts={scenario.legacyPercepts}
@@ -242,9 +376,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
             (option) => option.id !== scenario.goalId
           )}
           value={scenario.relatedGoalIds}
-          onChange={(relatedGoalIds) =>
-            update('scenario', scenario.id, { relatedGoalIds })
-          }
+          onChange={(relatedGoalIds) => updateLinks({ relatedGoalIds })}
         />
       </section>
 
@@ -302,6 +434,94 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
         >
           Add alternate path
         </button>
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Execution steps</h2>
+        {scenario.executionSteps.length === 0 ? (
+          <p className="hint">No steps yet.</p>
+        ) : (
+          <div className="execution-steps">
+            {scenario.executionSteps.map((step, index) => (
+              <div
+                className="list-row"
+                key={`${index}-${step.kind}-${step.artifactId}`}
+              >
+                <span className="step-number">{index + 1}</span>
+                <ExecutionStepSelect
+                  value={`${step.kind}:${step.artifactId}`}
+                  onChange={(value) => {
+                    const parsed = parseStepValue(value)
+                    if (!parsed) return
+                    const executionSteps = scenario.executionSteps.map(
+                      (item, itemIndex) => (itemIndex === index ? parsed : item)
+                    )
+                    update('scenario', scenario.id, { executionSteps })
+                  }}
+                  goals={goalOptions}
+                  actions={actionOptions}
+                  perceptions={perceptionOptions}
+                />
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Move step up"
+                  disabled={index === 0}
+                  onClick={() => moveStep(index, -1)}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Move step down"
+                  disabled={index === scenario.executionSteps.length - 1}
+                  onClick={() => moveStep(index, 1)}
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Remove step"
+                  onClick={() =>
+                    update('scenario', scenario.id, {
+                      executionSteps: scenario.executionSteps.filter(
+                        (_, itemIndex) => itemIndex !== index
+                      )
+                    })
+                  }
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="list-row execution-add-row">
+          <ExecutionStepSelect
+            value={pendingStep}
+            onChange={setPendingStep}
+            goals={goalOptions}
+            actions={actionOptions}
+            perceptions={perceptionOptions}
+            placeholder={
+              hasAvailableSteps
+                ? 'Select an artifact…'
+                : 'No goals, actions or perceptions linked'
+            }
+          />
+          <button
+            type="button"
+            className="button button-outline button-small"
+            onClick={addStep}
+            disabled={!pendingStep || !hasAvailableSteps}
+          >
+            Add step
+          </button>
+        </div>
+        <p className="hint">Steps run in the listed order and may repeat.</p>
       </section>
 
       <section className="editor-section editor-section-wide">

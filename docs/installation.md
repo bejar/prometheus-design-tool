@@ -26,21 +26,21 @@ Builds are not code-signed. Your operating system will show a warning the first 
 ### AppImage (any distribution)
 
 ```bash
-chmod +x prometheus-design-tool-0.1.0-linux-x86_64.AppImage
-./prometheus-design-tool-0.1.0-linux-x86_64.AppImage
+chmod +x prometheus-design-tool-0.2.0-linux-x86_64.AppImage
+./prometheus-design-tool-0.2.0-linux-x86_64.AppImage
 ```
 
 If the AppImage reports a missing FUSE library, install `libfuse2` (Ubuntu/Debian) or
 `fuse-libs` (Fedora), or run it with:
 
 ```bash
-./prometheus-design-tool-0.1.0-linux-x86_64.AppImage --appimage-extract-and-run
+./prometheus-design-tool-0.2.0-linux-x86_64.AppImage --appimage-extract-and-run
 ```
 
 ### Debian package (Ubuntu, Debian, Mint)
 
 ```bash
-sudo apt install ./prometheus-design-tool-0.1.0-linux-amd64.deb
+sudo apt install ./prometheus-design-tool-0.2.0-linux-amd64.deb
 ```
 
 Then launch it from the application menu or run `prometheus-design-tool`.
@@ -48,10 +48,10 @@ Then launch it from the application menu or run `prometheus-design-tool`.
 ### RPM package (Fedora, RHEL, openSUSE)
 
 ```bash
-sudo dnf install ./prometheus-design-tool-0.1.0-linux-x86_64.rpm
+sudo dnf install ./prometheus-design-tool-0.2.0-linux-x86_64.rpm
 ```
 
-On openSUSE, use `sudo zypper install ./prometheus-design-tool-0.1.0-linux-x86_64.rpm`.
+On openSUSE, use `sudo zypper install ./prometheus-design-tool-0.2.0-linux-x86_64.rpm`.
 
 ## First launch
 

@@ -34,6 +34,11 @@ export const AlternatePathSchema = z.object({
   steps: z.array(ScenarioStepSchema).default([])
 })
 
+export const ScenarioExecutionStepSchema = z.object({
+  kind: z.enum(['goal', 'action', 'perception']),
+  artifactId: idSchema
+})
+
 export const UseCaseScenarioSchema = z.object({
   ...artifact,
   parentId: idSchema.nullable().default(null),
@@ -51,7 +56,8 @@ export const UseCaseScenarioSchema = z.object({
   /** Free text carried over from schema v1; re-link it manually and clear it. */
   legacyActions: z.array(z.string()).default([]),
   normalPath: z.array(ScenarioStepSchema).default([]),
-  alternatePaths: z.array(AlternatePathSchema).default([])
+  alternatePaths: z.array(AlternatePathSchema).default([]),
+  executionSteps: z.array(ScenarioExecutionStepSchema).default([])
 })
 
 export const RoleSchema = z.object({
@@ -259,6 +265,7 @@ export const ProjectSchema = z.object({
 export type Goal = z.infer<typeof GoalSchema>
 export type ScenarioStep = z.infer<typeof ScenarioStepSchema>
 export type AlternatePath = z.infer<typeof AlternatePathSchema>
+export type ScenarioExecutionStep = z.infer<typeof ScenarioExecutionStepSchema>
 export type UseCaseScenario = z.infer<typeof UseCaseScenarioSchema>
 export type Role = z.infer<typeof RoleSchema>
 export type PerceptionDescriptor = z.infer<typeof PerceptionDescriptorSchema>

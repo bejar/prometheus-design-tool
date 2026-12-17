@@ -21,7 +21,8 @@ Open **System Specification** in the navigator.
    sub-scenarios: open its editor and use **Add sub-scenario**, or organise them in the
    **Scenario hierarchy** tab. A new sub-scenario inherits the parent’s goal and actors and
    has the same properties as any other scenario. Deleting a parent re-attaches its children
-   to the grandparent.
+   to the grandparent. Use **Execution steps** to order the goals, actions and perceptions the
+   scenario runs; steps may repeat and can be reordered or removed.
 3. **Roles**: capture who interacts with the system, the goals, perceptions, actions and
    internal data sources they are associated with, and which scenarios they participate in.
    The **Import associations from scenarios** button fills the role from its selected
@@ -86,24 +87,25 @@ Open **Detailed Design**.
 - The **Problems** panel validates continuously. Errors usually mean a broken reference or a
   duplicate ID; warnings point to incomplete design decisions. Click **Open** to jump to the
   artifact.
-- Choose **Reports** in the toolbar to export the PDF report or individual diagrams as SVG.
-  The traceability matrix is a good final check before submission.
+- Choose **Reports** in the toolbar to export the PDF report, a LaTeX bundle
+  (`report.tex` plus PNG diagrams) or individual diagrams as SVG. The traceability matrix
+  is a good final check before submission.
 
 ## Opening a project from an older version
 
-Projects from schema v1–v18 open automatically and are migrated to v19. Interface descriptors
+Projects from schema v1–v19 open automatically and are migrated to v20. Interface descriptors
 become perceptions and actions, role associations are derived from each role's scenarios,
 empty diagram layouts are added, existing scenarios remain top-level, functionality data is
 merged into scenarios, data-source artifacts plus the data-coupling layout are added, agents
 receive an empty role grouping, the system overview, plan and acquaintance diagram layouts
 are added, plan ownership is reconciled into capabilities (creating capabilities for plans
 that had an agent but no capability), an empty plan-message list is added, plans receive
-empty action and perception lists, free-text scenario actors become actor artifacts, and
-perceptions receive an empty generating-actor link, and actions receive a receiving actor
-(reused or created from their external system). Old free-text percept/action entries are
-preserved in a yellow notice inside the scenario and agent editors: choose the corresponding
-perceptions and actions with the pickers, then press **Clear legacy text**. Save the project
-to store the v19 version.
+empty action and perception lists, free-text scenario actors become actor artifacts,
+perceptions receive an empty generating-actor link, actions receive a receiving actor
+(reused or created from their external system), and scenarios receive an empty execution
+list. Old free-text percept/action entries are preserved in a yellow notice inside the
+scenario and agent editors: choose the corresponding perceptions and actions with the
+pickers, then press **Clear legacy text**. Save the project to store the v20 version.
 
 ## Tips
 

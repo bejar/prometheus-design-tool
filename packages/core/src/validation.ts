@@ -280,6 +280,41 @@ export function validateDesign(project: Project): ProjectIssue[] {
         )
       }
     }
+
+    const available = {
+      goal: new Set([
+        ...(scenario.goalId ? [scenario.goalId] : []),
+        ...scenario.relatedGoalIds
+      ]),
+      action: new Set(scenario.actionIds),
+      perception: new Set(scenario.perceptionIds)
+    }
+    const known = {
+      goal: ids.goal,
+      action: ids.action,
+      perception: ids.perception
+    }
+
+    scenario.executionSteps.forEach((step, stepIndex) => {
+      const stepPath = `${path}.executionSteps.${stepIndex}`
+      if (!known[step.kind].has(step.artifactId)) {
+        add(
+          'execution-step-unknown-artifact',
+          'error',
+          stepPath,
+          `Execution step references unknown artifact ${step.artifactId}.`,
+          scenario.id
+        )
+      } else if (!available[step.kind].has(step.artifactId)) {
+        add(
+          'execution-step-not-in-scenario',
+          'warning',
+          stepPath,
+          `Execution step artifact ${step.artifactId} is not linked to scenario ${scenario.id}.`,
+          scenario.id
+        )
+      }
+    })
   })
 
   roles.forEach((role, index) => {

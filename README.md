@@ -138,7 +138,7 @@ Projects are UTF-8 JSON files with a `.pdproj` extension:
 
 ```json
 {
-  "schemaVersion": 19,
+  "schemaVersion": 20,
   "metadata": { "name": "Smart Library MAS" },
   "specification": { "goals": [], "scenarios": [], "perceptions": [], "actions": [] },
   "architecture": { "agentTypes": [], "agents": [] },
@@ -150,7 +150,7 @@ The authoritative schema lives in `packages/core/src/schema.ts`. Identifiers use
 prefix plus a number (`G-001`, `AT-002`, `PL-010`) so that generated documents and diagrams stay
 easy to follow.
 
-## Schema v2–v19: boundary artifacts, roles, layouts, sub-scenarios, traceability, data sources, agent grouping, system map, capability ownership, plan messages, plan actions and plan perceptions
+## Schema v2–v20: boundary artifacts, roles, layouts, sub-scenarios, traceability, data sources, agent grouping, system map, capability ownership, plan messages, plan actions and plan perceptions
 
 Schema v2 replaces interface descriptors with two first-class specification artifacts:
 
@@ -229,12 +229,16 @@ Schema v19 adds the receiving actor to actions (`actorId`). The actor is require
 validation and the action editor; the actor editor lists the actions it receives. Migration
 reuses or creates actors from each action’s external system.
 
-Projects created with schema v1–v18 are migrated automatically when opened. Interface
+Schema v20 adds ordered **execution steps** to use case scenarios. Each step references a
+goal, action or perception already linked to the scenario, and the scenario editor supports
+adding, reordering and removing them.
+
+Projects created with schema v1–v19 are migrated automatically when opened. Interface
 descriptors become perceptions and/or actions, old free-text percept/action entries are kept
 in legacy fields, role associations are derived where possible, diagram layouts start empty,
 existing scenarios remain top-level, functionality data is merged into scenarios, and plan
 ownership is reconciled into capabilities. The editor shows the migration notices: re-link
-legacy entries with the pickers, then clear the text. Saving always writes v19.
+legacy entries with the pickers, then clear the text. Saving always writes v20.
 
 ## Methodology phases
 
@@ -287,6 +291,10 @@ legacy entries with the pickers, then clear the text. Saving always writes v19.
 
 Reports are generated in English. The PDF is produced by Electron's Chromium print
 engine with A4 pages, a cover, a table of contents, page numbers and embedded diagrams.
+
+The Reports dialog also exports the full design report as a LaTeX bundle: a folder with
+`report.tex` and a `diagrams/` directory containing every diagram as a 2× PNG. The
+document is pdflatex-compatible and includes the traceability matrix.
 
 ## Distribution
 

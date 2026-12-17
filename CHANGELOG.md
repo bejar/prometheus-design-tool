@@ -1,9 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- LaTeX export of the full design report: a folder with a pdflatex-compatible `report.tex`, every diagram rasterised to 2× PNG, and the traceability matrix included.
 
 ### Changed
 
+- Schema v20: use case scenarios gain ordered execution steps referencing their goals, actions or perceptions, with an editable numbered list. Projects from v1–v19 migrate automatically.
 - Linux packaging now also produces an RPM installer (Fedora/RHEL/openSUSE), published by CI alongside the AppImage and DEB.
 - Goal diagram edges now render as straight lines instead of stepped orthogonal segments.
 - Schema v19: actions reference the actor that receives them (`actorId`, required by validation), and the actor editor lists received actions. Migration reuses or creates actors from each action’s external system. Projects from v1–v18 migrate automatically.
@@ -11,6 +16,9 @@
 - Schema v17: new `AR-###` actor artifacts in the system specification, with scenario actor participation selected from them instead of free text. Migration auto-creates actors from legacy actor strings (resolving role IDs/names) and links the scenarios. Projects from v1–v16 migrate automatically.
 - Agent nodes in the System overview and Agent acquaintance diagrams now render as 200 × 120 actor rectangles with a stick figure; Data coupling roles are unchanged.
 - Plan diagram event nodes now render as 200 × 110 envelopes with a white fill, amber outline and flap, keeping a two-line title and one-line subtitle.
+- Goal nodes in the Goal and Role diagrams now use light-yellow circles (`#fef3c7`) while keeping their existing border colours.
+- Role nodes in the Role, Data coupling and Agent–role grouping diagrams now render as 200 × 80 cyan rectangles (`#a5f3fc` fill, `#0e7490` outline) with a one-line subtitle.
+- Agent nodes in the Agent–role grouping diagram now use the same 200 × 120 actor rectangle as the System overview; role nodes remain cards.
 - Role diagram now includes actor nodes as violet stick-man figures, connected to the perceptions they generate and the actions they receive. The diagram uses a four-column Actors → Boundary → Roles → Goals layout.
 - All diagrams support multi-node selection (Shift/Ctrl/Cmd+click or Shift+drag marquee) and group dragging. Group moves are persisted in every diagram with a saved layout.
 - Schema v16: the Agent acquaintance layout is persisted in `layout.acquaintanceDiagram`; all seven diagrams now remember node positions. Dragging and group moves save, Auto-arrange asks before overwriting custom positions, and projects from v1–v15 migrate automatically.

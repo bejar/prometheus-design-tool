@@ -134,7 +134,8 @@ export function createSubScenario(
     legacyPercepts: [],
     legacyActions: [],
     normalPath: [],
-    alternatePaths: []
+    alternatePaths: [],
+    executionSteps: []
   }
 
   return {

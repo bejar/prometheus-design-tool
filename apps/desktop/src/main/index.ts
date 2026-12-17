@@ -1,8 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
   IPC_CHANNELS,
+  type ExportLatexRequest,
+  type ExportLatexResult,
   type ExportPdfRequest,
   type ExportPdfResult,
   type ExportTextRequest,
@@ -55,6 +57,32 @@ function isExportTextRequest(value: unknown): value is ExportTextRequest {
     typeof candidate.extension === 'string' &&
     typeof candidate.filterName === 'string'
   )
+}
+
+function isExportLatexRequest(value: unknown): value is ExportLatexRequest {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as {
+    bundleFolderName?: unknown
+    texFileName?: unknown
+    texContent?: unknown
+    assets?: unknown
+  }
+  if (
+    typeof candidate.bundleFolderName !== 'string' ||
+    typeof candidate.texFileName !== 'string' ||
+    typeof candidate.texContent !== 'string' ||
+    !Array.isArray(candidate.assets)
+  ) {
+    return false
+  }
+
+  return candidate.assets.every((asset) => {
+    if (typeof asset !== 'object' || asset === null) return false
+    const entry = asset as { relativePath?: unknown; base64Png?: unknown }
+    return (
+      typeof entry.relativePath === 'string' && typeof entry.base64Png === 'string'
+    )
+  })
 }
 
 function escapeHtml(value: string): string {
@@ -171,6 +199,43 @@ function registerIpcHandlers(): void {
 
       await writeFile(result.filePath, request.content, 'utf8')
       return { canceled: false, filePath: result.filePath }
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.exportLatex,
+    async (_event, request: unknown): Promise<ExportLatexResult> => {
+      if (!isExportLatexRequest(request)) {
+        throw new Error('Invalid LaTeX export request received from the renderer.')
+      }
+
+      const result = await dialog.showOpenDialog({
+        title: 'Choose where to export the LaTeX report',
+        properties: ['openDirectory', 'createDirectory']
+      })
+      const parent = result.filePaths[0]
+      if (result.canceled || !parent) return { canceled: true }
+
+      const folderName =
+        request.bundleFolderName
+          .replace(/[^a-zA-Z0-9._-]/g, '-')
+          .replace(/^\.+$/, '') || 'prometheus-report'
+      const folderPath = join(parent, folderName)
+      await mkdir(folderPath, { recursive: true })
+
+      const texFileName = basename(request.texFileName)
+      await writeFile(join(folderPath, texFileName), request.texContent, 'utf8')
+
+      for (const asset of request.assets) {
+        const target = resolve(folderPath, asset.relativePath)
+        if (!target.startsWith(`${folderPath}${sep}`)) {
+          throw new Error(`Invalid LaTeX asset path: ${asset.relativePath}`)
+        }
+        await mkdir(dirname(target), { recursive: true })
+        await writeFile(target, Buffer.from(asset.base64Png, 'base64'))
+      }
+
+      return { canceled: false, folderPath }
     }
   )
 }

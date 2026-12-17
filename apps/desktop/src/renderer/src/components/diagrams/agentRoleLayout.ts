@@ -2,8 +2,19 @@ import { layoutElk } from './elkLayout'
 
 export const AGENT_ROLE_NODE_WIDTH = 200
 export const AGENT_ROLE_NODE_HEIGHT = 80
+export const AGENT_ROLE_AGENT_HEIGHT = 120
 
 export type AgentRoleNodeKind = 'role' | 'agent'
+
+export function agentRoleDimensions(kind: AgentRoleNodeKind): {
+  width: number
+  height: number
+} {
+  return {
+    width: AGENT_ROLE_NODE_WIDTH,
+    height: kind === 'agent' ? AGENT_ROLE_AGENT_HEIGHT : AGENT_ROLE_NODE_HEIGHT
+  }
+}
 
 export interface AgentRoleLayoutNode {
   id: string
@@ -19,17 +30,13 @@ function fallbackLayout(
   nodes: AgentRoleLayoutNode[]
 ): Map<string, { x: number; y: number }> {
   const positions = new Map<string, { x: number; y: number }>()
-  let roleRow = 0
-  let agentRow = 0
+  const columns = new Map<number, number>()
 
   for (const node of nodes) {
-    if (node.kind === 'role') {
-      positions.set(node.id, { x: 0, y: roleRow * 110 })
-      roleRow += 1
-    } else {
-      positions.set(node.id, { x: 340, y: agentRow * 110 })
-      agentRow += 1
-    }
+    const column = node.kind === 'role' ? 0 : 1
+    const y = columns.get(column) ?? 0
+    positions.set(node.id, { x: column * 340, y })
+    columns.set(column, y + agentRoleDimensions(node.kind).height + 40)
   }
 
   return positions
@@ -44,8 +51,7 @@ export async function layoutAgentRoleGraph(
   const positions = await layoutElk(
     nodes.map((node) => ({
       id: node.id,
-      width: AGENT_ROLE_NODE_WIDTH,
-      height: AGENT_ROLE_NODE_HEIGHT
+      ...agentRoleDimensions(node.kind)
     })),
     edges,
     { direction: 'RIGHT' }

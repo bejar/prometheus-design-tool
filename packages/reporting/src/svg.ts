@@ -23,6 +23,7 @@ export interface SvgNode {
   subtitle?: string
   badge?: string
   tone?: SvgTone
+  fill?: string
   shape?:
     | 'card'
     | 'circle'
@@ -35,6 +36,7 @@ export interface SvgNode {
     | 'envelope'
     | 'actor'
     | 'stickman'
+    | 'roleRect'
   /** Per-node size; defaults to the renderer's nodeWidth/nodeHeight. */
   width?: number
   height?: number
@@ -275,7 +277,7 @@ function renderCircleNode(node: SvgNode, width: number, height: number): string 
   })
 
   return `<g transform="translate(${node.x},${node.y})">
-  <circle cx="${cx}" cy="${cy}" r="${radius}" fill="#ffffff" stroke="${color}" stroke-width="2" />
+  <circle cx="${cx}" cy="${cy}" r="${radius}" fill="${node.fill ?? '#ffffff'}" stroke="${color}" stroke-width="2" />
   ${text}
 </g>`
 }
@@ -462,8 +464,29 @@ function renderStickmanNode(
 </g>`
 }
 
+function renderRoleRectNode(
+  node: SvgNode,
+  width: number,
+  height: number
+): string {
+  const text = centeredText(node, width / 2, height / 2, {
+    maxChars: 20,
+    maxLines: 2,
+    badgeOffset: -20,
+    titleOffset: -4,
+    subtitleOffset: 24,
+    subtitleMaxChars: 24
+  })
+
+  return `<g transform="translate(${node.x},${node.y})" data-shape="role-rect">
+  <rect x="2" y="2" width="${width - 4}" height="${height - 4}" rx="10" fill="#a5f3fc" stroke="#0e7490" stroke-width="2" />
+  ${text}
+</g>`
+}
+
 function renderNode(node: SvgNode, width: number, height: number): string {
   if (node.shape === 'circle') return renderCircleNode(node, width, height)
+  if (node.shape === 'roleRect') return renderRoleRectNode(node, width, height)
   if (node.shape === 'database') return renderDatabaseNode(node, width, height)
   if (node.shape === 'envelope') return renderEnvelopeNode(node, width, height)
   if (node.shape === 'actor') return renderActorNode(node, width, height)

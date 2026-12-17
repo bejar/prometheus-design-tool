@@ -6,10 +6,16 @@ import {
   type Project
 } from '@prometheus/core'
 import { useProjectStore } from '../../store/projectStore'
-import { GraphNode, type GraphFlowNode } from './GraphNode'
+import {
+  GraphNode,
+  handlesFor,
+  type GraphFlowNode,
+  type GraphTone
+} from './GraphNode'
 import type {
   SystemOverviewLayoutEdge,
-  SystemOverviewLayoutNode
+  SystemOverviewLayoutNode,
+  SystemOverviewNodeKind
 } from './systemOverviewLayout'
 import { isSelectionGesture, selectedPositions } from './multiSelect'
 
@@ -34,6 +40,30 @@ const DEFAULT_TOGGLES: CategoryToggles = {
   actions: true,
   protocols: true,
   dataSources: true
+}
+
+function layoutKind(tone: GraphTone | undefined): SystemOverviewNodeKind {
+  if (
+    tone === 'perception' ||
+    tone === 'action' ||
+    tone === 'agent' ||
+    tone === 'protocol' ||
+    tone === 'dataSource'
+  ) {
+    return tone
+  }
+  return 'agent'
+}
+
+function dimensionsFor(kind: SystemOverviewNodeKind): {
+  width: number
+  height: number
+} {
+  if (kind === 'perception' || kind === 'action' || kind === 'dataSource') {
+    return { width: 160, height: 160 }
+  }
+  if (kind === 'agent') return { width: 200, height: 120 }
+  return { width: 200, height: 80 }
 }
 
 async function computeLayout(
@@ -161,22 +191,14 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
     ]
 
     const present = new Set(nodes.map((node) => node.id))
-    const edges: Edge[] = []
+    const edgeSpecs: Array<{ source: string; target: string; color: string }> = []
     const seen = new Set<string>()
     const addEdge = (source: string, target: string, color: string): void => {
       if (!present.has(source) || !present.has(target)) return
       const key = `${source}->${target}`
       if (seen.has(key)) return
       seen.add(key)
-      edges.push({
-        id: key,
-        source,
-        target,
-        sourceHandle: 's-right',
-        targetHandle: 't-left',
-        type: 'straight',
-        style: { stroke: color, strokeWidth: 1.5 }
-      })
+      edgeSpecs.push({ source, target, color })
     }
 
     for (const agent of agents) {
@@ -203,7 +225,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
 
     return {
       nodes,
-      edges,
+      edgeSpecs,
       layoutNodes: [
         ...perceptions.map(
           (item): SystemOverviewLayoutNode => ({ id: item.id, kind: 'perception' })
@@ -221,7 +243,10 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
           (item): SystemOverviewLayoutNode => ({ id: item.id, kind: 'dataSource' })
         )
       ],
-      layoutEdges: edges.map((edge) => ({ source: edge.source, target: edge.target }))
+      layoutEdges: edgeSpecs.map((edge) => ({
+        source: edge.source,
+        target: edge.target
+      }))
     }
   }, [project, toggles, agents])
 
@@ -289,6 +314,32 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
       })
     })
   }, [graph, layoutReady, positions, savedLayout, setNodes])
+
+  const edges = useMemo<Edge[]>(() => {
+    const byId = new Map(nodes.map((node) => [node.id, node]))
+    const result: Edge[] = []
+
+    for (const spec of graph.edgeSpecs) {
+      const source = byId.get(spec.source)
+      const target = byId.get(spec.target)
+      if (!source || !target) continue
+      result.push({
+        id: `${spec.source}->${spec.target}`,
+        source: spec.source,
+        target: spec.target,
+        ...handlesFor(
+          source.position,
+          target.position,
+          dimensionsFor(layoutKind(source.data.tone)),
+          dimensionsFor(layoutKind(target.data.tone))
+        ),
+        type: 'straight',
+        style: { stroke: spec.color, strokeWidth: 1.5 }
+      })
+    }
+
+    return result
+  }, [graph.edgeSpecs, nodes])
 
   const onNodeDragStop = useCallback(
     (_event: unknown, node: GraphFlowNode) => {
@@ -406,7 +457,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
-            edges={graph.edges}
+            edges={edges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}

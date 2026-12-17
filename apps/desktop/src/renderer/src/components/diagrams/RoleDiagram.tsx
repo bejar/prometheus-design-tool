@@ -4,6 +4,7 @@ import type { Project } from '@prometheus/core'
 import { useProjectStore } from '../../store/projectStore'
 import {
   GraphNode,
+  handlesFor,
   type GraphFlowNode,
   type GraphTone
 } from './GraphNode'
@@ -24,6 +25,12 @@ function kindOf(tone: GraphTone | undefined): RoleLayoutNodeKind {
   if (tone === 'goal') return 'goal'
   if (tone === 'perception') return 'perception'
   return 'action'
+}
+
+function sizeOfTone(tone: GraphTone | undefined): { width: number; height: number } {
+  return kindOf(tone) === 'role'
+    ? { width: 200, height: 80 }
+    : { width: 160, height: 160 }
 }
 
 async function computeRoleLayout(
@@ -111,7 +118,7 @@ export function RoleDiagram({ project }: { project: Project }) {
           subtitle: `${role.scenarioIds.length} scenarios`,
           badge: role.id,
           tone: 'role' as const,
-          shape: 'square' as const,
+          shape: 'roleRect' as const,
           meta: [
             `${role.goalIds.length} goals`,
             `${role.perceptionIds.length + role.actionIds.length} boundary`
@@ -132,21 +139,13 @@ export function RoleDiagram({ project }: { project: Project }) {
       }))
     ]
 
-    const edges: Edge[] = []
+    const edgeSpecs: Array<{ source: string; target: string; color: string }> = []
     const seen = new Set<string>()
     const addEdge = (source: string, target: string, color: string): void => {
       const key = `${source}->${target}`
       if (seen.has(key)) return
       seen.add(key)
-      edges.push({
-        id: key,
-        source,
-        target,
-        sourceHandle: 's-right',
-        targetHandle: 't-left',
-        type: 'straight',
-        style: { stroke: color, strokeWidth: 1.6 }
-      })
+      edgeSpecs.push({ source, target, color })
     }
 
     for (const role of shownRoles) {
@@ -174,12 +173,15 @@ export function RoleDiagram({ project }: { project: Project }) {
 
     return {
       nodes,
-      edges,
+      edgeSpecs,
       layoutNodes: nodes.map((node) => ({
         id: node.id,
         kind: kindOf(node.data.tone)
       })),
-      layoutEdges: edges.map((edge) => ({ source: edge.source, target: edge.target }))
+      layoutEdges: edgeSpecs.map((edge) => ({
+        source: edge.source,
+        target: edge.target
+      }))
     }
   }, [project, roleFilter, roles])
 
@@ -247,6 +249,32 @@ export function RoleDiagram({ project }: { project: Project }) {
       })
     })
   }, [graph, layoutReady, positions, savedLayout, setNodes])
+
+  const edges = useMemo<Edge[]>(() => {
+    const byId = new Map(nodes.map((node) => [node.id, node]))
+    const result: Edge[] = []
+
+    for (const spec of graph.edgeSpecs) {
+      const source = byId.get(spec.source)
+      const target = byId.get(spec.target)
+      if (!source || !target) continue
+      result.push({
+        id: `${spec.source}->${spec.target}`,
+        source: spec.source,
+        target: spec.target,
+        ...handlesFor(
+          source.position,
+          target.position,
+          sizeOfTone(source.data.tone),
+          sizeOfTone(target.data.tone)
+        ),
+        type: 'straight',
+        style: { stroke: spec.color, strokeWidth: 1.6 }
+      })
+    }
+
+    return result
+  }, [graph.edgeSpecs, nodes])
 
   const onNodeDragStop = useCallback(
     (_event: unknown, node: GraphFlowNode) => {
@@ -352,7 +380,7 @@ export function RoleDiagram({ project }: { project: Project }) {
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
-            edges={graph.edges}
+            edges={edges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}

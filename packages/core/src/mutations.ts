@@ -134,7 +134,8 @@ function defaultArtifact(kind: SpecificationKind, id: string): SpecificationArti
         legacyPercepts: [],
         legacyActions: [],
         normalPath: [],
-        alternatePaths: []
+        alternatePaths: [],
+        executionSteps: []
       }
     case 'role':
       return {
@@ -907,7 +908,24 @@ export function removeArtifact(project: Project, kind: EditableKind, id: string)
     }
   }
 
+  next = pruneExecutionSteps(next, id)
   return pruneDiagramLayout(next, id)
+}
+
+function pruneExecutionSteps(project: Project, id: string): Project {
+  let changed = false
+  const scenarios = project.specification.scenarios.map((scenario) => {
+    const executionSteps = scenario.executionSteps.filter(
+      (step) => step.artifactId !== id
+    )
+    if (executionSteps.length === scenario.executionSteps.length) return scenario
+    changed = true
+    return { ...scenario, executionSteps }
+  })
+
+  return changed
+    ? { ...project, specification: { ...project.specification, scenarios } }
+    : project
 }
 
 /* ------------------------------------------------------------------ */

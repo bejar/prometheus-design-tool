@@ -40,6 +40,7 @@ describe('diagram generation', () => {
     expect(goalDiagramSvg(project)).toContain('G-001')
     expect(goalDiagramSvg(project)).toContain('G-004')
     expect(goalDiagramSvg(project)).toContain('<circle')
+    expect(goalDiagramSvg(project)).toContain('fill="#fef3c7"')
 
     const overview = systemOverviewSvg(project)
     expect(overview).toContain('AG-001')
@@ -75,6 +76,8 @@ describe('diagram generation', () => {
     expect(roleDiagram).toContain('<polygon')
     expect(roleDiagram).toContain('fill="#fbcfe8"')
     expect(roleDiagram).toContain('fill="#c9f0b8"')
+    expect(roleDiagram).toContain('fill="#a5f3fc"')
+    expect(roleDiagram).toContain('fill="#fef3c7"')
     expect(roleDiagram).not.toContain('80,2 158,80 80,158 2,80')
     expect(roleDiagram).toContain('R-001')
     expect(roleDiagram).toContain('AR-001')
@@ -88,10 +91,13 @@ describe('diagram generation', () => {
     expect(coupling).toContain('DS-001')
     expect(coupling).toContain('D-001')
     expect(coupling).toContain('fill="#cffafe"')
+    expect(coupling).toContain('fill="#a5f3fc"')
 
     const agentRole = agentRoleDiagramSvg(project)
     expect(agentRole).toContain('R-001')
     expect(agentRole).toContain('AG-001')
+    expect(agentRole).toContain('data-shape="actor"')
+    expect(agentRole).toContain('fill="#a5f3fc"')
 
     const protocol = project.architecture.protocols[0]
     expect(protocol).toBeDefined()
@@ -283,6 +289,7 @@ describe('report generation', () => {
     expect(full.html).toContain('Plan messages')
     expect(full.html).toContain('Performs actions')
     expect(full.html).toContain('AR-001')
+    expect(full.html).toContain('Execution steps')
     expect(full.html).toContain('Receives perceptions')
   })
 

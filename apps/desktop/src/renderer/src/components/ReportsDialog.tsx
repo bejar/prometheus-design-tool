@@ -2,13 +2,26 @@ import { useMemo, useState } from 'react'
 import {
   REPORT_KINDS,
   diagramExports,
+  generateLatexReport,
   generateReport,
   type DiagramExport,
   type ReportKind
 } from '@prometheus/reporting'
+import { bytesToBase64, svgToPng } from '../lib/svgToPng'
 import { useProjectStore } from '../store/projectStore'
 
 type Notice = { tone: 'ok' | 'error'; text: string } | null
+
+function slug(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'prometheus-report'
+  )
+}
 
 export function ReportsDialog({ onClose }: { onClose: () => void }) {
   const project = useProjectStore((state) => state.project)
@@ -69,6 +82,39 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
     }
   }
 
+  const exportLatex = async (): Promise<void> => {
+    setBusy('latex')
+    setNotice(null)
+    try {
+      const latexReport = generateLatexReport(project)
+      const assets = []
+      for (const diagram of latexReport.diagrams) {
+        const png = await svgToPng(diagram.svg, 2)
+        assets.push({
+          relativePath: `diagrams/${diagram.fileName}`,
+          base64Png: bytesToBase64(png)
+        })
+      }
+
+      const result = await window.prometheus.exportLatex({
+        bundleFolderName: `${slug(project.metadata.name)}-latex`,
+        texFileName: 'report.tex',
+        texContent: latexReport.tex,
+        assets
+      })
+      if (!result.canceled) {
+        setNotice({ tone: 'ok', text: `LaTeX bundle saved to ${result.folderPath}` })
+      }
+    } catch (error) {
+      setNotice({
+        tone: 'error',
+        text: error instanceof Error ? error.message : 'Could not export the LaTeX bundle.'
+      })
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <div
       className="modal-backdrop"
@@ -119,6 +165,22 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
               disabled={busy !== null}
             >
               {busy === 'pdf' ? 'Generating PDF…' : 'Export PDF'}
+            </button>
+          </section>
+
+          <section className="modal-section">
+            <h3>LaTeX bundle</h3>
+            <p className="hint">
+              Exports the full design report as <code>report.tex</code> with every diagram
+              converted to a 2× PNG under <code>diagrams/</code>.
+            </p>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => void exportLatex()}
+              disabled={busy !== null}
+            >
+              {busy === 'latex' ? 'Preparing LaTeX…' : 'Export full report as LaTeX'}
             </button>
           </section>
 

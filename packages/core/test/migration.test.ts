@@ -45,6 +45,9 @@ const v17Path = fileURLToPath(
 const v18Path = fileURLToPath(
   new URL('./fixtures/example-v18.pdproj', import.meta.url)
 )
+const v19Path = fileURLToPath(
+  new URL('./fixtures/example-v19.pdproj', import.meta.url)
+)
 
 describe('project migrations', () => {
   it('converts v1 descriptors and preserves scenario text', () => {
@@ -53,7 +56,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(1)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.goalDiagram).toEqual({})
     expect(result.project.layout.roleDiagram).toEqual({})
     expect(result.project.specification.perceptions).toHaveLength(1)
@@ -102,7 +105,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(2)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.goalDiagram).toEqual({})
     expect(result.project.layout.roleDiagram).toEqual({})
 
@@ -127,7 +130,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(3)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.goalDiagram).toEqual({})
     expect(result.project.layout.roleDiagram).toEqual({})
   })
@@ -150,7 +153,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(4)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.goalDiagram['G-001']).toBeDefined()
     expect(result.project.layout.roleDiagram).toEqual({})
   })
@@ -174,7 +177,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(5)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.specification.scenarios.every((scenario) => scenario.parentId === null)
     ).toBe(true)
@@ -186,7 +189,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(6)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect('functionalities' in result.project.specification).toBe(false)
 
     const scenario = result.project.specification.scenarios.find(
@@ -216,7 +219,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(7)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.architecture.dataSources).toEqual([])
     expect(
       result.project.specification.roles.every((role) => role.dataSourceIds.length === 0)
@@ -231,7 +234,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(8)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.architecture.agents.every((agent) => agent.roleIds.length === 0)
     ).toBe(true)
@@ -245,7 +248,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(9)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.systemOverviewDiagram).toEqual({})
     expect(result.project.layout.agentRoleDiagram).toEqual({})
     expect(result.project.architecture.agents[0]?.roleIds).toEqual(['R-001'])
@@ -257,7 +260,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(10)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.planDiagram).toEqual({})
     expect(result.project.layout.systemOverviewDiagram).toEqual({})
   })
@@ -268,7 +271,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(11)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.detailedDesign.capabilities.every(
         (capability) => !('agentId' in capability)
@@ -317,7 +320,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(12)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.detailedDesign.planMessages).toEqual([])
   })
 
@@ -327,7 +330,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(13)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.detailedDesign.plans.every((plan) => plan.actionIds.length === 0)
     ).toBe(true)
@@ -339,7 +342,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(14)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.detailedDesign.plans.every(
         (plan) => plan.perceptionIds.length === 0
@@ -353,7 +356,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(15)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.layout.acquaintanceDiagram).toEqual({})
     expect(result.project.layout.planDiagram).toEqual({})
   })
@@ -364,7 +367,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(16)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.specification.actors.slice(0, 2).map((actor) => actor.name)
     ).toEqual(['Borrower', 'Librarian'])
@@ -387,7 +390,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(17)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(
       result.project.specification.perceptions.every(
         (perception) => perception.actorId === null
@@ -401,7 +404,7 @@ describe('project migrations', () => {
     if (!result.success) return
 
     expect(result.migratedFrom).toBe(18)
-    expect(result.project.schemaVersion).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
     expect(result.project.specification.actors).toHaveLength(6)
 
     const actorIds = new Set(
@@ -413,6 +416,20 @@ describe('project migrations', () => {
     }
     expect(
       result.project.specification.actors.some((actor) => actor.name === 'Loan desk')
+    ).toBe(true)
+  })
+
+  it('adds empty execution steps when migrating v19 to v20', () => {
+    const result = parseProject(readFileSync(v19Path, 'utf8'))
+    expect(result.success).toBe(true)
+    if (!result.success) return
+
+    expect(result.migratedFrom).toBe(19)
+    expect(result.project.schemaVersion).toBe(20)
+    expect(
+      result.project.specification.scenarios.every(
+        (scenario) => scenario.executionSteps.length === 0
+      )
     ).toBe(true)
   })
 

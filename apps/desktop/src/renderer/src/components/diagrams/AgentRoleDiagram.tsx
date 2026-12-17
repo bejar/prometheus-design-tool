@@ -63,6 +63,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
           subtitle: `${agentsForRole(project, role.id).length} agents`,
           badge: role.id,
           tone: 'role' as const,
+          shape: 'roleRect' as const,
           meta: [
             `${role.perceptionIds.length} perceptions`,
             `${role.actionIds.length} actions`
@@ -78,6 +79,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
           subtitle: agentTypeName(agent.agentTypeId),
           badge: agent.id,
           tone: 'agent' as const,
+          shape: 'actor' as const,
           meta: [
             `${agent.roleIds.length} roles`,
             `${

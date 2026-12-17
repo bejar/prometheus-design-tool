@@ -282,6 +282,53 @@ describe('design validation', () => {
     ).toBe(true)
   })
 
+  it('reports execution step problems', () => {
+    const project = sampleProject()
+
+    const unknown: Project = {
+      ...project,
+      specification: {
+        ...project.specification,
+        scenarios: project.specification.scenarios.map((scenario) =>
+          scenario.id === 'UC-001'
+            ? {
+                ...scenario,
+                executionSteps: [
+                  ...scenario.executionSteps,
+                  { kind: 'action' as const, artifactId: 'ACT-999' }
+                ]
+              }
+            : scenario
+        )
+      }
+    }
+    expect(
+      validateDesign(unknown).some(
+        (issue) => issue.ruleId === 'execution-step-unknown-artifact'
+      )
+    ).toBe(true)
+
+    const notLinked: Project = {
+      ...project,
+      specification: {
+        ...project.specification,
+        scenarios: project.specification.scenarios.map((scenario) =>
+          scenario.id === 'UC-001'
+            ? {
+                ...scenario,
+                actionIds: scenario.actionIds.filter((id) => id !== 'ACT-001')
+              }
+            : scenario
+        )
+      }
+    }
+    expect(
+      validateDesign(notLinked).some(
+        (issue) => issue.ruleId === 'execution-step-not-in-scenario'
+      )
+    ).toBe(true)
+  })
+
   it('reports actor reference and usage problems', () => {
     const project = sampleProject()
 

@@ -126,13 +126,35 @@ function figure(svg: string, caption: string): string {
 /* Phase sections                                                      */
 /* ------------------------------------------------------------------ */
 
-function scenarioBlock(scenario: UseCaseScenario): string {
+function scenarioBlock(project: Project, scenario: UseCaseScenario): string {
   const alternates = scenario.alternatePaths
     .map(
       (path) =>
         `<h5>Alternate path: ${escapeXml(path.name)}</h5>${stepsList(path.steps)}`
     )
     .join('')
+
+  const execution =
+    scenario.executionSteps.length > 0
+      ? `<h5>Execution steps</h5><ol>${scenario.executionSteps
+          .map((step) => {
+            const name =
+              step.kind === 'goal'
+                ? project.specification.goals.find((item) => item.id === step.artifactId)
+                    ?.name
+                : step.kind === 'action'
+                  ? project.specification.actions.find(
+                      (item) => item.id === step.artifactId
+                    )?.name
+                  : project.specification.perceptions.find(
+                      (item) => item.id === step.artifactId
+                    )?.name
+            return `<li>${escapeXml(step.kind)} ${code(step.artifactId)}${
+              name ? ` · ${escapeXml(name)}` : ''
+            }</li>`
+          })
+          .join('')}</ol>`
+      : ''
 
   const links: Array<[string, string]> = [
     ['Goal', scenario.goalId ? code(scenario.goalId) : optional(null)],
@@ -155,10 +177,11 @@ ${definitionList(links)}
 <h5>Normal path</h5>
 ${stepsList(scenario.normalPath)}
 ${alternates}
+${execution}
 </div>`
 }
 
-function scenarioTreeBlocks(nodes: ScenarioTreeNode[]): string {
+function scenarioTreeBlocks(project: Project, nodes: ScenarioTreeNode[]): string {
   return nodes
     .map(
       (node) => `<div class="scenario-node">
@@ -167,10 +190,10 @@ ${
     ? `<p class="scenario-parent">Sub-scenario of ${code(node.scenario.parentId)}</p>`
     : ''
 }
-${scenarioBlock(node.scenario)}
+${scenarioBlock(project, node.scenario)}
 ${
   node.children.length > 0
-    ? `<div class="scenario-children">${scenarioTreeBlocks(node.children)}</div>`
+    ? `<div class="scenario-children">${scenarioTreeBlocks(project, node.children)}</div>`
     : ''
 }
 </div>`
@@ -215,7 +238,7 @@ function specificationSection(project: Project): ReportSection {
 
     '<h3>Use case scenarios</h3>',
     scenarios.length > 0
-      ? scenarioTreeBlocks(buildScenarioForest(scenarios))
+      ? scenarioTreeBlocks(project, buildScenarioForest(scenarios))
       : '<p class="muted">No scenarios.</p>',
 
     '<h3>Roles</h3>',

@@ -64,7 +64,8 @@ export function goalDiagramSvg(project: Project): string {
       subtitle: `${goal.type} goal`,
       badge: goal.id,
       tone: 'goal',
-      shape: 'circle'
+      shape: 'circle',
+      fill: '#fef3c7'
     }
   })
 
@@ -141,9 +142,9 @@ export function roleDiagramSvg(project: Project): string {
   const positions = roleDiagramPositions(project)
   const shapeFor = (
     tone: SvgTone
-  ): 'circle' | 'square' | 'pentagon' | 'banner' | 'star' | 'stickman' => {
+  ): 'circle' | 'square' | 'pentagon' | 'banner' | 'star' | 'stickman' | 'roleRect' => {
     if (tone === 'actor') return 'stickman'
-    if (tone === 'role') return 'square'
+    if (tone === 'role') return 'roleRect'
     if (tone === 'perception') return 'star'
     if (tone === 'action') return 'banner'
     return 'circle'
@@ -156,6 +157,7 @@ export function roleDiagramSvg(project: Project): string {
     tone: SvgTone
   ): SvgNode => {
     const position = positions.get(id) ?? { x: 0, y: 0 }
+    const shape = shapeFor(tone)
     return {
       id,
       x: position.x,
@@ -164,7 +166,9 @@ export function roleDiagramSvg(project: Project): string {
       subtitle,
       badge: id,
       tone,
-      shape: shapeFor(tone)
+      shape,
+      ...(tone === 'goal' ? { fill: '#fef3c7' } : {}),
+      ...(shape === 'roleRect' ? { width: 200, height: 80 } : {})
     }
   }
 
@@ -269,7 +273,7 @@ export function dataCouplingDiagramSvg(project: Project): string {
     title: string,
     subtitle: string,
     tone: SvgTone,
-    shape?: 'database'
+    shape?: 'database' | 'roleRect'
   ): SvgNode => {
     const position = positions.get(id) ?? { x: 0, y: 0 }
     return {
@@ -287,7 +291,13 @@ export function dataCouplingDiagramSvg(project: Project): string {
 
   const nodes: SvgNode[] = [
     ...roles.map((role) =>
-      nodeAt(role.id, role.name, `${role.scenarioIds.length} scenarios`, 'role')
+      nodeAt(
+        role.id,
+        role.name,
+        `${role.scenarioIds.length} scenarios`,
+        'role',
+        'roleRect'
+      )
     ),
     ...dataSources.map((source) =>
       nodeAt(
@@ -335,12 +345,16 @@ export function agentRolePositions(
   const agents = project.architecture.agents
   const fallback = new Map<string, { x: number; y: number }>()
 
-  roles.forEach((role, index) => {
-    fallback.set(role.id, { x: COLUMN_X.left, y: index * ROW_GAP })
-  })
-  agents.forEach((agent, index) => {
-    fallback.set(agent.id, { x: COLUMN_X.middle, y: index * ROW_GAP })
-  })
+  let roleY = 0
+  for (const role of roles) {
+    fallback.set(role.id, { x: COLUMN_X.left, y: roleY })
+    roleY += 80 + 40
+  }
+  let agentY = 0
+  for (const agent of agents) {
+    fallback.set(agent.id, { x: COLUMN_X.middle, y: agentY })
+    agentY += 120 + 40
+  }
 
   const positions = new Map<string, { x: number; y: number }>()
   for (const [id, position] of fallback) {
@@ -359,10 +373,24 @@ export function agentRoleDiagramSvg(project: Project): string {
     id: string,
     title: string,
     subtitle: string,
-    tone: SvgTone
+    tone: SvgTone,
+    variant?: 'actor' | 'roleRect'
   ): SvgNode => {
     const position = positions.get(id) ?? { x: 0, y: 0 }
-    return { id, x: position.x, y: position.y, title, subtitle, badge: id, tone }
+    return {
+      id,
+      x: position.x,
+      y: position.y,
+      title,
+      subtitle,
+      badge: id,
+      tone,
+      ...(variant === 'actor'
+        ? { shape: 'actor' as const, width: 200, height: 120 }
+        : variant === 'roleRect'
+          ? { shape: 'roleRect' as const }
+          : {})
+    }
   }
 
   const nodes: SvgNode[] = [
@@ -371,7 +399,8 @@ export function agentRoleDiagramSvg(project: Project): string {
         role.id,
         role.name,
         `${agents.filter((agent) => agent.roleIds.includes(role.id)).length} agents`,
-        'role'
+        'role',
+        'roleRect'
       )
     ),
     ...agents.map((agent) =>
@@ -379,7 +408,8 @@ export function agentRoleDiagramSvg(project: Project): string {
         agent.id,
         agent.name,
         `${agentTypeName(project, agent.agentTypeId)} · ${agent.roleIds.length} roles`,
-        'agent'
+        'agent',
+        'actor'
       )
     )
   ]
@@ -865,6 +895,12 @@ export function diagramExports(project: Project): DiagramExport[] {
       label: 'Agent–role grouping diagram',
       fileName: 'agent-role-grouping.svg',
       svg: agentRoleDiagramSvg(project)
+    },
+    {
+      id: 'acquaintance',
+      label: 'Agent acquaintance',
+      fileName: 'agent-acquaintance.svg',
+      svg: acquaintanceDiagramSvg(project)
     },
     {
       id: 'plan-diagram',

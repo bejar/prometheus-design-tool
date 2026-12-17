@@ -2,6 +2,18 @@ import { layoutElk } from './elkLayout'
 
 export const ROLE_NODE_WIDTH = 160
 export const ROLE_NODE_HEIGHT = 160
+export const ROLE_ARTIFACT_WIDTH = 200
+export const ROLE_ARTIFACT_HEIGHT = 80
+
+export function roleDimensions(kind: RoleLayoutNodeKind): {
+  width: number
+  height: number
+} {
+  if (kind === 'role') {
+    return { width: ROLE_ARTIFACT_WIDTH, height: ROLE_ARTIFACT_HEIGHT }
+  }
+  return { width: ROLE_NODE_WIDTH, height: ROLE_NODE_HEIGHT }
+}
 
 export type RoleLayoutNodeKind =
   | 'actor'
@@ -40,9 +52,11 @@ function fallbackLayout(
 
   const positions = new Map<string, { x: number; y: number }>()
   for (const [column, items] of columns) {
-    items.forEach((node, index) => {
-      positions.set(node.id, { x: column * 340, y: index * 110 })
-    })
+    let y = 0
+    for (const node of items) {
+      positions.set(node.id, { x: column * 340, y })
+      y += roleDimensions(node.kind).height + 40
+    }
   }
   return positions
 }
@@ -60,8 +74,7 @@ export async function layoutRoleGraph(
   const positions = await layoutElk(
     nodes.map((node) => ({
       id: node.id,
-      width: ROLE_NODE_WIDTH,
-      height: ROLE_NODE_HEIGHT
+      ...roleDimensions(node.kind)
     })),
     edges,
     { direction: 'RIGHT' }

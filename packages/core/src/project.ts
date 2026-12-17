@@ -17,7 +17,8 @@ import {
   migrateV15ToV16,
   migrateV16ToV17,
   migrateV17ToV18,
-  migrateV18ToV19
+  migrateV18ToV19,
+  migrateV19ToV20
 } from './migration'
 import { ProjectSchema, type Project, type ProjectMetadata } from './schema'
 import { CURRENT_SCHEMA_VERSION } from './version'
@@ -235,6 +236,14 @@ export function parseProject(content: string): ProjectParseResult {
       raw = migration.project
       migratedFrom ??= 18
       version = 19
+    }
+
+    if (version === 19) {
+      const migration = migrateV19ToV20(raw)
+      if (!migration.success) return { success: false, issues: migration.issues }
+      raw = migration.project
+      migratedFrom ??= 19
+      version = 20
     }
 
     if (version !== CURRENT_SCHEMA_VERSION) {

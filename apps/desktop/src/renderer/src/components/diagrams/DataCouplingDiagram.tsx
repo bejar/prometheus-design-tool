@@ -62,6 +62,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
           subtitle: `${role.scenarioIds.length} scenarios`,
           badge: role.id,
           tone: 'role' as const,
+          shape: 'roleRect' as const,
           meta: [`${role.dataSourceIds.length} data sources`]
         }
       })),

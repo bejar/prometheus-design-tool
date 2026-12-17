@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 19,
+  "schemaVersion": 20,
   "metadata": {
     "name": "Smart Library MAS",
     "description": "A small multi-agent system used as a teaching example for the Prometheus methodology. It covers loans, catalogue management and due-date reminders.",
@@ -118,6 +118,24 @@
         ],
         "actorIds": [
           "AR-001"
+        ],
+        "executionSteps": [
+          {
+            "kind": "perception",
+            "artifactId": "PER-001"
+          },
+          {
+            "kind": "perception",
+            "artifactId": "PER-002"
+          },
+          {
+            "kind": "goal",
+            "artifactId": "G-001"
+          },
+          {
+            "kind": "action",
+            "artifactId": "ACT-001"
+          }
         ]
       },
       {
@@ -167,7 +185,8 @@
         ],
         "actorIds": [
           "AR-002"
-        ]
+        ],
+        "executionSteps": []
       },
       {
         "id": "UC-003",
@@ -219,7 +238,8 @@
         ],
         "actorIds": [
           "AR-001"
-        ]
+        ],
+        "executionSteps": []
       },
       {
         "id": "UC-004",
@@ -258,7 +278,8 @@
         ],
         "actorIds": [
           "AR-001"
-        ]
+        ],
+        "executionSteps": []
       },
       {
         "id": "UC-005",
@@ -302,7 +323,8 @@
         ],
         "actorIds": [
           "AR-001"
-        ]
+        ],
+        "executionSteps": []
       }
     ],
     "roles": [

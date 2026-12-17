@@ -1,0 +1,1000 @@
+{
+  "schemaVersion": 19,
+  "metadata": {
+    "name": "Smart Library MAS",
+    "description": "A small multi-agent system used as a teaching example for the Prometheus methodology. It covers loans, catalogue management and due-date reminders.",
+    "authors": [
+      "Prometheus Course"
+    ],
+    "course": "Intelligent Distributed Systems",
+    "version": "0.1.0",
+    "createdAt": "2026-01-15T10:00:00.000Z",
+    "updatedAt": "2026-01-15T10:00:00.000Z"
+  },
+  "specification": {
+    "goals": [
+      {
+        "id": "G-001",
+        "name": "Borrow a book",
+        "description": "A member can borrow an available book and receive a due date.",
+        "parentId": null,
+        "type": "achieve",
+        "priority": "high"
+      },
+      {
+        "id": "G-004",
+        "name": "Check book availability",
+        "description": "Confirm that at least one copy of the requested book can be loaned.",
+        "parentId": "G-001",
+        "type": "achieve",
+        "priority": "high"
+      },
+      {
+        "id": "G-005",
+        "name": "Assign due date",
+        "description": "Compute and record the return deadline for a new loan.",
+        "parentId": "G-001",
+        "type": "achieve",
+        "priority": "medium"
+      },
+      {
+        "id": "G-002",
+        "name": "Manage the catalogue",
+        "description": "Librarians can register, update and retire books.",
+        "parentId": null,
+        "type": "achieve",
+        "priority": "medium"
+      },
+      {
+        "id": "G-003",
+        "name": "Notify members about due dates",
+        "description": "Members are reminded before a loan becomes overdue.",
+        "parentId": null,
+        "type": "maintain",
+        "priority": "medium"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "UC-001",
+        "name": "Borrow a book",
+        "description": "The member presents a book and a membership card at the loan desk.",
+        "parentId": null,
+        "goalId": "G-001",
+        "relatedGoalIds": [],
+        "perceptionIds": [
+          "PER-001",
+          "PER-002"
+        ],
+        "actionIds": [
+          "ACT-001"
+        ],
+        "inputDataIds": [
+          "D-001",
+          "D-003"
+        ],
+        "outputDataIds": [
+          "D-002"
+        ],
+        "agentTypeIds": [
+          "AT-001"
+        ],
+        "agentIds": [
+          "AG-001"
+        ],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "normalPath": [
+          {
+            "description": "The member presents a book and a member card."
+          },
+          {
+            "description": "The system checks that the book is available."
+          },
+          {
+            "description": "The loan is registered and a due date is assigned."
+          },
+          {
+            "description": "The member receives a loan receipt."
+          }
+        ],
+        "alternatePaths": [
+          {
+            "name": "Book unavailable",
+            "steps": [
+              {
+                "description": "The system informs the member and offers a reservation."
+              }
+            ]
+          },
+          {
+            "name": "Member not registered",
+            "steps": [
+              {
+                "description": "The system asks the member to register at the desk."
+              }
+            ]
+          }
+        ],
+        "actorIds": [
+          "AR-001"
+        ]
+      },
+      {
+        "id": "UC-002",
+        "name": "Add a new book",
+        "description": "A librarian registers a new title in the catalogue.",
+        "parentId": null,
+        "goalId": "G-002",
+        "relatedGoalIds": [],
+        "perceptionIds": [
+          "PER-003"
+        ],
+        "actionIds": [
+          "ACT-002"
+        ],
+        "inputDataIds": [
+          "D-001"
+        ],
+        "outputDataIds": [
+          "D-001"
+        ],
+        "agentTypeIds": [
+          "AT-002"
+        ],
+        "agentIds": [
+          "AG-002"
+        ],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "normalPath": [
+          {
+            "description": "The librarian enters the book details."
+          },
+          {
+            "description": "The system validates the ISBN and stores the record."
+          }
+        ],
+        "alternatePaths": [
+          {
+            "name": "Duplicate ISBN",
+            "steps": [
+              {
+                "description": "The system shows the existing record and asks for confirmation."
+              }
+            ]
+          }
+        ],
+        "actorIds": [
+          "AR-002"
+        ]
+      },
+      {
+        "id": "UC-003",
+        "name": "Send a due-date reminder",
+        "description": "The system detects an approaching due date and emails the member.",
+        "parentId": null,
+        "goalId": "G-003",
+        "relatedGoalIds": [],
+        "perceptionIds": [
+          "PER-004",
+          "PER-005"
+        ],
+        "actionIds": [
+          "ACT-003"
+        ],
+        "inputDataIds": [
+          "D-002",
+          "D-003"
+        ],
+        "outputDataIds": [],
+        "agentTypeIds": [
+          "AT-003"
+        ],
+        "agentIds": [
+          "AG-003"
+        ],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "normalPath": [
+          {
+            "description": "The system checks active loans every morning."
+          },
+          {
+            "description": "Loans due within three days are selected."
+          },
+          {
+            "description": "A reminder email is sent to each member."
+          }
+        ],
+        "alternatePaths": [
+          {
+            "name": "Missing email address",
+            "steps": [
+              {
+                "description": "The reminder is logged for manual follow-up."
+              }
+            ]
+          }
+        ],
+        "actorIds": [
+          "AR-001"
+        ]
+      },
+      {
+        "id": "UC-004",
+        "name": "Check book availability",
+        "description": "Refines borrowing: verify that a copy is available before registering the loan.",
+        "parentId": "UC-001",
+        "goalId": "G-001",
+        "relatedGoalIds": [],
+        "perceptionIds": [
+          "PER-001"
+        ],
+        "actionIds": [],
+        "inputDataIds": [],
+        "outputDataIds": [],
+        "agentTypeIds": [],
+        "agentIds": [],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "normalPath": [
+          {
+            "description": "The system looks up the book by barcode."
+          },
+          {
+            "description": "The system checks whether a copy is available."
+          }
+        ],
+        "alternatePaths": [
+          {
+            "name": "No copy available",
+            "steps": [
+              {
+                "description": "The system offers a reservation instead."
+              }
+            ]
+          }
+        ],
+        "actorIds": [
+          "AR-001"
+        ]
+      },
+      {
+        "id": "UC-005",
+        "name": "Register loan",
+        "description": "Refines borrowing: store the loan and assign a due date once the book is available.",
+        "parentId": "UC-001",
+        "goalId": "G-001",
+        "relatedGoalIds": [],
+        "perceptionIds": [
+          "PER-002"
+        ],
+        "actionIds": [
+          "ACT-001"
+        ],
+        "inputDataIds": [],
+        "outputDataIds": [],
+        "agentTypeIds": [],
+        "agentIds": [],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "normalPath": [
+          {
+            "description": "The system validates the member card."
+          },
+          {
+            "description": "The loan is stored and a due date is assigned."
+          },
+          {
+            "description": "A receipt is printed for the member."
+          }
+        ],
+        "alternatePaths": [
+          {
+            "name": "Invalid member",
+            "steps": [
+              {
+                "description": "The system asks the member to register at the desk."
+              }
+            ]
+          }
+        ],
+        "actorIds": [
+          "AR-001"
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "id": "R-001",
+        "name": "Borrower",
+        "description": "A member of the library who borrows books and receives reminders.",
+        "responsibilities": [
+          "Borrow books",
+          "Return books",
+          "Receive due reminders"
+        ],
+        "goalIds": [
+          "G-001",
+          "G-003"
+        ],
+        "perceptionIds": [
+          "PER-001",
+          "PER-002",
+          "PER-004",
+          "PER-005"
+        ],
+        "actionIds": [
+          "ACT-001",
+          "ACT-003"
+        ],
+        "scenarioIds": [
+          "UC-001",
+          "UC-003"
+        ],
+        "dataSourceIds": [
+          "DS-002",
+          "DS-003"
+        ]
+      },
+      {
+        "id": "R-002",
+        "name": "Librarian",
+        "description": "A staff member who maintains the catalogue.",
+        "responsibilities": [
+          "Maintain the catalogue",
+          "Assist members"
+        ],
+        "goalIds": [
+          "G-002"
+        ],
+        "perceptionIds": [
+          "PER-003"
+        ],
+        "actionIds": [
+          "ACT-002"
+        ],
+        "scenarioIds": [
+          "UC-002"
+        ],
+        "dataSourceIds": [
+          "DS-001"
+        ]
+      }
+    ],
+    "perceptions": [
+      {
+        "id": "PER-001",
+        "name": "Book barcode",
+        "description": "The barcode of the book presented at the desk.",
+        "externalSystem": "Loan desk",
+        "dataIds": [
+          "D-001"
+        ],
+        "actorId": "AR-001"
+      },
+      {
+        "id": "PER-002",
+        "name": "Member card",
+        "description": "The membership card of the borrower.",
+        "externalSystem": "Loan desk",
+        "dataIds": [
+          "D-003"
+        ],
+        "actorId": "AR-001"
+      },
+      {
+        "id": "PER-003",
+        "name": "Book details",
+        "description": "Details entered by the librarian for a new book.",
+        "externalSystem": "Librarian workstation",
+        "dataIds": [
+          "D-001"
+        ],
+        "actorId": "AR-002"
+      },
+      {
+        "id": "PER-004",
+        "name": "Current date",
+        "description": "The current date provided by the system clock.",
+        "externalSystem": "System clock",
+        "dataIds": [],
+        "actorId": null
+      },
+      {
+        "id": "PER-005",
+        "name": "Loan records",
+        "description": "Active loan records read from the loan database.",
+        "externalSystem": "Loan database",
+        "dataIds": [
+          "D-002"
+        ],
+        "actorId": null
+      }
+    ],
+    "actions": [
+      {
+        "id": "ACT-001",
+        "name": "Confirm loan",
+        "description": "Register the loan and print a receipt.",
+        "externalSystem": "Loan desk",
+        "dataIds": [
+          "D-002"
+        ],
+        "actorId": "AR-001"
+      },
+      {
+        "id": "ACT-002",
+        "name": "Save book",
+        "description": "Store or update a book record.",
+        "externalSystem": "Librarian workstation",
+        "dataIds": [
+          "D-001"
+        ],
+        "actorId": "AR-002"
+      },
+      {
+        "id": "ACT-003",
+        "name": "Send email",
+        "description": "Send an email to a member.",
+        "externalSystem": "Mail server",
+        "dataIds": [
+          "D-003"
+        ],
+        "actorId": "AR-001"
+      },
+      {
+        "id": "ACT-004",
+        "name": "Reserve book",
+        "description": "Mark a book as reserved in the catalogue.",
+        "externalSystem": "Catalogue database",
+        "dataIds": [
+          "D-001"
+        ],
+        "actorId": "AR-002"
+      }
+    ],
+    "data": [
+      {
+        "id": "D-001",
+        "name": "Book",
+        "description": "A title held by the library.",
+        "kind": "entity",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "description": "Book title"
+          },
+          {
+            "name": "isbn",
+            "type": "string",
+            "description": "Unique ISBN"
+          },
+          {
+            "name": "available",
+            "type": "boolean",
+            "description": "Whether a copy can be loaned"
+          }
+        ]
+      },
+      {
+        "id": "D-002",
+        "name": "Loan",
+        "description": "An active loan of a book to a member.",
+        "kind": "entity",
+        "fields": [
+          {
+            "name": "bookId",
+            "type": "string",
+            "description": "Borrowed book"
+          },
+          {
+            "name": "memberId",
+            "type": "string",
+            "description": "Borrowing member"
+          },
+          {
+            "name": "dueDate",
+            "type": "string",
+            "description": "Return deadline"
+          }
+        ]
+      },
+      {
+        "id": "D-003",
+        "name": "Member",
+        "description": "A registered library member.",
+        "kind": "entity",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Full name"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "description": "Contact address"
+          }
+        ]
+      }
+    ],
+    "actors": [
+      {
+        "id": "AR-001",
+        "name": "Borrower",
+        "description": "A library member who borrows books and receives reminders.",
+        "kind": "person"
+      },
+      {
+        "id": "AR-002",
+        "name": "Librarian",
+        "description": "Library staff who maintain the catalogue.",
+        "kind": "person"
+      }
+    ]
+  },
+  "architecture": {
+    "agentTypes": [
+      {
+        "id": "AT-001",
+        "name": "Loan desk agent type",
+        "description": "Handles member-facing loan operations."
+      },
+      {
+        "id": "AT-002",
+        "name": "Catalogue agent type",
+        "description": "Owns the book catalogue."
+      },
+      {
+        "id": "AT-003",
+        "name": "Notification agent type",
+        "description": "Schedules and sends reminders."
+      }
+    ],
+    "agents": [
+      {
+        "id": "AG-001",
+        "name": "Loan Officer",
+        "description": "Agent that registers loans at the desk.",
+        "agentTypeId": "AT-001",
+        "perceptionIds": [
+          "PER-001",
+          "PER-002"
+        ],
+        "actionIds": [
+          "ACT-001"
+        ],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "roleIds": [
+          "R-001"
+        ]
+      },
+      {
+        "id": "AG-002",
+        "name": "Catalogue Manager",
+        "description": "Agent that owns book records and availability.",
+        "agentTypeId": "AT-002",
+        "perceptionIds": [
+          "PER-003"
+        ],
+        "actionIds": [
+          "ACT-002",
+          "ACT-004"
+        ],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "roleIds": [
+          "R-002"
+        ]
+      },
+      {
+        "id": "AG-003",
+        "name": "Reminder Service",
+        "description": "Agent that sends due-date notifications.",
+        "agentTypeId": "AT-003",
+        "perceptionIds": [
+          "PER-004",
+          "PER-005"
+        ],
+        "actionIds": [
+          "ACT-003"
+        ],
+        "legacyPercepts": [],
+        "legacyActions": [],
+        "roleIds": [
+          "R-001"
+        ]
+      }
+    ],
+    "protocols": [
+      {
+        "id": "P-001",
+        "name": "Loan registration",
+        "description": "Coordinates a loan between the loan desk, the catalogue and the reminder service.",
+        "roleNames": [
+          "Loan Officer",
+          "Catalogue Manager",
+          "Reminder Service"
+        ],
+        "agentIds": [
+          "AG-001",
+          "AG-002",
+          "AG-003"
+        ],
+        "messages": [
+          {
+            "id": "M-001",
+            "name": "Loan request",
+            "description": "The loan officer asks the catalogue to reserve a book.",
+            "senderAgentId": "AG-001",
+            "receiverAgentId": "AG-002",
+            "content": "Request to reserve a book for a member",
+            "dataIds": [
+              "D-001",
+              "D-003"
+            ],
+            "order": 1
+          },
+          {
+            "id": "M-002",
+            "name": "Book reserved",
+            "description": "The catalogue confirms the reservation.",
+            "senderAgentId": "AG-002",
+            "receiverAgentId": "AG-001",
+            "content": "Reservation confirmation with the assigned due date",
+            "dataIds": [
+              "D-001",
+              "D-002"
+            ],
+            "order": 2
+          },
+          {
+            "id": "M-003",
+            "name": "Reminder request",
+            "description": "The loan officer asks for a due-date reminder.",
+            "senderAgentId": "AG-001",
+            "receiverAgentId": "AG-003",
+            "content": "Ask for a reminder for the active loan",
+            "dataIds": [
+              "D-002",
+              "D-003"
+            ],
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "DS-001",
+        "name": "Catalogue database",
+        "description": "Stores book titles, availability and reservation state.",
+        "kind": "database",
+        "technology": "PostgreSQL",
+        "dataIds": [
+          "D-001"
+        ]
+      },
+      {
+        "id": "DS-002",
+        "name": "Loan records store",
+        "description": "Keeps active and historical loans with their due dates.",
+        "kind": "repository",
+        "technology": "SQLite",
+        "dataIds": [
+          "D-002"
+        ]
+      },
+      {
+        "id": "DS-003",
+        "name": "Member directory",
+        "description": "Provides member identities and contact details.",
+        "kind": "service",
+        "technology": "LDAP directory",
+        "dataIds": [
+          "D-003"
+        ]
+      }
+    ]
+  },
+  "detailedDesign": {
+    "capabilities": [
+      {
+        "id": "C-001",
+        "name": "Loan handling",
+        "description": "Plans and beliefs used by the loan officer.",
+        "planIds": [
+          "PL-001"
+        ],
+        "beliefIds": [
+          "B-002"
+        ],
+        "eventIds": [
+          "E-001",
+          "E-003"
+        ],
+        "agentIds": [
+          "AG-001"
+        ]
+      },
+      {
+        "id": "C-002",
+        "name": "Catalogue management",
+        "description": "Plans and beliefs used by the catalogue manager.",
+        "planIds": [
+          "PL-002"
+        ],
+        "beliefIds": [
+          "B-001"
+        ],
+        "eventIds": [
+          "E-002"
+        ],
+        "agentIds": [
+          "AG-002"
+        ]
+      },
+      {
+        "id": "C-003",
+        "name": "Reminder scheduling",
+        "description": "Plans and beliefs used by the reminder service.",
+        "planIds": [
+          "PL-003"
+        ],
+        "beliefIds": [
+          "B-003"
+        ],
+        "eventIds": [
+          "E-004"
+        ],
+        "agentIds": [
+          "AG-003"
+        ]
+      }
+    ],
+    "beliefs": [
+      {
+        "id": "B-001",
+        "name": "Book availability",
+        "description": "Whether a given book can be loaned.",
+        "ownerAgentId": "AG-002",
+        "dataType": "boolean",
+        "writtenByPlanIds": [
+          "PL-002"
+        ],
+        "readByPlanIds": [
+          "PL-002"
+        ]
+      },
+      {
+        "id": "B-002",
+        "name": "Active loan",
+        "description": "The loan currently being processed.",
+        "ownerAgentId": "AG-001",
+        "dataType": "Loan",
+        "writtenByPlanIds": [
+          "PL-001"
+        ],
+        "readByPlanIds": [
+          "PL-001",
+          "PL-003"
+        ]
+      },
+      {
+        "id": "B-003",
+        "name": "Member contact",
+        "description": "Contact details used for reminders.",
+        "ownerAgentId": "AG-003",
+        "dataType": "Member",
+        "writtenByPlanIds": [],
+        "readByPlanIds": [
+          "PL-003"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "id": "E-001",
+        "name": "Borrow request received",
+        "description": "A member asks to borrow a book at the desk.",
+        "kind": "percept",
+        "producerAgentId": null,
+        "consumerPlanIds": [
+          "PL-001"
+        ],
+        "payloadDataIds": [
+          "D-001",
+          "D-003"
+        ]
+      },
+      {
+        "id": "E-002",
+        "name": "Loan request received",
+        "description": "The catalogue receives a reservation request.",
+        "kind": "message",
+        "producerAgentId": "AG-001",
+        "consumerPlanIds": [
+          "PL-002"
+        ],
+        "payloadDataIds": [
+          "D-001",
+          "D-003"
+        ]
+      },
+      {
+        "id": "E-003",
+        "name": "Book reserved",
+        "description": "The catalogue confirms that the book is reserved.",
+        "kind": "message",
+        "producerAgentId": "AG-002",
+        "consumerPlanIds": [
+          "PL-001"
+        ],
+        "payloadDataIds": [
+          "D-001",
+          "D-002"
+        ]
+      },
+      {
+        "id": "E-004",
+        "name": "Reminder request received",
+        "description": "The reminder service is asked to notify a member.",
+        "kind": "message",
+        "producerAgentId": "AG-001",
+        "consumerPlanIds": [
+          "PL-003"
+        ],
+        "payloadDataIds": [
+          "D-002",
+          "D-003"
+        ]
+      }
+    ],
+    "plans": [
+      {
+        "id": "PL-001",
+        "name": "Register loan",
+        "description": "Handles a borrow request and coordinates the reservation.",
+        "capabilityId": "C-001",
+        "triggerEventId": "E-001",
+        "context": "book.available == true && member.registered == true",
+        "body": "// Plan body (pseudo-code)\n@E-001(book, member)\n+!reserveBook(book, member);\nwhen E-003(loan) {\n  registerLoan(loan);\n  !scheduleReminder(loan);\n}",
+        "scenarioIds": [
+          "UC-001"
+        ],
+        "subgoalIds": [
+          "G-001"
+        ],
+        "invokedPlanIds": [
+          "PL-002"
+        ],
+        "dataIds": [
+          "D-001",
+          "D-002",
+          "D-003"
+        ],
+        "actionIds": [
+          "ACT-001"
+        ],
+        "perceptionIds": [
+          "PER-001",
+          "PER-002"
+        ]
+      },
+      {
+        "id": "PL-002",
+        "name": "Reserve book",
+        "description": "Checks availability and reserves the requested book.",
+        "capabilityId": "C-002",
+        "triggerEventId": "E-002",
+        "context": "catalogue.has(book) && book.available == true",
+        "body": "// Plan body (pseudo-code)\n@E-002(book, member)\nbook.available = false;\n.send(AG-001, bookReserved(book, dueDate));",
+        "scenarioIds": [
+          "UC-002"
+        ],
+        "subgoalIds": [
+          "G-002"
+        ],
+        "invokedPlanIds": [],
+        "dataIds": [
+          "D-001"
+        ],
+        "actionIds": [
+          "ACT-004"
+        ],
+        "perceptionIds": [
+          "PER-003"
+        ]
+      },
+      {
+        "id": "PL-003",
+        "name": "Send due reminder",
+        "description": "Emails a member when a loan is close to its due date.",
+        "capabilityId": "C-003",
+        "triggerEventId": "E-004",
+        "context": "daysUntil(loan.dueDate) <= 3 && member.email != null",
+        "body": "// Plan body (pseudo-code)\n@E-004(loan, member)\nsendEmail(member.email, reminderTemplate(loan));",
+        "scenarioIds": [
+          "UC-003"
+        ],
+        "subgoalIds": [
+          "G-003"
+        ],
+        "invokedPlanIds": [],
+        "dataIds": [
+          "D-002",
+          "D-003"
+        ],
+        "actionIds": [
+          "ACT-003"
+        ],
+        "perceptionIds": [
+          "PER-004",
+          "PER-005"
+        ]
+      }
+    ],
+    "planMessages": [
+      {
+        "id": "PM-001",
+        "name": "Reserve book request",
+        "description": "The loan plan asks the catalogue plan to reserve a book.",
+        "senderPlanId": "PL-001",
+        "receiverPlanId": "PL-002",
+        "content": "Reserve the requested book for the member",
+        "dataIds": [
+          "D-001",
+          "D-003"
+        ],
+        "order": 1
+      },
+      {
+        "id": "PM-002",
+        "name": "Reservation confirmed",
+        "description": "The catalogue plan confirms the reservation and due date.",
+        "senderPlanId": "PL-002",
+        "receiverPlanId": "PL-001",
+        "content": "Book reserved, due date assigned",
+        "dataIds": [
+          "D-001",
+          "D-002"
+        ],
+        "order": 2
+      }
+    ]
+  },
+  "layout": {
+    "goalDiagram": {
+      "G-001": {
+        "x": 150,
+        "y": 0
+      },
+      "G-004": {
+        "x": 0,
+        "y": 180
+      },
+      "G-005": {
+        "x": 300,
+        "y": 180
+      },
+      "G-002": {
+        "x": 600,
+        "y": 0
+      },
+      "G-003": {
+        "x": 850,
+        "y": 0
+      }
+    },
+    "roleDiagram": {},
+    "dataCouplingDiagram": {},
+    "agentRoleDiagram": {},
+    "systemOverviewDiagram": {},
+    "planDiagram": {},
+    "acquaintanceDiagram": {}
+  }
+}

@@ -1,4 +1,5 @@
 export * from './diagrams'
+export * from './latex'
 export * from './report'
 export * from './sequence'
 export * from './svg'

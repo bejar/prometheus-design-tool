@@ -36,6 +36,7 @@ export interface GraphNodeData extends Record<string, unknown> {
     | 'envelope'
     | 'actor'
     | 'stickman'
+    | 'roleRect'
 }
 
 export type GraphFlowNode = Node<GraphNodeData, 'graph'>

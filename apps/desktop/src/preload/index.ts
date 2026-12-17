@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import {
   IPC_CHANNELS,
+  type ExportLatexRequest,
   type ExportPdfRequest,
   type ExportTextRequest,
   type PrometheusApi,
@@ -14,7 +15,9 @@ const api: PrometheusApi = {
   exportPdf: (request: ExportPdfRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.exportPdf, request),
   exportText: (request: ExportTextRequest) =>
-    ipcRenderer.invoke(IPC_CHANNELS.exportText, request)
+    ipcRenderer.invoke(IPC_CHANNELS.exportText, request),
+  exportLatex: (request: ExportLatexRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.exportLatex, request)
 }
 
 contextBridge.exposeInMainWorld('prometheus', api)

@@ -61,7 +61,10 @@ const V6ScenarioSchema = z.object({
 })
 
 // v7-v16 scenario shape: free-text actors, no actor artifact references.
-const V7ScenarioSchema = UseCaseScenarioSchema.omit({ actorIds: true }).extend({
+const V7ScenarioSchema = UseCaseScenarioSchema.omit({
+  actorIds: true,
+  executionSteps: true
+}).extend({
   actors: z.array(z.string()).default([])
 })
 
@@ -485,8 +488,11 @@ const V16ProjectSchema = ProjectSchema.omit({
 
 const V17PerceptionSchema = PerceptionDescriptorSchema.omit({ actorId: true })
 
+const V17ToV19ScenarioSchema = UseCaseScenarioSchema.omit({ executionSteps: true })
+
 const V17SpecificationSchema = SpecificationSchema.extend({
-  perceptions: z.array(V17PerceptionSchema).default([])
+  perceptions: z.array(V17PerceptionSchema).default([]),
+  scenarios: z.array(V17ToV19ScenarioSchema).default([])
 })
 
 const V17ProjectSchema = ProjectSchema.omit({
@@ -500,7 +506,8 @@ const V17ProjectSchema = ProjectSchema.omit({
 const V18ActionSchema = ActionDescriptorSchema.omit({ actorId: true })
 
 const V18SpecificationSchema = SpecificationSchema.extend({
-  actions: z.array(V18ActionSchema).default([])
+  actions: z.array(V18ActionSchema).default([]),
+  scenarios: z.array(V17ToV19ScenarioSchema).default([])
 })
 
 const V18ProjectSchema = ProjectSchema.omit({
@@ -509,6 +516,18 @@ const V18ProjectSchema = ProjectSchema.omit({
 }).extend({
   schemaVersion: z.literal(18),
   specification: V18SpecificationSchema
+})
+
+const V19SpecificationSchema = SpecificationSchema.extend({
+  scenarios: z.array(V17ToV19ScenarioSchema).default([])
+})
+
+const V19ProjectSchema = ProjectSchema.omit({
+  schemaVersion: true,
+  specification: true
+}).extend({
+  schemaVersion: z.literal(19),
+  specification: V19SpecificationSchema
 })
 
 export type MigrationResult =
@@ -1470,8 +1489,39 @@ export function migrateV18ToV19(raw: unknown): MigrationResult {
     success: true,
     project: {
       ...parsed.data,
-      schemaVersion: CURRENT_SCHEMA_VERSION,
+      schemaVersion: 19,
       specification: { ...specification, actors, actions }
+    }
+  }
+}
+
+/**
+ * Converts a v19 project to v20 by adding the ordered execution steps to each
+ * use case scenario.
+ */
+export function migrateV19ToV20(raw: unknown): MigrationResult {
+  const parsed = V19ProjectSchema.safeParse(raw)
+  if (!parsed.success) {
+    return {
+      success: false,
+      issues: parsed.error.issues.map((issue) =>
+        makeIssue(issue.message, issue.path.map(String).join('.'))
+      )
+    }
+  }
+
+  return {
+    success: true,
+    project: {
+      ...parsed.data,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      specification: {
+        ...parsed.data.specification,
+        scenarios: parsed.data.specification.scenarios.map((scenario) => ({
+          ...scenario,
+          executionSteps: []
+        }))
+      }
     }
   }
 }

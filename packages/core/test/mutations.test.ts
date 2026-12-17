@@ -91,6 +91,11 @@ describe('specification mutations', () => {
     expect(
       withoutAction.detailedDesign.plans.find((item) => item.id === 'PL-001')?.actionIds
     ).not.toContain('ACT-001')
+    expect(
+      withoutAction.specification.scenarios
+        .find((item) => item.id === 'UC-001')
+        ?.executionSteps.some((step) => step.artifactId === 'ACT-001')
+    ).toBe(false)
   })
 
   it('clears perception generators when an actor is removed', () => {
