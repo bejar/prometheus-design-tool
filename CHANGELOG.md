@@ -1,0 +1,77 @@
+# Changelog
+
+## [Unreleased]
+
+### Changed
+
+- Linux packaging now also produces an RPM installer (Fedora/RHEL/openSUSE), published by CI alongside the AppImage and DEB.
+- Goal diagram edges now render as straight lines instead of stepped orthogonal segments.
+- Schema v19: actions reference the actor that receives them (`actorId`, required by validation), and the actor editor lists received actions. Migration reuses or creates actors from each action’s external system. Projects from v1–v18 migrate automatically.
+- Schema v18: perceptions can reference the actor that generates them (`actorId`), shown in the perception editor and the actor editor. Projects from v1–v17 migrate automatically.
+- Schema v17: new `AR-###` actor artifacts in the system specification, with scenario actor participation selected from them instead of free text. Migration auto-creates actors from legacy actor strings (resolving role IDs/names) and links the scenarios. Projects from v1–v16 migrate automatically.
+- Agent nodes in the System overview and Agent acquaintance diagrams now render as 200 × 120 actor rectangles with a stick figure; Data coupling roles are unchanged.
+- Plan diagram event nodes now render as 200 × 110 envelopes with a white fill, amber outline and flap, keeping a two-line title and one-line subtitle.
+- Role diagram now includes actor nodes as violet stick-man figures, connected to the perceptions they generate and the actions they receive. The diagram uses a four-column Actors → Boundary → Roles → Goals layout.
+- All diagrams support multi-node selection (Shift/Ctrl/Cmd+click or Shift+drag marquee) and group dragging. Group moves are persisted in every diagram with a saved layout.
+- Schema v16: the Agent acquaintance layout is persisted in `layout.acquaintanceDiagram`; all seven diagrams now remember node positions. Dragging and group moves save, Auto-arrange asks before overwriting custom positions, and projects from v1–v15 migrate automatically.
+- Schema v15: plans now select the perceptions they receive (`perceptionIds`). Perceptions appear as pink starbursts in the Plan diagram’s input column, in plan report blocks, and as a Plans column in perception traceability. Projects from v1–v14 migrate automatically.
+- Plan diagram edges now render as straight lines between node anchors, matching the other diagrams instead of snapping to orthogonal segments.
+- Plan diagram action nodes now use the green banner shape and mixed node sizes, matching the System overview, with ELK layout spacing tuned for the larger nodes.
+- Schema v14: plans now select the actions they perform (`actionIds`). Actions appear as nodes in the Plan diagram, in plan report blocks, and as a Plans column in action traceability. Projects from v1–v13 migrate automatically.
+- Schema v13: new `PM-###` plan-message artifacts describe communication between plans (sender, receiver, content, data and order). The plan editor lists incoming/outgoing messages, the plan diagram shows dashed toggleable message edges, and projects from v1–v12 migrate automatically.
+- System overview perceptions and actions now use the same starburst and banner shapes as the Role diagram, with mixed node sizes and per-node SVG dimensions. Protocols use the original purple double-arrow shape and data sources use a cyan database cylinder; agents remain cards. The Data coupling diagram also uses the database cylinder for data sources.
+- Goal diagram nodes render as circles. Role diagram nodes use methodology shapes: rounded squares for roles, pink 12-spike starbursts for perceptions, light-green banners for actions and circles for goals, all with a uniform 160 px bounding box. The old diamond shape was removed. Card diagrams are unchanged.
+- Schema v12: capabilities can be assigned to multiple agents (`agentIds`), and plans are owned only through their capability (`plan.agentId` removed). Migration reconciles plan ownership into capabilities, creating migrated capabilities for orphan plan agents. Projects from v1–v11 migrate automatically.
+- Schema v11: the Plan diagram is now rearrangeable with ELK layout, draggable nodes, Auto-arrange and persisted positions (`layout.planDiagram`), keeping the agent filter. Projects from v1–v10 migrate automatically.
+- Schema v10: the System overview becomes a complete system map with agents, perceptions, actions, protocols and data sources, category toggles, draggable nodes and persisted positions. External systems and data descriptors appear as subtitles. Projects from v1–v9 migrate automatically.
+- Schema v9: agents can group roles (`roleIds`), inherit their perceptions and actions, and a persisted **Agent–role grouping** diagram shows Roles → Agents with an agent-type filter. Projects from v1–v8 migrate automatically.
+- Schema v8: internal data-source artifacts were added to the architectural design, roles can reference data sources, and a persisted **Data coupling** diagram shows Roles → Data sources → Data descriptors. Projects from v1–v7 migrate automatically.
+- Schema v7: functionalities are merged into use case scenarios. Scenarios now carry input/output data, responsible agent types and agents, and extra goals in `relatedGoalIds`. Plans reference scenarios instead of functionalities, and the traceability matrix is Goal → Scenarios → Agent types/Agents → Plans. Projects from v1–v6 migrate automatically.
+
+- Schema v2: interface descriptors are replaced by **Perceptions** (`PER-###`) and
+  **Actions** (`ACT-###`) in the system specification.
+- Scenario and agent descriptors now reference perceptions and actions by ID.
+- Projects created with schema v1 are migrated automatically when opened. Legacy
+  percept/action text is preserved for manual re-linking and can be cleared in the editor.
+- Reports and the system overview diagram use the new perception/action descriptors.
+- Schema v3: roles now reference goals, perceptions and actions. Projects migrated from v2
+  derive these associations from the role's existing scenarios, and the Roles view can edit
+  them or import them again.
+- Role diagram in the system specification, with an optional role filter, plus SVG/PDF report
+  integration.
+- Goal diagram now uses ELK for a crossing-minimized layered layout, supports dragging nodes,
+  and persists positions in the project (`layout.goalDiagram`). Schema v4 adds the persisted
+  layout and migrates older projects automatically.
+- Role diagram now uses ELK with draggable nodes, Auto-arrange and persisted positions
+  (`layout.roleDiagram`). Schema v5 adds the role layout and migrates older projects.
+- Use case scenarios can be refined into hierarchical sub-scenarios. The scenario editor
+  gains parent navigation, sub-scenario creation and a breadcrumb; the navigator shows the
+  scenario tree and a dedicated Scenario hierarchy tab was added. Deleting a parent
+  re-attaches its children. Schema v6 adds `parentId` and migrates older projects.
+
+## [0.1.0] - 2026-12-16
+
+First course-pilot release of the Prometheus Design Tool.
+
+### Added
+
+- Electron desktop application for Windows and Linux.
+- Project file format (`.pdproj`) with schema versioning and validation.
+- System specification editors for goals, use case scenarios, roles, interfaces,
+  functionalities and data descriptors, plus the goal diagram.
+- Architectural design editors for agent types, agents, protocols and messages, plus the
+  system overview, agent acquaintance and protocol sequence diagrams.
+- Detailed design editors for capabilities, beliefs, events and plans, plus the plan
+  diagram.
+- Cross-phase consistency and traceability validation with a navigable Problems panel.
+- English PDF reports and SVG diagram export.
+- Teaching example: Smart Library MAS.
+- electron-builder packaging (NSIS, AppImage, DEB) and a GitHub Actions matrix build.
+
+### Known limitations
+
+- No undo/redo.
+- Single user, local files only.
+- macOS and the web build are not supported.
+- Design only: no agent code generation or simulation.
+- Installers are unsigned.

@@ -1,0 +1,444 @@
+import {
+  ARTIFACT_LABELS,
+  effectiveActionIds,
+  effectivePerceptionIds,
+  findMessageProtocol,
+  inheritedActionIds,
+  inheritedPerceptionIds,
+  rolesForAgent,
+  type AgentDescriptor,
+  type AgentType,
+  type ArchitectureKind,
+  type ArtifactRef,
+  type DataSourceDescriptor,
+  type MessageDescriptor,
+  type Project,
+  type Protocol
+} from '@prometheus/core'
+import { useProjectStore } from '../../store/projectStore'
+import { ProtocolSequenceDiagram } from '../diagrams/ProtocolSequenceDiagram'
+import {
+  MultiSelectField,
+  NumberField,
+  SelectField,
+  StringListEditor,
+  TextAreaField,
+  TextField
+} from './FormControls'
+import { optionsFor, withNoneOption } from './artifactOptions'
+import { LegacyInterfaceNotice } from './LegacyInterfaceNotice'
+
+function AgentTypeForm({ agentType }: { agentType: AgentType }) {
+  const update = useProjectStore((state) => state.updateArtifact)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={agentType.name}
+          onChange={(name) => update('agentType', agentType.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={agentType.description}
+          onChange={(description) => update('agentType', agentType.id, { description })}
+        />
+      </section>
+    </div>
+  )
+}
+
+function AgentForm({ project, agent }: { project: Project; agent: AgentDescriptor }) {
+  const update = useProjectStore((state) => state.updateArtifact)
+  const roles = rolesForAgent(project, agent)
+  const inheritedPerceptions = inheritedPerceptionIds(project, agent)
+  const inheritedActions = inheritedActionIds(project, agent)
+  const effectivePerceptions = effectivePerceptionIds(project, agent)
+  const effectiveActions = effectiveActionIds(project, agent)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={agent.name}
+          onChange={(name) => update('agent', agent.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={agent.description}
+          onChange={(description) => update('agent', agent.id, { description })}
+        />
+        <SelectField
+          label="Agent type"
+          value={agent.agentTypeId ?? ''}
+          options={withNoneOption(optionsFor(project, ['agentType']))}
+          onChange={(agentTypeId) =>
+            update('agent', agent.id, { agentTypeId: agentTypeId || null })
+          }
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Interface</h2>
+        <MultiSelectField
+          label="Roles"
+          options={optionsFor(project, ['role'])}
+          value={agent.roleIds}
+          onChange={(roleIds) => update('agent', agent.id, { roleIds })}
+        />
+        <MultiSelectField
+          label="Direct perceptions"
+          options={optionsFor(project, ['perception'])}
+          value={agent.perceptionIds}
+          onChange={(perceptionIds) => update('agent', agent.id, { perceptionIds })}
+        />
+        <MultiSelectField
+          label="Direct actions"
+          options={optionsFor(project, ['action'])}
+          value={agent.actionIds}
+          onChange={(actionIds) => update('agent', agent.id, { actionIds })}
+        />
+        <div className="field">
+          <span className="field-label">Inherited from roles</span>
+          {roles.length === 0 ? (
+            <p className="hint">No roles linked.</p>
+          ) : (
+            <ul className="reference-chips">
+              {roles.map((role) => (
+                <li key={role.id}>
+                  <code>{role.id}</code> {role.name} · {role.perceptionIds.length}{' '}
+                  perceptions, {role.actionIds.length} actions
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="hint">
+            Inherited: {inheritedPerceptions.join(', ') || 'no perceptions'} ·{' '}
+            {inheritedActions.join(', ') || 'no actions'}
+          </p>
+          <p className="hint">
+            Effective interface: {effectivePerceptions.length} perceptions,{' '}
+            {effectiveActions.length} actions.
+          </p>
+        </div>
+        <LegacyInterfaceNotice
+          legacyPercepts={agent.legacyPercepts}
+          legacyActions={agent.legacyActions}
+          onClear={() =>
+            update('agent', agent.id, { legacyPercepts: [], legacyActions: [] })
+          }
+        />
+      </section>
+    </div>
+  )
+}
+
+function DataSourceForm({
+  project,
+  dataSource
+}: {
+  project: Project
+  dataSource: DataSourceDescriptor
+}) {
+  const update = useProjectStore((state) => state.updateArtifact)
+  const roles = project.specification.roles.filter((role) =>
+    role.dataSourceIds.includes(dataSource.id)
+  )
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={dataSource.name}
+          onChange={(name) => update('dataSource', dataSource.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={dataSource.description}
+          onChange={(description) =>
+            update('dataSource', dataSource.id, { description })
+          }
+        />
+        <SelectField
+          label="Kind"
+          value={dataSource.kind}
+          options={[
+            { value: 'database', label: 'Database' },
+            { value: 'repository', label: 'Repository' },
+            { value: 'file', label: 'File' },
+            { value: 'service', label: 'Service' },
+            { value: 'cache', label: 'Cache' },
+            { value: 'messageBroker', label: 'Message broker' },
+            { value: 'other', label: 'Other' }
+          ]}
+          onChange={(kind) => update('dataSource', dataSource.id, { kind })}
+        />
+        <TextField
+          label="Technology"
+          value={dataSource.technology}
+          onChange={(technology) =>
+            update('dataSource', dataSource.id, { technology })
+          }
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Data and roles</h2>
+        <MultiSelectField
+          label="Data descriptors"
+          options={optionsFor(project, ['data'])}
+          value={dataSource.dataIds}
+          onChange={(dataIds) => update('dataSource', dataSource.id, { dataIds })}
+        />
+        <div className="field">
+          <span className="field-label">Roles using this source</span>
+          {roles.length === 0 ? (
+            <p className="hint">No role is linked yet. Edit a role to link it.</p>
+          ) : (
+            <ul className="reference-chips">
+              {roles.map((role) => (
+                <li key={role.id}>
+                  <code>{role.id}</code> {role.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function MessageFields({
+  project,
+  message
+}: {
+  project: Project
+  message: MessageDescriptor
+}) {
+  const update = useProjectStore((state) => state.updateArtifact)
+  const agentOptions = withNoneOption(optionsFor(project, ['agent']))
+
+  return (
+    <>
+      <div className="form-columns">
+        <TextField
+          label="Name"
+          value={message.name}
+          onChange={(name) => update('message', message.id, { name })}
+        />
+        <NumberField
+          label="Order"
+          value={message.order}
+          onChange={(order) => update('message', message.id, { order })}
+        />
+      </div>
+
+      <TextAreaField
+        label="Description"
+        value={message.description}
+        rows={2}
+        onChange={(description) => update('message', message.id, { description })}
+      />
+
+      <div className="form-columns">
+        <SelectField
+          label="Sender"
+          value={message.senderAgentId ?? ''}
+          options={agentOptions}
+          onChange={(senderAgentId) =>
+            update('message', message.id, { senderAgentId: senderAgentId || null })
+          }
+        />
+        <SelectField
+          label="Receiver"
+          value={message.receiverAgentId ?? ''}
+          options={agentOptions}
+          onChange={(receiverAgentId) =>
+            update('message', message.id, { receiverAgentId: receiverAgentId || null })
+          }
+        />
+      </div>
+
+      <TextField
+        label="Content"
+        value={message.content}
+        onChange={(content) => update('message', message.id, { content })}
+      />
+
+      <MultiSelectField
+        label="Data in the message"
+        options={optionsFor(project, ['data'])}
+        value={message.dataIds}
+        onChange={(dataIds) => update('message', message.id, { dataIds })}
+      />
+    </>
+  )
+}
+
+function ProtocolForm({ project, protocol }: { project: Project; protocol: Protocol }) {
+  const update = useProjectStore((state) => state.updateArtifact)
+  const createArtifact = useProjectStore((state) => state.createArtifact)
+  const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
+  const messages = protocol.messages
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={protocol.name}
+          onChange={(name) => update('protocol', protocol.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={protocol.description}
+          onChange={(description) => update('protocol', protocol.id, { description })}
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Participants</h2>
+        <StringListEditor
+          label="Role names"
+          values={protocol.roleNames}
+          onChange={(roleNames) => update('protocol', protocol.id, { roleNames })}
+          placeholder="Role played in this protocol"
+        />
+        <MultiSelectField
+          label="Agents"
+          options={optionsFor(project, ['agent'])}
+          value={protocol.agentIds}
+          onChange={(agentIds) => update('protocol', protocol.id, { agentIds })}
+        />
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Messages</h2>
+        {messages.length === 0 && <p className="hint">No messages yet.</p>}
+        {messages.map((message) => (
+          <div className="subcard" key={message.id}>
+            <div className="subcard-header">
+              <strong>
+                {message.id} · {message.name}
+              </strong>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`Remove ${message.id}`}
+                onClick={() => deleteArtifact('message', message.id)}
+              >
+                ×
+              </button>
+            </div>
+            <MessageFields project={project} message={message} />
+          </div>
+        ))}
+        <button
+          type="button"
+          className="button button-outline button-small"
+          onClick={() => createArtifact('message', protocol.id)}
+        >
+          Add message
+        </button>
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Message sequence</h2>
+        <ProtocolSequenceDiagram protocol={protocol} agents={project.architecture.agents} />
+      </section>
+    </div>
+  )
+}
+
+function MessageForm({ project, message }: { project: Project; message: MessageDescriptor }) {
+  const protocol = findMessageProtocol(project, message.id)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Parent protocol</h2>
+        <p className="file-path">
+          {protocol ? `${protocol.id} · ${protocol.name}` : 'Not attached to a protocol'}
+        </p>
+        <p className="card-note">
+          Messages belong to a protocol. You can edit them here or inside the protocol editor.
+        </p>
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Message</h2>
+        <MessageFields project={project} message={message} />
+      </section>
+    </div>
+  )
+}
+
+function ArtifactForm({ project, artifact }: { project: Project; artifact: ArtifactRef }) {
+  switch (artifact.kind) {
+    case 'agentType':
+      return <AgentTypeForm agentType={artifact.data as AgentType} />
+    case 'agent':
+      return <AgentForm project={project} agent={artifact.data as AgentDescriptor} />
+    case 'protocol':
+      return <ProtocolForm project={project} protocol={artifact.data as Protocol} />
+    case 'message':
+      return <MessageForm project={project} message={artifact.data as MessageDescriptor} />
+    case 'dataSource':
+      return (
+        <DataSourceForm
+          project={project}
+          dataSource={artifact.data as DataSourceDescriptor}
+        />
+      )
+    default:
+      return <p className="hint">No editor is available for this artifact type yet.</p>
+  }
+}
+
+export function ArchitectureEditor({
+  artifact,
+  onBack
+}: {
+  artifact: ArtifactRef
+  onBack: () => void
+}) {
+  const project = useProjectStore((state) => state.project)
+  const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
+
+  if (!project) return null
+
+  return (
+    <article className="editor">
+      <div className="editor-topbar">
+        <button type="button" className="back-button" onClick={onBack}>
+          ← Architectural Design
+        </button>
+        <button
+          type="button"
+          className="button button-danger"
+          onClick={() => deleteArtifact(artifact.kind as ArchitectureKind, artifact.id)}
+        >
+          Delete artifact
+        </button>
+      </div>
+
+      <header className="editor-header">
+        <p className="eyebrow">{ARTIFACT_LABELS[artifact.kind].singular}</p>
+        <h1>{artifact.name || 'Untitled artifact'}</h1>
+        <p className="editor-meta">
+          {artifact.id} · changes are validated when the project is saved
+        </p>
+      </header>
+
+      <ArtifactForm project={project} artifact={artifact} />
+    </article>
+  )
+}

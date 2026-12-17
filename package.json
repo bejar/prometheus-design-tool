@@ -1,0 +1,21 @@
+{
+  "name": "prometheus-design-tool",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A modern design tool for the Prometheus agent-oriented methodology",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @prometheus/desktop",
+    "build": "npm run build -w @prometheus/desktop",
+    "start": "npm run start -w @prometheus/desktop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

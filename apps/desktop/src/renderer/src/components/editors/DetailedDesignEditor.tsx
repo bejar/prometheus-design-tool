@@ -1,0 +1,509 @@
+import {
+  ARTIFACT_LABELS,
+  agentsForPlan,
+  type ArtifactRef,
+  type Belief,
+  type Capability,
+  type DetailedKind,
+  type Event,
+  type Plan,
+  type PlanMessage,
+  type Project
+} from '@prometheus/core'
+import { useProjectStore } from '../../store/projectStore'
+import {
+  CodeField,
+  MultiSelectField,
+  NumberField,
+  SelectField,
+  TextAreaField,
+  TextField
+} from './FormControls'
+import { optionsFor, withNoneOption } from './artifactOptions'
+
+function CapabilityForm({
+  project,
+  capability
+}: {
+  project: Project
+  capability: Capability
+}) {
+  const update = useProjectStore((state) => state.updateArtifact)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={capability.name}
+          onChange={(name) => update('capability', capability.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={capability.description}
+          onChange={(description) => update('capability', capability.id, { description })}
+        />
+        <MultiSelectField
+          label="Agents"
+          options={optionsFor(project, ['agent'])}
+          value={capability.agentIds}
+          onChange={(agentIds) => update('capability', capability.id, { agentIds })}
+        />
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Members</h2>
+        <div className="form-columns form-columns-3">
+          <MultiSelectField
+            label="Plans"
+            options={optionsFor(project, ['plan'])}
+            value={capability.planIds}
+            onChange={(planIds) => update('capability', capability.id, { planIds })}
+          />
+          <MultiSelectField
+            label="Beliefs"
+            options={optionsFor(project, ['belief'])}
+            value={capability.beliefIds}
+            onChange={(beliefIds) => update('capability', capability.id, { beliefIds })}
+          />
+          <MultiSelectField
+            label="Events"
+            options={optionsFor(project, ['event'])}
+            value={capability.eventIds}
+            onChange={(eventIds) => update('capability', capability.id, { eventIds })}
+          />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
+  const update = useProjectStore((state) => state.updateArtifact)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={belief.name}
+          onChange={(name) => update('belief', belief.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={belief.description}
+          onChange={(description) => update('belief', belief.id, { description })}
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Owner</h2>
+        <SelectField
+          label="Agent"
+          value={belief.ownerAgentId ?? ''}
+          options={withNoneOption(optionsFor(project, ['agent']))}
+          onChange={(ownerAgentId) =>
+            update('belief', belief.id, { ownerAgentId: ownerAgentId || null })
+          }
+        />
+        <TextField
+          label="Data type"
+          value={belief.dataType}
+          onChange={(dataType) => update('belief', belief.id, { dataType })}
+        />
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Usage</h2>
+        <div className="form-columns">
+          <MultiSelectField
+            label="Written by plans"
+            options={optionsFor(project, ['plan'])}
+            value={belief.writtenByPlanIds}
+            onChange={(writtenByPlanIds) =>
+              update('belief', belief.id, { writtenByPlanIds })
+            }
+          />
+          <MultiSelectField
+            label="Read by plans"
+            options={optionsFor(project, ['plan'])}
+            value={belief.readByPlanIds}
+            onChange={(readByPlanIds) => update('belief', belief.id, { readByPlanIds })}
+          />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function EventForm({ project, event }: { project: Project; event: Event }) {
+  const update = useProjectStore((state) => state.updateArtifact)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={event.name}
+          onChange={(name) => update('event', event.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={event.description}
+          onChange={(description) => update('event', event.id, { description })}
+        />
+        <SelectField
+          label="Kind"
+          value={event.kind}
+          options={[
+            { value: 'percept', label: 'Percept' },
+            { value: 'message', label: 'Message' },
+            { value: 'internal', label: 'Internal' },
+            { value: 'goal', label: 'Goal' }
+          ]}
+          onChange={(kind) => update('event', event.id, { kind })}
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Routing</h2>
+        <SelectField
+          label="Producer agent"
+          value={event.producerAgentId ?? ''}
+          options={withNoneOption(optionsFor(project, ['agent']))}
+          onChange={(producerAgentId) =>
+            update('event', event.id, { producerAgentId: producerAgentId || null })
+          }
+        />
+        <MultiSelectField
+          label="Consumed by plans"
+          options={optionsFor(project, ['plan'])}
+          value={event.consumerPlanIds}
+          onChange={(consumerPlanIds) =>
+            update('event', event.id, { consumerPlanIds })
+          }
+        />
+        <MultiSelectField
+          label="Payload data"
+          options={optionsFor(project, ['data'])}
+          value={event.payloadDataIds}
+          onChange={(payloadDataIds) => update('event', event.id, { payloadDataIds })}
+        />
+      </section>
+    </div>
+  )
+}
+
+function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
+  const update = useProjectStore((state) => state.updateArtifact)
+  const openArtifact = useProjectStore((state) => state.openArtifact)
+  const owners = agentsForPlan(project, plan)
+  const outgoing = project.detailedDesign.planMessages.filter(
+    (message) => message.senderPlanId === plan.id
+  )
+  const incoming = project.detailedDesign.planMessages.filter(
+    (message) => message.receiverPlanId === plan.id
+  )
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={plan.name}
+          onChange={(name) => update('plan', plan.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={plan.description}
+          onChange={(description) => update('plan', plan.id, { description })}
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Ownership and trigger</h2>
+        <SelectField
+          label="Capability"
+          value={plan.capabilityId ?? ''}
+          options={withNoneOption(optionsFor(project, ['capability']))}
+          onChange={(capabilityId) =>
+            update('plan', plan.id, { capabilityId: capabilityId || null })
+          }
+        />
+        <div className="field">
+          <span className="field-label">Owned via capability by</span>
+          {owners.length === 0 ? (
+            <p className="hint">No owning agents. Assign agents to the selected capability.</p>
+          ) : (
+            <ul className="reference-chips">
+              {owners.map((agent) => (
+                <li key={agent.id}>
+                  <code>{agent.id}</code> {agent.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <SelectField
+          label="Trigger event"
+          value={plan.triggerEventId ?? ''}
+          options={withNoneOption(optionsFor(project, ['event']))}
+          onChange={(triggerEventId) =>
+            update('plan', plan.id, { triggerEventId: triggerEventId || null })
+          }
+        />
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Plan body</h2>
+        <CodeField
+          label="Context"
+          value={plan.context}
+          rows={3}
+          placeholder="Belief condition, e.g. book.available == true"
+          onChange={(context) => update('plan', plan.id, { context })}
+        />
+        <CodeField
+          label="Body"
+          value={plan.body}
+          rows={10}
+          placeholder="Pseudo-code or AgentSpeak plan body"
+          onChange={(body) => update('plan', plan.id, { body })}
+        />
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Traceability</h2>
+        <div className="form-columns">
+          <MultiSelectField
+            label="Realizes scenarios"
+            options={optionsFor(project, ['scenario'])}
+            value={plan.scenarioIds}
+            onChange={(scenarioIds) => update('plan', plan.id, { scenarioIds })}
+          />
+          <MultiSelectField
+            label="Performs actions"
+            options={optionsFor(project, ['action'])}
+            value={plan.actionIds}
+            onChange={(actionIds) => update('plan', plan.id, { actionIds })}
+          />
+          <MultiSelectField
+            label="Receives perceptions"
+            options={optionsFor(project, ['perception'])}
+            value={plan.perceptionIds}
+            onChange={(perceptionIds) => update('plan', plan.id, { perceptionIds })}
+          />
+          <MultiSelectField
+            label="Subgoals"
+            options={optionsFor(project, ['goal'])}
+            value={plan.subgoalIds}
+            onChange={(subgoalIds) => update('plan', plan.id, { subgoalIds })}
+          />
+          <MultiSelectField
+            label="Invoked plans"
+            options={optionsFor(project, ['plan'])}
+            value={plan.invokedPlanIds}
+            onChange={(invokedPlanIds) => update('plan', plan.id, { invokedPlanIds })}
+          />
+          <MultiSelectField
+            label="Data used"
+            options={optionsFor(project, ['data'])}
+            value={plan.dataIds}
+            onChange={(dataIds) => update('plan', plan.id, { dataIds })}
+          />
+        </div>
+      </section>
+
+      <section className="editor-section editor-section-wide">
+        <h2>Messages</h2>
+        <h3>Outgoing</h3>
+        {outgoing.length === 0 ? (
+          <p className="hint">No outgoing messages.</p>
+        ) : (
+          <ul className="subscenario-list">
+            {outgoing.map((message) => (
+              <li key={message.id}>
+                <div className="subscenario-info">
+                  <code>{message.id}</code>
+                  <strong>{message.name}</strong>
+                  <span className="muted-text">
+                    → {message.receiverPlanId ?? 'no receiver'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="button button-outline button-small"
+                  onClick={() => openArtifact(message.id)}
+                >
+                  Open
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <h3>Incoming</h3>
+        {incoming.length === 0 ? (
+          <p className="hint">No incoming messages.</p>
+        ) : (
+          <ul className="subscenario-list">
+            {incoming.map((message) => (
+              <li key={message.id}>
+                <div className="subscenario-info">
+                  <code>{message.id}</code>
+                  <strong>{message.name}</strong>
+                  <span className="muted-text">
+                    ← {message.senderPlanId ?? 'no sender'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="button button-outline button-small"
+                  onClick={() => openArtifact(message.id)}
+                >
+                  Open
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function PlanMessageForm({
+  project,
+  message
+}: {
+  project: Project
+  message: PlanMessage
+}) {
+  const update = useProjectStore((state) => state.updateArtifact)
+
+  return (
+    <div className="form-grid">
+      <section className="editor-section">
+        <h2>Identity</h2>
+        <TextField
+          label="Name"
+          value={message.name}
+          onChange={(name) => update('planMessage', message.id, { name })}
+        />
+        <TextAreaField
+          label="Description"
+          value={message.description}
+          onChange={(description) =>
+            update('planMessage', message.id, { description })
+          }
+        />
+        <NumberField
+          label="Order"
+          value={message.order}
+          onChange={(order) => update('planMessage', message.id, { order })}
+        />
+      </section>
+
+      <section className="editor-section">
+        <h2>Communication</h2>
+        <SelectField
+          label="Sender plan"
+          value={message.senderPlanId ?? ''}
+          options={withNoneOption(optionsFor(project, ['plan']))}
+          onChange={(senderPlanId) =>
+            update('planMessage', message.id, {
+              senderPlanId: senderPlanId || null
+            })
+          }
+        />
+        <SelectField
+          label="Receiver plan"
+          value={message.receiverPlanId ?? ''}
+          options={withNoneOption(optionsFor(project, ['plan']))}
+          onChange={(receiverPlanId) =>
+            update('planMessage', message.id, {
+              receiverPlanId: receiverPlanId || null
+            })
+          }
+        />
+        <TextField
+          label="Content"
+          value={message.content}
+          onChange={(content) => update('planMessage', message.id, { content })}
+        />
+        <MultiSelectField
+          label="Data in the message"
+          options={optionsFor(project, ['data'])}
+          value={message.dataIds}
+          onChange={(dataIds) => update('planMessage', message.id, { dataIds })}
+        />
+      </section>
+    </div>
+  )
+}
+
+function ArtifactForm({ project, artifact }: { project: Project; artifact: ArtifactRef }) {
+  switch (artifact.kind) {
+    case 'capability':
+      return <CapabilityForm project={project} capability={artifact.data as Capability} />
+    case 'belief':
+      return <BeliefForm project={project} belief={artifact.data as Belief} />
+    case 'event':
+      return <EventForm project={project} event={artifact.data as Event} />
+    case 'plan':
+      return <PlanForm project={project} plan={artifact.data as Plan} />
+    case 'planMessage':
+      return (
+        <PlanMessageForm
+          project={project}
+          message={artifact.data as PlanMessage}
+        />
+      )
+    default:
+      return <p className="hint">No editor is available for this artifact type yet.</p>
+  }
+}
+
+export function DetailedDesignEditor({
+  artifact,
+  onBack
+}: {
+  artifact: ArtifactRef
+  onBack: () => void
+}) {
+  const project = useProjectStore((state) => state.project)
+  const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
+
+  if (!project) return null
+
+  return (
+    <article className="editor">
+      <div className="editor-topbar">
+        <button type="button" className="back-button" onClick={onBack}>
+          ← Detailed Design
+        </button>
+        <button
+          type="button"
+          className="button button-danger"
+          onClick={() => deleteArtifact(artifact.kind as DetailedKind, artifact.id)}
+        >
+          Delete artifact
+        </button>
+      </div>
+
+      <header className="editor-header">
+        <p className="eyebrow">{ARTIFACT_LABELS[artifact.kind].singular}</p>
+        <h1>{artifact.name || 'Untitled artifact'}</h1>
+        <p className="editor-meta">
+          {artifact.id} · changes are validated when the project is saved
+        </p>
+      </header>
+
+      <ArtifactForm project={project} artifact={artifact} />
+    </article>
+  )
+}

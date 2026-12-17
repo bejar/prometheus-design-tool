@@ -1,0 +1,864 @@
+import {
+  agentsForPlan,
+  buildScenarioForest,
+  effectiveActionIds,
+  effectivePerceptionIds
+} from '@prometheus/core'
+import type {
+  DataDescriptor,
+  Plan,
+  Project,
+  Protocol,
+  ScenarioTreeNode,
+  UseCaseScenario
+} from '@prometheus/core'
+import {
+  acquaintanceDiagramSvg,
+  agentRoleDiagramSvg,
+  dataCouplingDiagramSvg,
+  goalDiagramSvg,
+  planDiagramSvg,
+  roleDiagramSvg,
+  systemOverviewSvg
+} from './diagrams'
+import { protocolSequenceSvg } from './sequence'
+import { escapeXml } from './xml'
+
+export const REPORT_KINDS = [
+  { value: 'full', label: 'Full design document' },
+  { value: 'specification', label: 'System specification' },
+  { value: 'architecture', label: 'Architectural design' },
+  { value: 'detailedDesign', label: 'Detailed design' },
+  { value: 'traceability', label: 'Traceability matrix' }
+] as const
+
+export type ReportKind = (typeof REPORT_KINDS)[number]['value']
+
+export interface GeneratedReport {
+  title: string
+  fileName: string
+  html: string
+  sections: string[]
+}
+
+interface ReportSection {
+  id: string
+  title: string
+  body: string
+}
+
+const REPORT_TITLES: Record<ReportKind, string> = {
+  full: 'Full Design Document',
+  specification: 'System Specification',
+  architecture: 'Architectural Design',
+  detailedDesign: 'Detailed Design',
+  traceability: 'Traceability Matrix'
+}
+
+const REPORT_FILE_SUFFIX: Record<ReportKind, string> = {
+  full: 'full-design',
+  specification: 'system-specification',
+  architecture: 'architectural-design',
+  detailedDesign: 'detailed-design',
+  traceability: 'traceability-matrix'
+}
+
+/* ------------------------------------------------------------------ */
+/* Small HTML helpers                                                  */
+/* ------------------------------------------------------------------ */
+
+function code(value: string): string {
+  return `<code>${escapeXml(value)}</code>`
+}
+
+function optional(value: string | null | undefined): string {
+  return value ? escapeXml(value) : '<span class="muted">—</span>'
+}
+
+function idList(values: string[]): string {
+  return values.length > 0
+    ? values.map((value) => code(value)).join('<br>')
+    : '<span class="muted">—</span>'
+}
+
+function plainList(values: string[]): string {
+  return values.length > 0
+    ? values.map((value) => escapeXml(value)).join('<br>')
+    : '<span class="muted">—</span>'
+}
+
+function nameCell(name: string, description: string): string {
+  return description
+    ? `${escapeXml(name)}<br><span class="muted">${escapeXml(description)}</span>`
+    : escapeXml(name)
+}
+
+function table(headers: string[], rows: string[][]): string {
+  if (rows.length === 0) return '<p class="muted">No entries.</p>'
+  return `<table>
+<thead><tr>${headers.map((header) => `<th>${escapeXml(header)}</th>`).join('')}</tr></thead>
+<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('\n')}</tbody>
+</table>`
+}
+
+function definitionList(pairs: Array<[string, string]>): string {
+  return `<dl class="inline-dl">${pairs
+    .map(
+      ([term, description]) =>
+        `<dt>${escapeXml(term)}</dt><dd>${description}</dd>`
+    )
+    .join('')}</dl>`
+}
+
+function stepsList(steps: Array<{ description: string }>): string {
+  if (steps.length === 0) return '<p class="muted">No steps.</p>'
+  return `<ol>${steps
+    .map((step) => `<li>${escapeXml(step.description)}</li>`)
+    .join('')}</ol>`
+}
+
+function figure(svg: string, caption: string): string {
+  if (!svg) return ''
+  return `<figure>${svg}<figcaption>${escapeXml(caption)}</figcaption></figure>`
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase sections                                                      */
+/* ------------------------------------------------------------------ */
+
+function scenarioBlock(scenario: UseCaseScenario): string {
+  const alternates = scenario.alternatePaths
+    .map(
+      (path) =>
+        `<h5>Alternate path: ${escapeXml(path.name)}</h5>${stepsList(path.steps)}`
+    )
+    .join('')
+
+  const links: Array<[string, string]> = [
+    ['Goal', scenario.goalId ? code(scenario.goalId) : optional(null)],
+    ['Related goals', idList(scenario.relatedGoalIds)],
+    ['Actors', idList(scenario.actorIds)],
+    ['Perceptions', idList(scenario.perceptionIds)],
+    ['Actions', idList(scenario.actionIds)],
+    ['Input data', idList(scenario.inputDataIds)],
+    ['Output data', idList(scenario.outputDataIds)],
+    ['Agent types', idList(scenario.agentTypeIds)],
+    ['Agents', idList(scenario.agentIds)]
+  ]
+  const legacy = [...scenario.legacyPercepts, ...scenario.legacyActions]
+  if (legacy.length > 0) links.push(['Legacy text (v1)', plainList(legacy)])
+
+  return `<div class="artifact-block">
+<h4>${code(scenario.id)} ${escapeXml(scenario.name)}</h4>
+${scenario.description ? `<p>${escapeXml(scenario.description)}</p>` : ''}
+${definitionList(links)}
+<h5>Normal path</h5>
+${stepsList(scenario.normalPath)}
+${alternates}
+</div>`
+}
+
+function scenarioTreeBlocks(nodes: ScenarioTreeNode[]): string {
+  return nodes
+    .map(
+      (node) => `<div class="scenario-node">
+${
+  node.scenario.parentId
+    ? `<p class="scenario-parent">Sub-scenario of ${code(node.scenario.parentId)}</p>`
+    : ''
+}
+${scenarioBlock(node.scenario)}
+${
+  node.children.length > 0
+    ? `<div class="scenario-children">${scenarioTreeBlocks(node.children)}</div>`
+    : ''
+}
+</div>`
+    )
+    .join('')
+}
+
+function dataBlock(descriptor: DataDescriptor): string {
+  return `<div class="artifact-block">
+<h4>${code(descriptor.id)} ${escapeXml(descriptor.name)} <span class="muted">(${escapeXml(
+    descriptor.kind
+  )})</span></h4>
+${descriptor.description ? `<p>${escapeXml(descriptor.description)}</p>` : ''}
+${table(
+  ['Field', 'Type', 'Description'],
+  descriptor.fields.map((field) => [
+    escapeXml(field.name),
+    code(field.type),
+    escapeXml(field.description)
+  ])
+)}
+</div>`
+}
+
+function specificationSection(project: Project): ReportSection {
+  const { goals, scenarios, roles, perceptions, actions, actors, data } =
+    project.specification
+
+  const body = [
+    '<h3>Goals</h3>',
+    table(
+      ['ID', 'Name', 'Type', 'Priority', 'Parent'],
+      goals.map((goal) => [
+        code(goal.id),
+        nameCell(goal.name, goal.description),
+        escapeXml(goal.type),
+        escapeXml(goal.priority),
+        goal.parentId ? code(goal.parentId) : optional(null)
+      ])
+    ),
+    figure(goalDiagramSvg(project), 'Goal hierarchy'),
+
+    '<h3>Use case scenarios</h3>',
+    scenarios.length > 0
+      ? scenarioTreeBlocks(buildScenarioForest(scenarios))
+      : '<p class="muted">No scenarios.</p>',
+
+    '<h3>Roles</h3>',
+    table(
+      [
+        'ID',
+        'Name',
+        'Goals',
+        'Perceptions',
+        'Actions',
+        'Data sources',
+        'Scenarios',
+        'Responsibilities'
+      ],
+      roles.map((role) => [
+        code(role.id),
+        nameCell(role.name, role.description),
+        idList(role.goalIds),
+        idList(role.perceptionIds),
+        idList(role.actionIds),
+        idList(role.dataSourceIds),
+        idList(role.scenarioIds),
+        plainList(role.responsibilities)
+      ])
+    ),
+    figure(roleDiagramSvg(project), 'Role associations with goals, perceptions and actions'),
+
+    '<h3>Actors</h3>',
+    table(
+      ['ID', 'Name', 'Kind', 'Scenarios'],
+      actors.map((actor) => [
+        code(actor.id),
+        nameCell(actor.name, actor.description),
+        escapeXml(actor.kind),
+        idList(
+          scenarios
+            .filter((scenario) => scenario.actorIds.includes(actor.id))
+            .map((scenario) => scenario.id)
+        )
+      ])
+    ),
+
+    '<h3>Perceptions</h3>',
+    table(
+      ['ID', 'Name', 'Actor', 'Source external system', 'Data'],
+      perceptions.map((descriptor) => [
+        code(descriptor.id),
+        nameCell(descriptor.name, descriptor.description),
+        descriptor.actorId ? code(descriptor.actorId) : optional(null),
+        optional(descriptor.externalSystem),
+        idList(descriptor.dataIds)
+      ])
+    ),
+
+    '<h3>Actions</h3>',
+    table(
+      ['ID', 'Name', 'Actor', 'Target external system', 'Data'],
+      actions.map((descriptor) => [
+        code(descriptor.id),
+        nameCell(descriptor.name, descriptor.description),
+        descriptor.actorId ? code(descriptor.actorId) : optional(null),
+        optional(descriptor.externalSystem),
+        idList(descriptor.dataIds)
+      ])
+    ),
+
+    '<h3>Data descriptors</h3>',
+    data.length > 0
+      ? data.map(dataBlock).join('')
+      : '<p class="muted">No data descriptors.</p>'
+  ].join('\n')
+
+  return { id: 'specification', title: 'System Specification', body }
+}
+
+function protocolBlock(project: Project, protocol: Protocol): string {
+  const messages = [...protocol.messages].sort((a, b) => a.order - b.order)
+  return `<div class="artifact-block">
+<h4>${code(protocol.id)} ${escapeXml(protocol.name)}</h4>
+${protocol.description ? `<p>${escapeXml(protocol.description)}</p>` : ''}
+${definitionList([
+  ['Participants', plainList(protocol.roleNames)],
+  ['Agents', idList(protocol.agentIds)]
+])}
+${table(
+  ['Order', 'ID', 'Message', 'Sender', 'Receiver', 'Content', 'Data'],
+  messages.map((message) => [
+    String(message.order),
+    code(message.id),
+    nameCell(message.name, message.description),
+    message.senderAgentId ? code(message.senderAgentId) : optional(null),
+    message.receiverAgentId ? code(message.receiverAgentId) : optional(null),
+    optional(message.content),
+    idList(message.dataIds)
+  ])
+)}
+${figure(
+  protocolSequenceSvg(protocol, project.architecture.agents),
+  `Message sequence for ${protocol.id}`
+)}
+</div>`
+}
+
+function architectureSection(project: Project): ReportSection {
+  const { agentTypes, agents, protocols, dataSources } = project.architecture
+
+  const body = [
+    '<h3>Agent types</h3>',
+    table(
+      ['ID', 'Name'],
+      agentTypes.map((agentType) => [
+        code(agentType.id),
+        nameCell(agentType.name, agentType.description)
+      ])
+    ),
+
+    '<h3>Agents</h3>',
+    table(
+      [
+        'ID',
+        'Name',
+        'Agent type',
+        'Roles',
+        'Scenarios',
+        'Perceptions',
+        'Actions',
+        'Legacy'
+      ],
+      agents.map((agent) => [
+        code(agent.id),
+        nameCell(agent.name, agent.description),
+        agent.agentTypeId ? code(agent.agentTypeId) : optional(null),
+        idList(agent.roleIds),
+        idList(
+          project.specification.scenarios
+            .filter((scenario) => scenario.agentIds.includes(agent.id))
+            .map((scenario) => scenario.id)
+        ),
+        idList(effectivePerceptionIds(project, agent)),
+        idList(effectiveActionIds(project, agent)),
+        [...agent.legacyPercepts, ...agent.legacyActions].length > 0
+          ? plainList([...agent.legacyPercepts, ...agent.legacyActions])
+          : optional(null)
+      ])
+    ),
+
+    '<h3>Agent–role grouping</h3>',
+    figure(agentRoleDiagramSvg(project), 'Roles grouped into agents'),
+
+    '<h3>Data sources</h3>',
+    table(
+      ['ID', 'Name', 'Kind', 'Technology', 'Data', 'Roles'],
+      dataSources.map((dataSource) => [
+        code(dataSource.id),
+        nameCell(dataSource.name, dataSource.description),
+        escapeXml(dataSource.kind),
+        optional(dataSource.technology),
+        idList(dataSource.dataIds),
+        idList(
+          project.specification.roles
+            .filter((role) => role.dataSourceIds.includes(dataSource.id))
+            .map((role) => role.id)
+        )
+      ])
+    ),
+
+    '<h3>Interaction protocols</h3>',
+    protocols.length > 0
+      ? protocols.map((protocol) => protocolBlock(project, protocol)).join('')
+      : '<p class="muted">No protocols.</p>',
+
+    '<h3>Data coupling</h3>',
+    figure(
+      dataCouplingDiagramSvg(project),
+      'Roles coupled to data sources and data descriptors'
+    ),
+
+    '<h3>System overview</h3>',
+    figure(systemOverviewSvg(project), 'System overview: external systems, agents and data'),
+
+    '<h3>Agent acquaintance</h3>',
+    figure(acquaintanceDiagramSvg(project), 'Agent acquaintance derived from protocol messages')
+  ].join('\n')
+
+  return { id: 'architecture', title: 'Architectural Design', body }
+}
+
+function planBlock(project: Project, plan: Plan): string {
+  const sent = project.detailedDesign.planMessages
+    .filter((message) => message.senderPlanId === plan.id)
+    .map((message) => message.id)
+  const received = project.detailedDesign.planMessages
+    .filter((message) => message.receiverPlanId === plan.id)
+    .map((message) => message.id)
+
+  return `<div class="artifact-block">
+<h4>${code(plan.id)} ${escapeXml(plan.name)}</h4>
+${plan.description ? `<p>${escapeXml(plan.description)}</p>` : ''}
+${definitionList([
+  ['Capability', plan.capabilityId ? code(plan.capabilityId) : optional(null)],
+  ['Owned by agents', idList(agentsForPlan(project, plan).map((agent) => agent.id))],
+  ['Performs actions', idList(plan.actionIds)],
+  ['Receives perceptions', idList(plan.perceptionIds)],
+  ['Sends', idList(sent)],
+  ['Receives', idList(received)],
+  ['Trigger event', plan.triggerEventId ? code(plan.triggerEventId) : optional(null)],
+  ['Scenarios', idList(plan.scenarioIds)],
+  ['Subgoals', idList(plan.subgoalIds)],
+  ['Invokes', idList(plan.invokedPlanIds)],
+  ['Data', idList(plan.dataIds)]
+])}
+${plan.context ? `<h5>Context</h5><pre>${escapeXml(plan.context)}</pre>` : ''}
+${plan.body ? `<h5>Plan body</h5><pre>${escapeXml(plan.body)}</pre>` : ''}
+</div>`
+}
+
+function detailedDesignSection(project: Project): ReportSection {
+  const { capabilities, beliefs, events, plans, planMessages } = project.detailedDesign
+
+  const body = [
+    '<h3>Capabilities</h3>',
+    table(
+      ['ID', 'Name', 'Agents', 'Plans', 'Beliefs', 'Events'],
+      capabilities.map((capability) => [
+        code(capability.id),
+        nameCell(capability.name, capability.description),
+        idList(capability.agentIds),
+        idList(capability.planIds),
+        idList(capability.beliefIds),
+        idList(capability.eventIds)
+      ])
+    ),
+
+    '<h3>Beliefs</h3>',
+    table(
+      ['ID', 'Name', 'Owner', 'Type', 'Written by', 'Read by'],
+      beliefs.map((belief) => [
+        code(belief.id),
+        nameCell(belief.name, belief.description),
+        belief.ownerAgentId ? code(belief.ownerAgentId) : optional(null),
+        code(belief.dataType),
+        idList(belief.writtenByPlanIds),
+        idList(belief.readByPlanIds)
+      ])
+    ),
+
+    '<h3>Events</h3>',
+    table(
+      ['ID', 'Name', 'Kind', 'Producer', 'Consumed by', 'Payload'],
+      events.map((event) => [
+        code(event.id),
+        nameCell(event.name, event.description),
+        escapeXml(event.kind),
+        event.producerAgentId ? code(event.producerAgentId) : optional(null),
+        idList(event.consumerPlanIds),
+        idList(event.payloadDataIds)
+      ])
+    ),
+
+    '<h3>Plans</h3>',
+    plans.length > 0
+      ? plans.map((plan) => planBlock(project, plan)).join('')
+      : '<p class="muted">No plans.</p>',
+
+    '<h3>Plan messages</h3>',
+    table(
+      ['ID', 'Name', 'Sender', 'Receiver', 'Content', 'Data'],
+      planMessages.map((message) => [
+        code(message.id),
+        nameCell(message.name, message.description),
+        message.senderPlanId ? code(message.senderPlanId) : optional(null),
+        message.receiverPlanId ? code(message.receiverPlanId) : optional(null),
+        optional(message.content),
+        idList(message.dataIds)
+      ])
+    ),
+
+    '<h3>Plan diagram</h3>',
+    figure(planDiagramSvg(project), 'Plan, event, goal, belief, data and message relationships')
+  ].join('\n')
+
+  return { id: 'detailed-design', title: 'Detailed Design', body }
+}
+
+function traceabilitySection(project: Project): ReportSection {
+  const scenarios = project.specification.scenarios
+  const agents = project.architecture.agents
+  const plans = project.detailedDesign.plans
+
+  const rows = project.specification.goals.map((goal) => {
+    const relatedScenarios = scenarios.filter(
+      (scenario) =>
+        scenario.goalId === goal.id || scenario.relatedGoalIds.includes(goal.id)
+    )
+    const scenarioIds = new Set(relatedScenarios.map((scenario) => scenario.id))
+    const agentTypeIds = [
+      ...new Set(relatedScenarios.flatMap((scenario) => scenario.agentTypeIds))
+    ]
+    const agentIds = [
+      ...new Set(relatedScenarios.flatMap((scenario) => scenario.agentIds))
+    ]
+    const relatedPlans = plans.filter(
+      (plan) =>
+        plan.subgoalIds.includes(goal.id) ||
+        plan.scenarioIds.some((id) => scenarioIds.has(id))
+    )
+
+    return [
+      `${code(goal.id)}<br>${escapeXml(goal.name)}`,
+      idList([...scenarioIds]),
+      idList(agentTypeIds),
+      idList(agentIds),
+      idList(relatedPlans.map((plan) => plan.id))
+    ]
+  })
+
+  const perceptionRows = project.specification.perceptions.map((perception) => [
+    `${code(perception.id)}<br>${escapeXml(perception.name)}`,
+    perception.actorId ? code(perception.actorId) : optional(null),
+    optional(perception.externalSystem),
+    idList(perception.dataIds),
+    idList(
+      scenarios
+        .filter((scenario) => scenario.perceptionIds.includes(perception.id))
+        .map((scenario) => scenario.id)
+    ),
+    idList(
+      agents
+        .filter((agent) => agent.perceptionIds.includes(perception.id))
+        .map((agent) => agent.id)
+    ),
+    idList(
+      project.detailedDesign.plans
+        .filter((plan) => plan.perceptionIds.includes(perception.id))
+        .map((plan) => plan.id)
+    )
+  ])
+
+  const actionRows = project.specification.actions.map((action) => [
+    `${code(action.id)}<br>${escapeXml(action.name)}`,
+    action.actorId ? code(action.actorId) : optional(null),
+    optional(action.externalSystem),
+    idList(action.dataIds),
+    idList(
+      scenarios
+        .filter((scenario) => scenario.actionIds.includes(action.id))
+        .map((scenario) => scenario.id)
+    ),
+    idList(
+      agents
+        .filter((agent) => agent.actionIds.includes(action.id))
+        .map((agent) => agent.id)
+    ),
+    idList(
+      project.detailedDesign.plans
+        .filter((plan) => plan.actionIds.includes(action.id))
+        .map((plan) => plan.id)
+    )
+  ])
+
+  const roleRows = project.specification.roles.map((role) => [
+    `${code(role.id)}<br>${escapeXml(role.name)}`,
+    idList(role.goalIds),
+    idList(role.perceptionIds),
+    idList(role.actionIds),
+    idList(role.dataSourceIds),
+    idList(role.scenarioIds)
+  ])
+
+  const body = `<p>Each row follows one goal through the scenarios, agent types,
+agents and plans that realize it.</p>
+${table(
+  ['Goal', 'Scenarios', 'Agent types', 'Agents', 'Plans'],
+  rows
+)}
+<h3>Role associations</h3>
+${table(
+  ['Role', 'Goals', 'Perceptions', 'Actions', 'Data sources', 'Scenarios'],
+  roleRows
+)}
+<h3>Actor associations</h3>
+${table(
+  ['Actor', 'Perceptions', 'Actions', 'Scenarios'],
+  project.specification.actors.map((actor) => [
+    `${code(actor.id)}<br>${escapeXml(actor.name)}`,
+    idList(
+      project.specification.perceptions
+        .filter((perception) => perception.actorId === actor.id)
+        .map((perception) => perception.id)
+    ),
+    idList(
+      project.specification.actions
+        .filter((action) => action.actorId === actor.id)
+        .map((action) => action.id)
+    ),
+    idList(
+      scenarios
+        .filter((scenario) => scenario.actorIds.includes(actor.id))
+        .map((scenario) => scenario.id)
+    )
+  ])
+)}
+<h3>System boundary</h3>
+<h4>Perceptions</h4>
+${table(
+  ['Perception', 'Actor', 'External system', 'Data', 'Scenarios', 'Agents', 'Plans'],
+  perceptionRows
+)}
+<h4>Actions</h4>
+${table(
+  ['Action', 'Actor', 'External system', 'Data', 'Scenarios', 'Agents', 'Plans'],
+  actionRows
+)}`
+
+  return { id: 'traceability', title: 'Traceability Matrix', body }
+}
+
+/* ------------------------------------------------------------------ */
+/* Document assembly                                                   */
+/* ------------------------------------------------------------------ */
+
+const PRINT_CSS = `
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, 'Segoe UI', Helvetica, Arial, sans-serif;
+  color: #1b2233;
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+h1, h2, h3, h4, h5 { color: #111827; line-height: 1.25; }
+h2 {
+  font-size: 18pt;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #eef2ff;
+}
+h3 { font-size: 12.5pt; margin: 18px 0 8px; color: #3730a3; }
+h4 { font-size: 11pt; margin: 14px 0 6px; }
+h5 {
+  font-size: 9pt;
+  margin: 10px 0 4px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #667085;
+}
+p { margin: 6px 0; }
+.cover {
+  min-height: 245mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  page-break-after: always;
+}
+.cover-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-size: 9pt;
+  font-weight: 700;
+  color: #6366f1;
+  margin: 0 0 10px;
+}
+.cover h1 { font-size: 30pt; margin: 0 0 6px; letter-spacing: -.02em; }
+.cover-project { font-size: 16pt; color: #4338ca; margin: 0 0 12px; }
+.cover-description { max-width: 150mm; color: #475467; font-size: 11pt; }
+.cover-meta {
+  display: grid;
+  grid-template-columns: 35mm 1fr;
+  gap: 4px 10px;
+  margin-top: 28px;
+  font-size: 10pt;
+}
+.cover-meta dt { color: #667085; font-weight: 600; }
+.cover-meta dd { margin: 0; }
+.toc h2 { font-size: 16pt; }
+.toc ol { padding-left: 20px; line-height: 2; font-size: 11pt; }
+.report-section { break-before: page; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+  font-size: 8.6pt;
+}
+th, td {
+  border: 1px solid #dfe3ec;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: #f6f7fb;
+  color: #475467;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+tr { break-inside: avoid; }
+code {
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: .9em;
+  background: #f2f4f7;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+pre {
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 8.6pt;
+  background: #f8fafc;
+  border: 1px solid #eef1f6;
+  border-radius: 5px;
+  padding: 8px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 4px 0 10px;
+}
+.muted { color: #98a2b3; }
+.artifact-block {
+  margin: 10px 0 16px;
+  padding: 8px 0 2px;
+  border-top: 1px dashed #e4e7ec;
+}
+.scenario-children {
+  margin-left: 14px;
+  padding-left: 10px;
+  border-left: 2px solid #eef2ff;
+}
+.scenario-parent {
+  margin: 4px 0 0;
+  font-size: 8.5pt;
+  color: #667085;
+}
+.inline-dl {
+  display: grid;
+  grid-template-columns: 32mm 1fr;
+  gap: 3px 8px;
+  margin: 6px 0;
+  font-size: 9.5pt;
+}
+.inline-dl dt { color: #667085; font-weight: 600; }
+.inline-dl dd { margin: 0; }
+figure { margin: 10px 0 16px; break-inside: avoid; }
+figure svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #eef1f6;
+  border-radius: 6px;
+  padding: 6px;
+  background: #fff;
+}
+figcaption {
+  margin-top: 4px;
+  font-size: 8.5pt;
+  color: #667085;
+  text-align: center;
+}
+ol, ul { margin: 4px 0 8px; padding-left: 18px; }
+li { margin: 2px 0; }
+`
+
+function cover(project: Project, title: string): string {
+  const metadata = project.metadata
+  return `<header class="cover">
+<p class="cover-eyebrow">Prometheus Design Tool</p>
+<h1>${escapeXml(title)}</h1>
+<p class="cover-project">${escapeXml(metadata.name)}</p>
+${
+  metadata.description
+    ? `<p class="cover-description">${escapeXml(metadata.description)}</p>`
+    : ''
+}
+<dl class="cover-meta">
+  <dt>Course</dt><dd>${optional(metadata.course)}</dd>
+  <dt>Authors</dt><dd>${metadata.authors.length > 0 ? metadata.authors.map(escapeXml).join(', ') : '—'}</dd>
+  <dt>Project version</dt><dd>${escapeXml(metadata.version)}</dd>
+  <dt>Schema version</dt><dd>${project.schemaVersion}</dd>
+  <dt>Last updated</dt><dd>${escapeXml(metadata.updatedAt.slice(0, 10))}</dd>
+</dl>
+</header>`
+}
+
+function tableOfContents(sections: ReportSection[]): string {
+  return `<nav class="toc"><h2>Contents</h2><ol>${sections
+    .map((section) => `<li>${escapeXml(section.title)}</li>`)
+    .join('')}</ol></nav>`
+}
+
+function slug(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'prometheus-project'
+  )
+}
+
+export function generateReport(project: Project, kind: ReportKind): GeneratedReport {
+  const sections: ReportSection[] = []
+
+  if (kind === 'full' || kind === 'specification') {
+    sections.push(specificationSection(project))
+  }
+  if (kind === 'full' || kind === 'architecture') {
+    sections.push(architectureSection(project))
+  }
+  if (kind === 'full' || kind === 'detailedDesign') {
+    sections.push(detailedDesignSection(project))
+  }
+  if (kind === 'full' || kind === 'traceability') {
+    sections.push(traceabilitySection(project))
+  }
+
+  const title = REPORT_TITLES[kind]
+  const body = sections
+    .map(
+      (section, index) =>
+        `<section class="report-section" id="${section.id}">
+<h2>${index + 1}. ${escapeXml(section.title)}</h2>
+${section.body}
+</section>`
+    )
+    .join('\n')
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${escapeXml(title)} · ${escapeXml(project.metadata.name)}</title>
+<style>${PRINT_CSS}</style>
+</head>
+<body>
+${cover(project, title)}
+${tableOfContents(sections)}
+${body}
+</body>
+</html>`
+
+  return {
+    title,
+    fileName: `${slug(project.metadata.name)}-${REPORT_FILE_SUFFIX[kind]}.pdf`,
+    html,
+    sections: sections.map((section) => section.title)
+  }
+}

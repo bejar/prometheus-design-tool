@@ -1,0 +1,56 @@
+import { ARTIFACT_LABELS, type ArtifactRef } from '@prometheus/core'
+import { useProjectStore } from '../store/projectStore'
+
+export function ArtifactTable({
+  artifacts,
+  emptyMessage
+}: {
+  artifacts: ArtifactRef[]
+  emptyMessage?: string
+}) {
+  const selectArtifact = useProjectStore((state) => state.selectArtifact)
+
+  if (artifacts.length === 0) {
+    return (
+      <div className="card empty-card">
+        <h2>No artifacts yet</h2>
+        <p>{emptyMessage ?? 'Create an artifact to get started.'}</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Name</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {artifacts.map((artifact) => (
+            <tr key={artifact.id}>
+              <td>
+                <code>{artifact.id}</code>
+              </td>
+              <td>{ARTIFACT_LABELS[artifact.kind].singular}</td>
+              <td>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => selectArtifact(artifact.id)}
+                >
+                  {artifact.name}
+                </button>
+              </td>
+              <td className="table-description">{artifact.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
