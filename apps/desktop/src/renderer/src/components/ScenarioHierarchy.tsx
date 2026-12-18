@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { scenarioForest, type Project, type ScenarioTreeNode } from '@prometheus/core'
 import { useProjectStore } from '../store/projectStore'
 
@@ -75,6 +76,7 @@ function ScenarioTreeItem({
 }
 
 export function ScenarioHierarchy({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const createArtifact = useProjectStore((state) => state.createArtifact)
   const createSubScenario = useProjectStore((state) => state.createSubScenario)
   const openArtifact = useProjectStore((state) => state.openArtifact)
@@ -109,8 +111,8 @@ export function ScenarioHierarchy({ project }: { project: Project }) {
 
       {forest.length === 0 ? (
         <div className="card empty-card">
-          <h2>No scenarios yet</h2>
-          <p>Create a root scenario to start the hierarchy.</p>
+          <h2>{t('scenarioHierarchy.emptyTitle')}</h2>
+          <p>{t('scenarioHierarchy.emptyHint')}</p>
         </div>
       ) : (
         <ul className="scenario-tree">

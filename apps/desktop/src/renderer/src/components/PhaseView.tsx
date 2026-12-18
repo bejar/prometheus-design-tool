@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import {
   PHASES,
   collectArtifacts,
   countArtifacts,
   findArtifact,
+  type ArtifactKind,
   type ArtifactRef,
   type Phase,
   type Project
@@ -24,9 +26,22 @@ function humanize(key: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
-function renderValue(value: unknown): ReactNode {
+function propertyLabel(kind: ArtifactKind, key: string, t: TFunction): string {
+  const exact = t(`properties.${kind}.${key}`, { defaultValue: '' })
+  if (exact) return exact
+  const direct = t(`fields.${key}`, { defaultValue: '' })
+  if (direct) return direct
+  const base = key.replace(/Ids$/, '').replace(/Id$/, '')
+  if (base !== key) {
+    const singular = t(`fields.${base}`, { defaultValue: '' })
+    if (singular) return singular
+  }
+  return humanize(key)
+}
+
+function renderValue(value: unknown, t: (key: string) => string): ReactNode {
   if (value === null || value === undefined) return <span className="value-muted">—</span>
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  if (typeof value === 'boolean') return value ? t('common.yes') : t('common.no')
   if (typeof value === 'number') return String(value)
 
   if (typeof value === 'string') {
@@ -36,7 +51,7 @@ function renderValue(value: unknown): ReactNode {
   }
 
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="value-muted">None</span>
+    if (value.length === 0) return <span className="value-muted">{t('common.none')}</span>
     const allPrimitive = value.every(
       (item) =>
         typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean'
@@ -258,8 +273,8 @@ function ArtifactDetail({ artifact, onBack }: { artifact: ArtifactRef; onBack: (
       <dl className="property-grid">
         {entries.map(([key, value]) => (
           <div key={key} className="property">
-            <dt>{humanize(key)}</dt>
-            <dd>{renderValue(value)}</dd>
+            <dt>{propertyLabel(artifact.kind, key, t)}</dt>
+            <dd>{renderValue(value, t)}</dd>
           </div>
         ))}
       </dl>

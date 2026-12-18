@@ -66,9 +66,23 @@ function plainList(values: string[]): string {
   return values.length > 0 ? values.map(latexText).join(', ') : '--'
 }
 
-function table(columnSpec: string, headers: string[], rows: string[][]): string {
+function enumLabel(locale: Locale, namespace: string, value: string): string {
+  if (locale === 'en') return value
+  const key = `enums.${namespace}.${value}`
+  const translated = translate(locale, key)
+  return translated === key ? value : translated
+}
+
+function table(
+  columnSpec: string,
+  headers: string[],
+  rows: string[][],
+  locale: Locale
+): string {
   if (rows.length === 0) {
-    return '\\begin{quote}\\emph{No entries.}\\end{quote}\n'
+    return `\\begin{quote}\\emph{${latexText(
+      translate(locale, 'common.noEntries')
+    )}}\\end{quote}\n`
   }
 
   return `\\begingroup\\small
@@ -91,8 +105,10 @@ ${pairs.map(([term, value]) => `\\item[${latexText(term)}] ${value}`).join('\n')
 `
 }
 
-function enumerate(items: string[]): string {
-  if (items.length === 0) return '\\emph{None.}\n'
+function enumerate(items: string[], locale: Locale): string {
+  if (items.length === 0) {
+    return `\\emph{${latexText(translate(locale, 'reportBody.latex.none'))}}\n`
+  }
   return `\\begin{enumerate}
 ${items.map((item) => `\\item ${item}`).join('\n')}
 \\end{enumerate}
@@ -113,47 +129,77 @@ function artifactName(
   return project.specification.perceptions.find((item) => item.id === id)?.name
 }
 
-function scenarioLatex(project: Project, scenario: Project['specification']['scenarios'][number]): string {
+function scenarioLatex(
+  project: Project,
+  scenario: Project['specification']['scenarios'][number],
+  locale: Locale
+): string {
   const links: Array<[string, string]> = [
-    ['Parent scenario', scenario.parentId ? code(scenario.parentId) : '--'],
-    ['Goal', scenario.goalId ? code(scenario.goalId) : '--'],
-    ['Related goals', idList(scenario.relatedGoalIds)],
-    ['Actors', idList(scenario.actorIds)],
-    ['Perceptions', idList(scenario.perceptionIds)],
-    ['Actions', idList(scenario.actionIds)],
-    ['Input data', idList(scenario.inputDataIds)],
-    ['Output data', idList(scenario.outputDataIds)],
-    ['Agent types', idList(scenario.agentTypeIds)],
-    ['Agents', idList(scenario.agentIds)]
+    [
+      translate(locale, 'fields.parentScenario'),
+      scenario.parentId ? code(scenario.parentId) : '--'
+    ],
+    [
+      translate(locale, 'artifacts.goal.one'),
+      scenario.goalId ? code(scenario.goalId) : '--'
+    ],
+    [translate(locale, 'fields.relatedGoals'), idList(scenario.relatedGoalIds)],
+    [translate(locale, 'artifacts.actor.many'), idList(scenario.actorIds)],
+    [translate(locale, 'artifacts.perception.many'), idList(scenario.perceptionIds)],
+    [translate(locale, 'artifacts.action.many'), idList(scenario.actionIds)],
+    [translate(locale, 'fields.inputData'), idList(scenario.inputDataIds)],
+    [translate(locale, 'fields.outputData'), idList(scenario.outputDataIds)],
+    [translate(locale, 'artifacts.agentType.many'), idList(scenario.agentTypeIds)],
+    [translate(locale, 'artifacts.agent.many'), idList(scenario.agentIds)]
   ]
   const legacy = [...scenario.legacyPercepts, ...scenario.legacyActions]
-  if (legacy.length > 0) links.push(['Legacy text (v1)', plainList(legacy)])
+  if (legacy.length > 0) {
+    links.push([
+      translate(locale, 'reportBody.scenario.legacyText'),
+      plainList(legacy)
+    ])
+  }
 
   const execution =
     scenario.executionSteps.length > 0
-      ? `\\textbf{Execution steps:}
+      ? `\\textbf{${latexText(
+          translate(locale, 'reportBody.scenario.executionSteps')
+        )}:}
 ${enumerate(
   scenario.executionSteps.map((step) => {
     const name = artifactName(project, step.kind, step.artifactId)
-    return `${latexText(step.kind)} ${code(step.artifactId)}${
+    return `${latexText(
+      translate(locale, `reportBody.stepKind.${step.kind}`)
+    )} ${code(step.artifactId)}${
       name ? ` -- ${latexText(name)}` : ''
     }`
-  })
+  }),
+  locale
 )}`
       : ''
 
   const alternates = scenario.alternatePaths
     .map(
-      (path) => `\\textbf{Alternate path: ${latexText(path.name)}}
-${enumerate(path.steps.map((step) => latexText(step.description)))}`
+      (path) => `\\textbf{${latexText(
+        translate(locale, 'reportBody.scenario.alternatePath', {
+          name: path.name
+        })
+      )}}
+${enumerate(
+  path.steps.map((step) => latexText(step.description)),
+  locale
+)}`
     )
     .join('\n')
 
   return `\\paragraph{${code(scenario.id)} ${latexText(scenario.name)}}
 ${scenario.description ? `${latexText(scenario.description)}\n` : ''}
 ${descriptionList(links)}
-\\textbf{Normal path:}
-${enumerate(scenario.normalPath.map((step) => latexText(step.description)))}
+\\textbf{${latexText(translate(locale, 'reportBody.scenario.normalPath'))}:}
+${enumerate(
+  scenario.normalPath.map((step) => latexText(step.description)),
+  locale
+)}
 ${alternates}
 ${execution}
 `
@@ -169,35 +215,53 @@ function specificationSection(
     buildScenarioForest(specification.scenarios)
   )
 
-  return `\\section{${translate(locale, 'reportSections.specification')}}
+  return `\\section{${latexText(
+    translate(locale, 'reportSections.specification')
+  )}}
 
-\\subsection{Goals}
+\\subsection{${latexText(translate(locale, 'artifacts.goal.many'))}}
 ${table(
   '@{}p{1.3cm}p{3.8cm}p{1.7cm}p{1.6cm}p{2.2cm}@{}',
-  ['ID', 'Name', 'Type', 'Priority', 'Parent'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'common.type'),
+    translate(locale, 'fields.priority'),
+    translate(locale, 'reportBody.table.parent')
+  ],
   specification.goals.map((goal) => [
     code(goal.id),
     latexText(goal.name),
-    latexText(goal.type),
-    latexText(goal.priority),
+    latexText(enumLabel(locale, 'goalType', goal.type)),
+    latexText(enumLabel(locale, 'priority', goal.priority)),
     goal.parentId ? code(goal.parentId) : '--'
-  ])
+  ]),
+  locale
 )}
-${figure('goal-diagram', 'Goal hierarchy')}
+${figure('goal-diagram', translate(locale, 'reportBody.figure.goalHierarchy'))}
 
-\\subsection{Use Case Scenarios}
+\\subsection{${latexText(
+  translate(locale, 'reportBody.spec.useCaseScenariosLatex')
+)}}
 ${
   scenarioOrder.length > 0
     ? scenarioOrder
-        .map(({ scenario }) => scenarioLatex(project, scenario))
+        .map(({ scenario }) => scenarioLatex(project, scenario, locale))
         .join('\n')
-    : '\\emph{No scenarios.}\n'
+    : `\\emph{${latexText(translate(locale, 'reportBody.scenario.none'))}}\n`
 }
 
-\\subsection{Roles}
+\\subsection{${latexText(translate(locale, 'artifacts.role.many'))}}
 ${table(
   '@{}p{1.3cm}p{3cm}p{2.4cm}p{2.4cm}p{2.4cm}p{2.4cm}@{}',
-  ['ID', 'Name', 'Goals', 'Perceptions', 'Actions', 'Scenarios'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'artifacts.goal.many'),
+    translate(locale, 'artifacts.perception.many'),
+    translate(locale, 'artifacts.action.many'),
+    translate(locale, 'reportBody.table.scenarios')
+  ],
   specification.roles.map((role) => [
     code(role.id),
     latexText(role.name),
@@ -205,67 +269,94 @@ ${table(
     idList(role.perceptionIds),
     idList(role.actionIds),
     idList(role.scenarioIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Actors}
+\\subsection{${latexText(translate(locale, 'artifacts.actor.many'))}}
 ${table(
   '@{}p{1.3cm}p{3.8cm}p{2.5cm}p{5cm}@{}',
-  ['ID', 'Name', 'Kind', 'Scenarios'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'fields.kind'),
+    translate(locale, 'reportBody.table.scenarios')
+  ],
   specification.actors.map((actor) => [
     code(actor.id),
     latexText(actor.name),
-    latexText(actor.kind),
+    latexText(enumLabel(locale, 'actorKind', actor.kind)),
     idList(
       specification.scenarios
         .filter((scenario) => scenario.actorIds.includes(actor.id))
         .map((scenario) => scenario.id)
     )
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Perceptions}
+\\subsection{${latexText(translate(locale, 'artifacts.perception.many'))}}
 ${table(
   '@{}p{1.3cm}p{3.4cm}p{2cm}p{3cm}p{4cm}@{}',
-  ['ID', 'Name', 'Actor', 'External system', 'Data'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'fields.externalSystem'),
+    translate(locale, 'reportBody.table.data')
+  ],
   specification.perceptions.map((perception) => [
     code(perception.id),
     latexText(perception.name),
     perception.actorId ? code(perception.actorId) : '--',
     latexText(perception.externalSystem),
     idList(perception.dataIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Actions}
+\\subsection{${latexText(translate(locale, 'artifacts.action.many'))}}
 ${table(
   '@{}p{1.3cm}p{3.4cm}p{2cm}p{3cm}p{4cm}@{}',
-  ['ID', 'Name', 'Actor', 'External system', 'Data'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'fields.externalSystem'),
+    translate(locale, 'reportBody.table.data')
+  ],
   specification.actions.map((action) => [
     code(action.id),
     latexText(action.name),
     action.actorId ? code(action.actorId) : '--',
     latexText(action.externalSystem),
     idList(action.dataIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Data Descriptors}
+\\subsection{${latexText(translate(locale, 'reportBody.spec.dataDescriptorsLatex'))}}
 ${table(
   '@{}p{1.3cm}p{3.8cm}p{2cm}p{8cm}@{}',
-  ['ID', 'Name', 'Kind', 'Fields'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'fields.kind'),
+    translate(locale, 'reportBody.table.fields')
+  ],
   specification.data.map((descriptor) => [
     code(descriptor.id),
     latexText(descriptor.name),
-    latexText(descriptor.kind),
+    latexText(enumLabel(locale, 'dataKind', descriptor.kind)),
     descriptor.fields.length > 0
       ? descriptor.fields
           .map((field) => `${latexText(field.name)}: ${latexText(field.type)}`)
           .join('; ')
       : '--'
-  ])
+  ]),
+  locale
 )}
-${figure('role-diagram', 'Role associations')}
+${figure('role-diagram', translate(locale, 'reportBody.traceability.roleAssociations'))}
 `
 }
 
@@ -280,12 +371,22 @@ function architectureSection(
       (protocol) => `\\subsection{${code(protocol.id)} ${latexText(protocol.name)}}
 ${protocol.description ? `${latexText(protocol.description)}\n` : ''}
 ${descriptionList([
-  ['Participants', plainList(protocol.roleNames)],
-  ['Agents', idList(protocol.agentIds)]
+  [
+    translate(locale, 'reportBody.protocol.participants'),
+    plainList(protocol.roleNames)
+  ],
+  [translate(locale, 'artifacts.agent.many'), idList(protocol.agentIds)]
 ])}
 ${table(
   '@{}p{1cm}p{1.2cm}p{3cm}p{2cm}p{2cm}p{5cm}@{}',
-  ['Order', 'ID', 'Message', 'Sender', 'Receiver', 'Data'],
+  [
+    translate(locale, 'fields.order'),
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'reportBody.table.message'),
+    translate(locale, 'fields.sender'),
+    translate(locale, 'fields.receiver'),
+    translate(locale, 'reportBody.table.data')
+  ],
   [...protocol.messages]
     .sort((a, b) => a.order - b.order)
     .map((message) => [
@@ -295,29 +396,49 @@ ${table(
       message.senderAgentId ? code(message.senderAgentId) : '--',
       message.receiverAgentId ? code(message.receiverAgentId) : '--',
       idList(message.dataIds)
-    ])
+    ]),
+  locale
 )}
-${figure(`protocol-${protocol.id}`, `Message sequence for ${protocol.id}`)}`
+${figure(
+  `protocol-${protocol.id}`,
+  translate(locale, 'reportBody.figure.messageSequence', { id: protocol.id })
+)}`
     )
     .join('\n')
 
-  return `\\section{${translate(locale, 'reportSections.architecture')}}
+  return `\\section{${latexText(
+    translate(locale, 'reportSections.architecture')
+  )}}
 
-\\subsection{Agent Types}
+\\subsection{${latexText(
+    translate(locale, 'reportBody.architecture.agentTypesLatex')
+  )}}
 ${table(
   '@{}p{1.3cm}p{5cm}p{8cm}@{}',
-  ['ID', 'Name', 'Description'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'fields.description')
+  ],
   architecture.agentTypes.map((agentType) => [
     code(agentType.id),
     latexText(agentType.name),
     latexText(agentType.description)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Agents}
+\\subsection{${latexText(translate(locale, 'artifacts.agent.many'))}}
 ${table(
   '@{}p{1.3cm}p{3cm}p{1.8cm}p{2.5cm}p{2cm}p{2cm}@{}',
-  ['ID', 'Name', 'Type', 'Roles', 'Perceptions', 'Actions'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'common.type'),
+    translate(locale, 'fields.roles'),
+    translate(locale, 'artifacts.perception.many'),
+    translate(locale, 'artifacts.action.many')
+  ],
   architecture.agents.map((agent) => [
     code(agent.id),
     latexText(agent.name),
@@ -325,17 +446,27 @@ ${table(
     idList(agent.roleIds),
     idList(effectivePerceptionIds(project, agent)),
     idList(effectiveActionIds(project, agent))
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Data Sources}
+\\subsection{${latexText(
+    translate(locale, 'reportBody.architecture.dataSourcesLatex')
+  )}}
 ${table(
   '@{}p{1.3cm}p{3.4cm}p{2cm}p{2.5cm}p{2.5cm}p{2.5cm}@{}',
-  ['ID', 'Name', 'Kind', 'Technology', 'Data', 'Roles'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'fields.kind'),
+    translate(locale, 'fields.technology'),
+    translate(locale, 'reportBody.table.data'),
+    translate(locale, 'fields.roles')
+  ],
   architecture.dataSources.map((dataSource) => [
     code(dataSource.id),
     latexText(dataSource.name),
-    latexText(dataSource.kind),
+    latexText(enumLabel(locale, 'dataSourceKind', dataSource.kind)),
     latexText(dataSource.technology),
     idList(dataSource.dataIds),
     idList(
@@ -343,16 +474,21 @@ ${table(
         .filter((role) => role.dataSourceIds.includes(dataSource.id))
         .map((role) => role.id)
     )
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Protocols}
-${protocols.length > 0 ? protocols : '\\emph{No protocols.}\n'}
+\\subsection{${latexText(translate(locale, 'reportBody.architecture.protocolsLatex'))}}
+${
+  protocols.length > 0
+    ? protocols
+    : `\\emph{${latexText(translate(locale, 'reportBody.protocol.none'))}}\n`
+}
 
-${figure('system-overview', 'System overview')}
-${figure('acquaintance', 'Agent acquaintance')}
-${figure('agent-role', 'Agent-role grouping')}
-${figure('data-coupling', 'Data coupling')}
+${figure('system-overview', translate(locale, 'reportBody.architecture.systemOverview'))}
+${figure('acquaintance', translate(locale, 'reportBody.architecture.acquaintance'))}
+${figure('agent-role', translate(locale, 'reportBody.figure.agentRoleLatex'))}
+${figure('data-coupling', translate(locale, 'reportBody.architecture.dataCoupling'))}
 `
 }
 
@@ -376,28 +512,58 @@ function detailedDesignSection(
       return `\\paragraph{${code(plan.id)} ${latexText(plan.name)}}
 ${plan.description ? `${latexText(plan.description)}\n` : ''}
 ${descriptionList([
-  ['Capability', plan.capabilityId ? code(plan.capabilityId) : '--'],
-  ['Owned by agents', idList(owners.map((agent) => agent.id))],
-  ['Performs actions', idList(plan.actionIds)],
-  ['Receives perceptions', idList(plan.perceptionIds)],
-  ['Sends', idList(sent)],
-  ['Receives', idList(received)],
-  ['Scenarios', idList(plan.scenarioIds)],
-  ['Subgoals', idList(plan.subgoalIds)],
-  ['Invokes', idList(plan.invokedPlanIds)],
-  ['Data', idList(plan.dataIds)]
+  [
+    translate(locale, 'artifacts.capability.one'),
+    plan.capabilityId ? code(plan.capabilityId) : '--'
+  ],
+  [
+    translate(locale, 'reportBody.plan.ownedByAgents'),
+    idList(owners.map((agent) => agent.id))
+  ],
+  [translate(locale, 'reportBody.plan.performsActions'), idList(plan.actionIds)],
+  [
+    translate(locale, 'reportBody.plan.receivesPerceptions'),
+    idList(plan.perceptionIds)
+  ],
+  [translate(locale, 'reportBody.plan.sends'), idList(sent)],
+  [translate(locale, 'reportBody.plan.receives'), idList(received)],
+  [translate(locale, 'reportBody.table.scenarios'), idList(plan.scenarioIds)],
+  [translate(locale, 'reportBody.plan.subgoals'), idList(plan.subgoalIds)],
+  [translate(locale, 'reportBody.plan.invokes'), idList(plan.invokedPlanIds)],
+  [translate(locale, 'reportBody.table.data'), idList(plan.dataIds)]
 ])}
-${plan.context ? `\\textbf{Context:}\n\\begin{verbatim}\n${plan.context}\n\\end{verbatim}\n` : ''}
-${plan.body ? `\\textbf{Plan body:}\n\\begin{verbatim}\n${plan.body}\n\\end{verbatim}\n` : ''}`
+${
+  plan.context
+    ? `\\textbf{${latexText(
+        translate(locale, 'reportBody.plan.context')
+      )}:}\n\\begin{verbatim}\n${plan.context}\n\\end{verbatim}\n`
+    : ''
+}
+${
+  plan.body
+    ? `\\textbf{${latexText(
+        translate(locale, 'reportBody.plan.body')
+      )}:}\n\\begin{verbatim}\n${plan.body}\n\\end{verbatim}\n`
+    : ''
+}`
     })
     .join('\n')
 
-  return `\\section{${translate(locale, 'reportSections.detailedDesign')}}
+  return `\\section{${latexText(
+    translate(locale, 'reportSections.detailedDesign')
+  )}}
 
-\\subsection{Capabilities}
+\\subsection{${latexText(translate(locale, 'artifacts.capability.many'))}}
 ${table(
   '@{}p{1.3cm}p{3.2cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}@{}',
-  ['ID', 'Name', 'Agents', 'Plans', 'Beliefs', 'Events'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many'),
+    translate(locale, 'artifacts.belief.many'),
+    translate(locale, 'artifacts.event.many')
+  ],
   detailed.capabilities.map((capability) => [
     code(capability.id),
     latexText(capability.name),
@@ -405,13 +571,21 @@ ${table(
     idList(capability.planIds),
     idList(capability.beliefIds),
     idList(capability.eventIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Beliefs}
+\\subsection{${latexText(translate(locale, 'artifacts.belief.many'))}}
 ${table(
   '@{}p{1.3cm}p{3cm}p{2cm}p{2cm}p{3cm}p{3cm}@{}',
-  ['ID', 'Name', 'Owner', 'Type', 'Written by', 'Read by'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'reportBody.table.owner'),
+    translate(locale, 'common.type'),
+    translate(locale, 'reportBody.table.writtenBy'),
+    translate(locale, 'reportBody.table.readBy')
+  ],
   detailed.beliefs.map((belief) => [
     code(belief.id),
     latexText(belief.name),
@@ -419,30 +593,49 @@ ${table(
     code(belief.dataType),
     idList(belief.writtenByPlanIds),
     idList(belief.readByPlanIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Events}
+\\subsection{${latexText(translate(locale, 'artifacts.event.many'))}}
 ${table(
   '@{}p{1.3cm}p{3cm}p{1.8cm}p{2cm}p{3cm}p{3cm}@{}',
-  ['ID', 'Name', 'Kind', 'Producer', 'Consumed by', 'Payload'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'fields.kind'),
+    translate(locale, 'reportBody.table.producer'),
+    translate(locale, 'reportBody.table.consumedBy'),
+    translate(locale, 'reportBody.table.payload')
+  ],
   detailed.events.map((event) => [
     code(event.id),
     latexText(event.name),
-    latexText(event.kind),
+    latexText(enumLabel(locale, 'eventKind', event.kind)),
     event.producerAgentId ? code(event.producerAgentId) : '--',
     idList(event.consumerPlanIds),
     idList(event.payloadDataIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Plans}
-${planBlocks || '\\emph{No plans.}\n'}
+\\subsection{${latexText(translate(locale, 'artifacts.plan.many'))}}
+${
+  planBlocks ||
+  `\\emph{${latexText(translate(locale, 'reportBody.plan.none'))}}\n`
+}
 
-\\subsection{Plan Messages}
+\\subsection{${latexText(translate(locale, 'reportBody.plan.messagesLatex'))}}
 ${table(
   '@{}p{1.3cm}p{3cm}p{2cm}p{2cm}p{5cm}p{3cm}@{}',
-  ['ID', 'Name', 'Sender', 'Receiver', 'Content', 'Data'],
+  [
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'fields.name'),
+    translate(locale, 'fields.sender'),
+    translate(locale, 'fields.receiver'),
+    translate(locale, 'fields.content'),
+    translate(locale, 'reportBody.table.data')
+  ],
   detailed.planMessages.map((message) => [
     code(message.id),
     latexText(message.name),
@@ -450,9 +643,10 @@ ${table(
     message.receiverPlanId ? code(message.receiverPlanId) : '--',
     latexText(message.content),
     idList(message.dataIds)
-  ])
+  ]),
+  locale
 )}
-${figure('plan-diagram', 'Plan diagram')}
+${figure('plan-diagram', translate(locale, 'reportBody.plan.diagram'))}
 `
 }
 
@@ -486,19 +680,35 @@ function traceabilitySection(project: Project, locale: Locale): string {
   })
 
   return `\\begin{landscape}
-\\section{${translate(locale, 'reportSections.traceability')}}
+\\section{${latexText(translate(locale, 'reportSections.traceability'))}}
 
-\\subsection{Goals}
+\\subsection{${latexText(translate(locale, 'artifacts.goal.many'))}}
 ${table(
   '@{}p{3.5cm}p{4cm}p{4cm}p{4cm}p{4cm}@{}',
-  ['Goal', 'Scenarios', 'Agent types', 'Agents', 'Plans'],
-  goalRows
+  [
+    translate(locale, 'artifacts.goal.one'),
+    translate(locale, 'reportBody.table.scenarios'),
+    translate(locale, 'artifacts.agentType.many'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many')
+  ],
+  goalRows,
+  locale
 )}
 
-\\subsection{Role Associations}
+\\subsection{${latexText(
+    translate(locale, 'reportBody.traceability.roleAssociationsLatex')
+  )}}
 ${table(
   '@{}p{3cm}p{3cm}p{3cm}p{3cm}p{3cm}p{4cm}@{}',
-  ['Role', 'Goals', 'Perceptions', 'Actions', 'Data sources', 'Scenarios'],
+  [
+    translate(locale, 'artifacts.role.one'),
+    translate(locale, 'artifacts.goal.many'),
+    translate(locale, 'artifacts.perception.many'),
+    translate(locale, 'artifacts.action.many'),
+    translate(locale, 'artifacts.dataSource.many'),
+    translate(locale, 'reportBody.table.scenarios')
+  ],
   project.specification.roles.map((role) => [
     `${code(role.id)} ${latexText(role.name)}`,
     idList(role.goalIds),
@@ -506,13 +716,21 @@ ${table(
     idList(role.actionIds),
     idList(role.dataSourceIds),
     idList(role.scenarioIds)
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{Actor Associations}
+\\subsection{${latexText(
+    translate(locale, 'reportBody.traceability.actorAssociationsLatex')
+  )}}
 ${table(
   '@{}p{3cm}p{5cm}p{5cm}p{5cm}@{}',
-  ['Actor', 'Perceptions', 'Actions', 'Scenarios'],
+  [
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'artifacts.perception.many'),
+    translate(locale, 'artifacts.action.many'),
+    translate(locale, 'reportBody.table.scenarios')
+  ],
   project.specification.actors.map((actor) => [
     `${code(actor.id)} ${latexText(actor.name)}`,
     idList(
@@ -530,13 +748,23 @@ ${table(
         .filter((scenario) => scenario.actorIds.includes(actor.id))
         .map((scenario) => scenario.id)
     )
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{System Boundary: Perceptions}
+\\subsection{${latexText(
+    translate(locale, 'reportBody.traceability.systemBoundaryPerceptionsLatex')
+  )}}
 ${table(
   '@{}p{3cm}p{2cm}p{3cm}p{3cm}p{3cm}p{3cm}@{}',
-  ['Perception', 'Actor', 'Data', 'Scenarios', 'Agents', 'Plans'],
+  [
+    translate(locale, 'artifacts.perception.one'),
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'reportBody.table.data'),
+    translate(locale, 'reportBody.table.scenarios'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many')
+  ],
   project.specification.perceptions.map((perception) => [
     `${code(perception.id)} ${latexText(perception.name)}`,
     perception.actorId ? code(perception.actorId) : '--',
@@ -556,13 +784,23 @@ ${table(
         .filter((plan) => plan.perceptionIds.includes(perception.id))
         .map((plan) => plan.id)
     )
-  ])
+  ]),
+  locale
 )}
 
-\\subsection{System Boundary: Actions}
+\\subsection{${latexText(
+    translate(locale, 'reportBody.traceability.systemBoundaryActionsLatex')
+  )}}
 ${table(
   '@{}p{3cm}p{2cm}p{3cm}p{3cm}p{3cm}p{3cm}@{}',
-  ['Action', 'Actor', 'Data', 'Scenarios', 'Agents', 'Plans'],
+  [
+    translate(locale, 'artifacts.action.one'),
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'reportBody.table.data'),
+    translate(locale, 'reportBody.table.scenarios'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many')
+  ],
   project.specification.actions.map((action) => [
     `${code(action.id)} ${latexText(action.name)}`,
     action.actorId ? code(action.actorId) : '--',
@@ -582,7 +820,8 @@ ${table(
         .filter((plan) => plan.actionIds.includes(action.id))
         .map((plan) => plan.id)
     )
-  ])
+  ]),
+  locale
 )}
 
 \\end{landscape}

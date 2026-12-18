@@ -32,7 +32,7 @@ export function Toolbar() {
           </div>
         </div>
 
-        <nav className="toolbar-actions" aria-label="Project actions">
+        <nav className="toolbar-actions" aria-label={t('toolbar.actions')}>
           <label className="toolbar-language">
             <span>{t('toolbar.language')}</span>
             <select

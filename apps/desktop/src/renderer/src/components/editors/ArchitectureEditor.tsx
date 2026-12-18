@@ -64,14 +64,14 @@ function AgentForm({ project, agent }: { project: Project; agent: AgentDescripto
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={agent.name}
           onChange={(name) => update('agent', agent.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={agent.description}
           onChange={(description) => update('agent', agent.id, { description })}
         />
@@ -176,18 +176,18 @@ function DataSourceForm({
           label={t('fields.kind')}
           value={dataSource.kind}
           options={[
-            { value: 'database', label: 'Database' },
-            { value: 'repository', label: 'Repository' },
-            { value: 'file', label: 'File' },
-            { value: 'service', label: 'Service' },
-            { value: 'cache', label: 'Cache' },
-            { value: 'messageBroker', label: 'Message broker' },
-            { value: 'other', label: 'Other' }
+            { value: 'database', label: t('enums.dataSourceKind.database') },
+            { value: 'repository', label: t('enums.dataSourceKind.repository') },
+            { value: 'file', label: t('enums.dataSourceKind.file') },
+            { value: 'service', label: t('enums.dataSourceKind.service') },
+            { value: 'cache', label: t('enums.dataSourceKind.cache') },
+            { value: 'messageBroker', label: t('enums.dataSourceKind.messageBroker') },
+            { value: 'other', label: t('enums.dataSourceKind.other') }
           ]}
           onChange={(kind) => update('dataSource', dataSource.id, { kind })}
         />
         <TextField
-          label="Technology"
+          label={t('fields.technology')}
           value={dataSource.technology}
           onChange={(technology) =>
             update('dataSource', dataSource.id, { technology })
@@ -196,17 +196,17 @@ function DataSourceForm({
       </section>
 
       <section className="editor-section">
-        <h2>Data and roles</h2>
+        <h2>{t('editors.dataAndRoles')}</h2>
         <MultiSelectField
-          label="Data descriptors"
+          label={t('fields.dataDescriptors')}
           options={optionsFor(project, ['data'])}
           value={dataSource.dataIds}
           onChange={(dataIds) => update('dataSource', dataSource.id, { dataIds })}
         />
         <div className="field">
-          <span className="field-label">Roles using this source</span>
+          <span className="field-label">{t('editors.rolesUsingSource')}</span>
           {roles.length === 0 ? (
-            <p className="hint">No role is linked yet. Edit a role to link it.</p>
+            <p className="hint">{t('editors.noRoleLinked')}</p>
           ) : (
             <ul className="reference-chips">
               {roles.map((role) => (
@@ -319,7 +319,7 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
           label={t('editors.roleNames')}
           values={protocol.roleNames}
           onChange={(roleNames) => update('protocol', protocol.id, { roleNames })}
-          placeholder="Role played in this protocol"
+          placeholder={t('editors.rolePlayedInProtocol')}
         />
         <MultiSelectField
           label={t('artifacts.agent.many')}
@@ -331,7 +331,7 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
 
       <section className="editor-section editor-section-wide">
         <h2>{t('editors.messages')}</h2>
-        {messages.length === 0 && <p className="hint">No messages yet.</p>}
+        {messages.length === 0 && <p className="hint">{t('editors.noMessagesYet')}</p>}
         {messages.map((message) => (
           <div className="subcard" key={message.id}>
             <div className="subcard-header">
@@ -360,7 +360,7 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Message sequence</h2>
+        <h2>{t('editors.messageSequence')}</h2>
         <ProtocolSequenceDiagram protocol={protocol} agents={project.architecture.agents} />
       </section>
     </div>
@@ -368,12 +368,13 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
 }
 
 function MessageForm({ project, message }: { project: Project; message: MessageDescriptor }) {
+  const { t } = useTranslation()
   const protocol = findMessageProtocol(project, message.id)
 
   return (
     <div className="form-grid">
       <section className="editor-section">
-        <h2>Parent protocol</h2>
+        <h2>{t('editors.parentProtocol')}</h2>
         <p className="file-path">
           {protocol ? `${protocol.id} · ${protocol.name}` : 'Not attached to a protocol'}
         </p>
@@ -383,7 +384,7 @@ function MessageForm({ project, message }: { project: Project; message: MessageD
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Message</h2>
+        <h2>{t('editors.message')}</h2>
         <MessageFields project={project} message={message} />
       </section>
     </div>
@@ -391,6 +392,7 @@ function MessageForm({ project, message }: { project: Project; message: MessageD
 }
 
 function ArtifactForm({ project, artifact }: { project: Project; artifact: ArtifactRef }) {
+  const { t } = useTranslation()
   switch (artifact.kind) {
     case 'agentType':
       return <AgentTypeForm agentType={artifact.data as AgentType} />
@@ -408,7 +410,7 @@ function ArtifactForm({ project, artifact }: { project: Project; artifact: Artif
         />
       )
     default:
-      return <p className="hint">No editor is available for this artifact type yet.</p>
+      return <p className="hint">{t('editors.unavailable')}</p>
   }
 }
 

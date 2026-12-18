@@ -41,7 +41,7 @@ export function Navigator() {
   const scenarioItems = flattenScenarioForest(scenarioForest(project))
 
   return (
-    <aside className="navigator" aria-label="Project navigator">
+    <aside className="navigator" aria-label={t('navigator.title')}>
       <button
         type="button"
         className={`nav-overview ${view === 'project' ? 'is-active' : ''}`}

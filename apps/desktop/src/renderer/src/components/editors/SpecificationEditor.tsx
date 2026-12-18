@@ -75,31 +75,31 @@ function GoalForm({ project, goal }: { project: Project; goal: Goal }) {
       </section>
 
       <section className="editor-section">
-        <h2>Structure</h2>
+        <h2>{t('editors.structure')}</h2>
         <SelectField
-          label="Parent goal"
+          label={t('fields.parentGoal')}
           value={goal.parentId ?? ''}
           options={parentOptions}
           onChange={(parentId) => update('goal', goal.id, { parentId: parentId || null })}
         />
         <SelectField
-          label="Goal type"
+          label={t('fields.goalType')}
           value={goal.type}
           options={[
-            { value: 'achieve', label: 'Achieve' },
-            { value: 'maintain', label: 'Maintain' },
-            { value: 'query', label: 'Query' },
-            { value: 'softgoal', label: 'Softgoal' }
+            { value: 'achieve', label: t('enums.goalType.achieve') },
+            { value: 'maintain', label: t('enums.goalType.maintain') },
+            { value: 'query', label: t('enums.goalType.query') },
+            { value: 'softgoal', label: t('enums.goalType.softgoal') }
           ]}
           onChange={(type) => update('goal', goal.id, { type })}
         />
         <SelectField
-          label="Priority"
+          label={t('fields.priority')}
           value={goal.priority}
           options={[
-            { value: 'low', label: 'Low' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'high', label: 'High' }
+            { value: 'low', label: t('enums.priority.low') },
+            { value: 'medium', label: t('enums.priority.medium') },
+            { value: 'high', label: t('enums.priority.high') }
           ]}
           onChange={(priority) => update('goal', goal.id, { priority })}
         />
@@ -142,6 +142,7 @@ function ExecutionStepSelect({
   perceptions: StepOption[]
   placeholder?: string
 }) {
+  const { t } = useTranslation()
   return (
     <select
       className="step-select"
@@ -150,7 +151,7 @@ function ExecutionStepSelect({
     >
       <option value="">{placeholder}</option>
       {goals.length > 0 && (
-        <optgroup label="Goals">
+        <optgroup label={t('artifacts.goal.many')}>
           {goals.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -159,7 +160,7 @@ function ExecutionStepSelect({
         </optgroup>
       )}
       {actions.length > 0 && (
-        <optgroup label="Actions">
+        <optgroup label={t('artifacts.action.many')}>
           {actions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -168,7 +169,7 @@ function ExecutionStepSelect({
         </optgroup>
       )}
       {perceptions.length > 0 && (
-        <optgroup label="Perceptions">
+        <optgroup label={t('artifacts.perception.many')}>
           {perceptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -263,7 +264,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
   return (
     <div className="form-grid">
       <div className="scenario-breadcrumb">
-        <span className="crumb-muted">Scenario</span>
+        <span className="crumb-muted">{t('common.scenario')}</span>
         {ancestors.map((ancestor) => (
           <span key={ancestor.id}>
             <button
@@ -280,14 +281,14 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       </div>
 
       <section className="editor-section">
-        <h2>Identity</h2>
+        <h2>{t('editors.identity')}</h2>
         <TextField
-          label="Name"
+          label={t('fields.name')}
           value={scenario.name}
           onChange={(name) => update('scenario', scenario.id, { name })}
         />
         <TextAreaField
-          label="Description"
+          label={t('fields.description')}
           value={scenario.description}
           onChange={(description) => update('scenario', scenario.id, { description })}
         />
@@ -316,7 +317,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       </section>
 
       <section className="editor-section">
-        <h2>Actors and stimuli</h2>
+        <h2>{t('editors.actorsAndStimuli')}</h2>
         <MultiSelectField
           label={t('artifacts.actor.many')}
           options={optionsFor(project, ['actor'])}
@@ -348,7 +349,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       </section>
 
       <section className="editor-section">
-        <h2>Data and responsibilities</h2>
+        <h2>{t('editors.dataAndResponsibilities')}</h2>
         <MultiSelectField
           label={t('fields.inputData')}
           options={optionsFor(project, ['data'])}
@@ -384,9 +385,9 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Paths</h2>
+        <h2>{t('editors.paths')}</h2>
         <StepsEditor
-          label="Normal path"
+          label={t('editors.normalPath')}
           steps={scenario.normalPath}
           onChange={(normalPath) => update('scenario', scenario.id, { normalPath })}
         />
@@ -398,7 +399,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
               <button
                 type="button"
                 className="icon-button"
-                aria-label="Remove alternate path"
+                aria-label={t('editors.removeAlternatePath')}
                 onClick={() =>
                   update('scenario', scenario.id, {
                     alternatePaths: scenario.alternatePaths.filter(
@@ -411,12 +412,12 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
               </button>
             </div>
             <TextField
-              label="Name"
+              label={t('fields.name')}
               value={path.name}
               onChange={(name) => setAlternatePath(index, { ...path, name })}
             />
             <StepsEditor
-              label="Steps"
+              label={t('editors.steps')}
               steps={path.steps}
               onChange={(steps) => setAlternatePath(index, { ...path, steps })}
             />
@@ -440,9 +441,9 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Execution steps</h2>
+        <h2>{t('editors.executionSteps')}</h2>
         {scenario.executionSteps.length === 0 ? (
-          <p className="hint">No steps yet.</p>
+          <p className="hint">{t('editors.noStepsYet')}</p>
         ) : (
           <div className="execution-steps">
             {scenario.executionSteps.map((step, index) => (
@@ -468,7 +469,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label="Move step up"
+                  aria-label={t('common.moveUp')}
                   disabled={index === 0}
                   onClick={() => moveStep(index, -1)}
                 >
@@ -477,7 +478,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label="Move step down"
+                  aria-label={t('common.moveDown')}
                   disabled={index === scenario.executionSteps.length - 1}
                   onClick={() => moveStep(index, 1)}
                 >
@@ -486,7 +487,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label="Remove step"
+                  aria-label={t('common.removeStep')}
                   onClick={() =>
                     update('scenario', scenario.id, {
                       executionSteps: scenario.executionSteps.filter(
@@ -524,13 +525,13 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
             Add step
           </button>
         </div>
-        <p className="hint">Steps run in the listed order and may repeat.</p>
+        <p className="hint">{t('editors.stepsHint')}</p>
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Sub-scenarios</h2>
+        <h2>{t('editors.subScenarios')}</h2>
         {children.length === 0 ? (
-          <p className="hint">No sub-scenarios yet.</p>
+          <p className="hint">{t('editors.noSubScenarios')}</p>
         ) : (
           <ul className="subscenario-list">
             {children.map((child) => (
@@ -652,9 +653,9 @@ function RoleForm({ project, role }: { project: Project; role: Role }) {
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Responsibilities</h2>
+        <h2>{t('fields.responsibilities')}</h2>
         <StringListEditor
-          label="Responsibilities"
+          label={t('fields.responsibilities')}
           values={role.responsibilities}
           onChange={(responsibilities) => update('role', role.id, { responsibilities })}
         />
@@ -697,19 +698,19 @@ function ActorForm({
           label={t('fields.kind')}
           value={actor.kind}
           options={[
-            { value: 'person', label: 'Person' },
-            { value: 'organization', label: 'Organization' },
-            { value: 'externalSystem', label: 'External system' },
-            { value: 'other', label: 'Other' }
+            { value: 'person', label: t('enums.actorKind.person') },
+            { value: 'organization', label: t('enums.actorKind.organization') },
+            { value: 'externalSystem', label: t('enums.actorKind.externalSystem') },
+            { value: 'other', label: t('enums.actorKind.other') }
           ]}
           onChange={(kind) => update('actor', actor.id, { kind })}
         />
       </section>
 
       <section className="editor-section">
-        <h2>Generates perceptions</h2>
+        <h2>{t('editors.generatesPerceptions')}</h2>
         {perceptions.length === 0 ? (
-          <p className="hint">No perception is generated by this actor.</p>
+          <p className="hint">{t('editors.noGeneratedPerceptions')}</p>
         ) : (
           <ul className="reference-chips">
             {perceptions.map((perception) => (
@@ -722,9 +723,9 @@ function ActorForm({
       </section>
 
       <section className="editor-section">
-        <h2>Receives actions</h2>
+        <h2>{t('editors.receivesActions')}</h2>
         {actions.length === 0 ? (
-          <p className="hint">No action is received by this actor.</p>
+          <p className="hint">{t('editors.noReceivedActions')}</p>
         ) : (
           <ul className="reference-chips">
             {actions.map((action) => (
@@ -809,7 +810,7 @@ function BoundaryForm({
       <section className="editor-section">
         <h2>{isPerception ? 'Perceived data' : 'Sent data'}</h2>
         <MultiSelectField
-          label="Data descriptors"
+          label={t('fields.dataDescriptors')}
           options={optionsFor(project, ['data'])}
           value={descriptor.dataIds}
           onChange={(dataIds) => set({ dataIds })}
@@ -865,18 +866,18 @@ function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
           label={t('fields.kind')}
           value={descriptor.kind}
           options={[
-            { value: 'entity', label: 'Entity' },
-            { value: 'value', label: 'Value' },
-            { value: 'message', label: 'Message' },
-            { value: 'collection', label: 'Collection' }
+            { value: 'entity', label: t('enums.dataKind.entity') },
+            { value: 'value', label: t('enums.dataKind.value') },
+            { value: 'message', label: t('enums.dataKind.message') },
+            { value: 'collection', label: t('enums.dataKind.collection') }
           ]}
           onChange={(kind) => update('data', descriptor.id, { kind })}
         />
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Fields</h2>
-        {descriptor.fields.length === 0 && <p className="hint">No fields yet.</p>}
+        <h2>{t('editors.fields')}</h2>
+        {descriptor.fields.length === 0 && <p className="hint">{t('editors.noFieldsYet')}</p>}
         {descriptor.fields.map((field, index) => (
           <div className="subcard" key={index}>
             <div className="subcard-header">
@@ -884,7 +885,7 @@ function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
               <button
                 type="button"
                 className="icon-button"
-                aria-label="Remove field"
+                aria-label={t('common.removeField')}
                 onClick={() =>
                   update('data', descriptor.id, {
                     fields: descriptor.fields.filter(
@@ -898,7 +899,7 @@ function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
             </div>
             <div className="form-columns form-columns-3">
               <TextField
-                label="Name"
+                label={t('fields.name')}
                 value={field.name}
                 onChange={(name) => {
                   const fields = descriptor.fields.map((item, itemIndex) =>
@@ -908,7 +909,7 @@ function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
                 }}
               />
               <TextField
-                label="Type"
+                label={t('common.type')}
                 value={field.type}
                 onChange={(type) => {
                   const fields = descriptor.fields.map((item, itemIndex) =>
@@ -918,7 +919,7 @@ function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
                 }}
               />
               <TextField
-                label="Description"
+                label={t('fields.description')}
                 value={field.description}
                 onChange={(description) => {
                   const fields = descriptor.fields.map((item, itemIndex) =>
@@ -956,6 +957,7 @@ function ArtifactForm({
   project: Project
   artifact: ArtifactRef
 }) {
+  const { t } = useTranslation()
   switch (artifact.kind) {
     case 'goal':
       return <GoalForm project={project} goal={artifact.data as Goal} />
@@ -986,7 +988,7 @@ function ArtifactForm({
     case 'data':
       return <DataForm descriptor={artifact.data as DataDescriptor} />
     default:
-      return <p className="hint">No editor is available for this artifact type yet.</p>
+      return <p className="hint">{t('editors.unavailable')}</p>
   }
 }
 

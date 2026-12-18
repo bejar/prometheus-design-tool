@@ -3,12 +3,20 @@ export const IPC_CHANNELS = {
   saveProject: 'project:save',
   exportPdf: 'report:exportPdf',
   exportText: 'file:exportText',
-  exportLatex: 'report:exportLatex'
+  exportLatex: 'report:exportLatex',
+  setMenuLabels: 'app:setMenuLabels'
 } as const
+
+export interface OpenProjectRequest {
+  title: string
+  filterName: string
+}
 
 export interface SaveProjectRequest {
   filePath: string | null
   content: string
+  title: string
+  filterName: string
 }
 
 export type OpenProjectResult =
@@ -23,6 +31,8 @@ export interface ExportPdfRequest {
   suggestedName: string
   html: string
   headerText: string
+  title: string
+  filterName: string
 }
 
 export type ExportPdfResult =
@@ -34,6 +44,7 @@ export interface ExportTextRequest {
   content: string
   extension: string
   filterName: string
+  title: string
 }
 
 export type ExportTextResult =
@@ -50,16 +61,39 @@ export interface ExportLatexRequest {
   texFileName: string
   texContent: string
   assets: LatexAsset[]
+  title: string
 }
 
 export type ExportLatexResult =
   | { canceled: true }
   | { canceled: false; folderPath: string }
 
+export interface MenuLabels {
+  file: string
+  edit: string
+  view: string
+  window: string
+  help: string
+  quit: string
+  undo: string
+  redo: string
+  cut: string
+  copy: string
+  paste: string
+  selectAll: string
+  reload: string
+  toggleDevTools: string
+  minimize: string
+  close: string
+  about: string
+  aboutDetail: string
+}
+
 export interface PrometheusApi {
-  openProject: () => Promise<OpenProjectResult>
+  openProject: (request: OpenProjectRequest) => Promise<OpenProjectResult>
   saveProject: (request: SaveProjectRequest) => Promise<SaveProjectResult>
   exportPdf: (request: ExportPdfRequest) => Promise<ExportPdfResult>
   exportText: (request: ExportTextRequest) => Promise<ExportTextResult>
   exportLatex: (request: ExportLatexRequest) => Promise<ExportLatexResult>
+  setMenuLabels: (labels: MenuLabels) => void
 }

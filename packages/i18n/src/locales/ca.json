@@ -1,12 +1,54 @@
 {
   "app": { "name": "Prometheus", "subtitle": "Eina de disseny" },
+  "dialogs": {
+    "openProjectTitle": "Obre un projecte de Prometheus",
+    "projectFilter": "Projecte de Prometheus",
+    "saveProjectTitle": "Desa el projecte de Prometheus",
+    "exportPdfTitle": "Exporta l'informe PDF",
+    "pdfFilter": "Document PDF",
+    "exportDiagramTitle": "Exporta el diagrama",
+    "svgFilter": "Imatge SVG",
+    "exportLatexTitle": "Trieu on exportar l'informe LaTeX"
+  },
+  "notices": {
+    "desktopBridgeUnavailable": "El pont d'escriptori no està disponible.",
+    "couldNotOpenProject": "No s'ha pogut obrir el projecte.",
+    "couldNotSaveProject": "No s'ha pogut desar el projecte.",
+    "pdfSaved": "PDF desat a {{path}}",
+    "svgSaved": "SVG desat a {{path}}",
+    "latexSaved": "Paquet LaTeX desat a {{path}}",
+    "pdfExportFailed": "No s'ha pogut exportar el PDF.",
+    "diagramExportFailed": "No s'ha pogut exportar el diagrama.",
+    "latexExportFailed": "No s'ha pogut exportar el paquet LaTeX."
+  },
+  "menu": {
+    "file": "Fitxer",
+    "edit": "Edició",
+    "view": "Visualitza",
+    "window": "Finestra",
+    "help": "Ajuda",
+    "quit": "Surt",
+    "undo": "Desfés",
+    "redo": "Refés",
+    "cut": "Retalla",
+    "copy": "Copia",
+    "paste": "Enganxa",
+    "selectAll": "Selecciona-ho tot",
+    "reload": "Recarrega",
+    "toggleDevTools": "Alterna les eines de desenvolupament",
+    "minimize": "Minimitza",
+    "close": "Tanca",
+    "about": "Quant a Prometheus Design Tool",
+    "aboutDetail": "Eina de disseny de sistemes multiagent segons la metodologia Prometheus."
+  },
   "toolbar": {
     "new": "Nou",
     "open": "Obre…",
     "save": "Desa",
     "saveAs": "Desa com…",
     "reports": "Informes",
-    "language": "Idioma"
+    "language": "Idioma",
+    "actions": "Accions del projecte"
   },
   "common": {
     "open": "Obre",
@@ -24,7 +66,17 @@
     "autoArrange": "Organitza automàticament",
     "arranging": "Organitzant…",
     "selectionHint": "Maj+arrossegar per seleccionar · arrossegueu un node seleccionat per moure el grup",
-    "filter": "Filtra…"
+    "filter": "Filtra…",
+    "type": "Tipus",
+    "workspace": "Espai de treball",
+    "allRoles": "Tots els rols",
+    "allAgents": "Tots els agents",
+    "allAgentTypes": "Tots els tipus d'agent",
+    "scenario": "Escenari",
+    "moveUp": "Pujar pas",
+    "moveDown": "Baixar pas",
+    "removeStep": "Eliminar pas",
+    "removeField": "Eliminar camp"
   },
   "tabs": {
     "artifacts": "Artefactes",
@@ -37,7 +89,49 @@
     "dataCoupling": "Acoblament de dades",
     "planDiagram": "Diagrama de plans"
   },
+  "overview": {
+    "specificationViews": "Vistes d'especificació",
+    "architectureViews": "Vistes de disseny arquitectònic",
+    "detailedDesignViews": "Vistes de disseny detallat"
+  },
+  "diagrams": {
+    "computingLayout": "Calculant el disseny…",
+    "goal": {
+      "emptyTitle": "Encara no hi ha objectius",
+      "emptyHint": "Creeu un objectiu per començar a dibuixar el diagrama d'objectius."
+    },
+    "role": {
+      "emptyTitle": "Encara no hi ha rols",
+      "emptyHint": "Creeu un rol per començar a dibuixar el diagrama de rols."
+    },
+    "agentRole": {
+      "emptyTitle": "Encara no hi ha res a agrupar",
+      "emptyHint": "Creeu rols i agents per dibuixar el diagrama d'agrupació d'agents i rols."
+    },
+    "dataCoupling": {
+      "emptyTitle": "Encara no hi ha res a acoblar",
+      "emptyHint": "Creeu rols i fonts de dades per dibuixar el diagrama d'acoblament de dades."
+    },
+    "plan": {
+      "emptyTitle": "Encara no hi ha plans",
+      "emptyHint": "Creeu un pla per començar a dibuixar el diagrama de plans."
+    },
+    "acquaintance": {
+      "emptyTitle": "Encara no hi ha agents",
+      "emptyHint": "Creeu agents i protocols per veure qui parla amb qui.",
+      "edgeHint": "Les arestes es deriven dels missatges dels protocols; cada color és un protocol."
+    },
+    "systemOverview": {
+      "emptyTitle": "Encara no hi ha res a mostrar",
+      "emptyHint": "Afegiu agents, artefactes de frontera, protocols o fonts de dades per veure el sistema."
+    }
+  },
+  "scenarioHierarchy": {
+    "emptyTitle": "Encara no hi ha escenaris",
+    "emptyHint": "Creeu un escenari arrel per iniciar la jerarquia."
+  },
   "navigator": {
+    "title": "Navegador del projecte",
     "projectOverview": "Resum del projecte",
     "openOrCreate": "Obri o creï un projecte per començar.",
     "noArtifacts": "Encara no hi ha artefactes."
@@ -74,6 +168,42 @@
     "plan": { "one": "Pla", "many": "Plans" },
     "planMessage": { "one": "Missatge de pla", "many": "Missatges de pla" }
   },
+  "enums": {
+    "goalType": {
+      "achieve": "Assolir",
+      "maintain": "Mantenir",
+      "query": "Consultar",
+      "softgoal": "Softgoal"
+    },
+    "priority": { "low": "Baixa", "medium": "Mitjana", "high": "Alta" },
+    "actorKind": {
+      "person": "Persona",
+      "organization": "Organització",
+      "externalSystem": "Sistema extern",
+      "other": "Altres"
+    },
+    "dataKind": {
+      "entity": "Entitat",
+      "value": "Valor",
+      "message": "Missatge",
+      "collection": "Col·lecció"
+    },
+    "dataSourceKind": {
+      "database": "Base de dades",
+      "repository": "Repositori",
+      "file": "Fitxer",
+      "service": "Servei",
+      "cache": "Memòria cau",
+      "messageBroker": "Missatgeria",
+      "other": "Altres"
+    },
+    "eventKind": {
+      "percept": "Percepte",
+      "message": "Missatge",
+      "internal": "Intern",
+      "goal": "Objectiu"
+    }
+  },
   "status": {
     "noProject": "Cap projecte obert",
     "unsavedProject": "Projecte sense desar",
@@ -89,10 +219,14 @@
     "none": "No s'han detectat problemes.",
     "summary": "{{errors}} errors · {{warnings}} avisos · {{infos}} informació",
     "open": "Obre",
+    "project": "Projecte",
     "severity": { "error": "error", "warning": "avís", "info": "informació" }
   },
   "migration": {
-    "notice": "Projecte migrat de l'esquema v{{version}}. Reviseu el panell Problemes per als camps heretats que calgui enllaçar manualment."
+    "notice": "Projecte migrat de l'esquema v{{version}}. Reviseu el panell Problemes per als camps heretats que calgui enllaçar manualment.",
+    "legacyInterfaceText": "Text d'interfície heretat de l'esquema v1",
+    "legacyRelinkHint": "Torneu a vincular aquestes entrades amb els selectors de percepció i acció de sota i després esborreu aquest text.",
+    "clearLegacyText": "Esborrar text heretat"
   },
   "reports": {
     "title": "Informes i exportació de diagrames",
@@ -125,6 +259,112 @@
     "architecture": "Disseny arquitectònic",
     "detailedDesign": "Disseny detallat",
     "traceability": "Matriu de traçabilitat"
+  },
+  "reportKinds": {
+    "full": "Document de disseny complet",
+    "specification": "Especificació del sistema",
+    "architecture": "Disseny arquitectònic",
+    "detailedDesign": "Disseny detallat",
+    "traceability": "Matriu de traçabilitat"
+  },
+  "reportBody": {
+    "toc": "Contingut",
+    "cover": {
+      "eyebrow": "Eina de disseny Prometheus",
+      "course": "Curs",
+      "authors": "Autors",
+      "projectVersion": "Versió del projecte",
+      "schemaVersion": "Versió de l'esquema",
+      "lastUpdated": "Darrera actualització"
+    },
+    "table": {
+      "id": "ID",
+      "parent": "Pare",
+      "scenarios": "Escenaris",
+      "data": "Dades",
+      "legacy": "Heretat",
+      "owner": "Propietari",
+      "writtenBy": "Escrit per",
+      "readBy": "Llegit per",
+      "producer": "Productor",
+      "consumedBy": "Consumit per",
+      "payload": "Càrrega útil",
+      "message": "Missatge",
+      "field": "Camp",
+      "fields": "Camps",
+      "sourceExternalSystem": "Sistema extern d'origen",
+      "targetExternalSystem": "Sistema extern de destinació"
+    },
+    "scenario": {
+      "alternatePath": "Camí alternatiu: {{name}}",
+      "executionSteps": "Passos d'execució",
+      "normalPath": "Camí normal",
+      "legacyText": "Text heretat (v1)",
+      "subScenarioOf": "Subescenari de",
+      "none": "No hi ha escenaris.",
+      "noSteps": "No hi ha passos."
+    },
+    "stepKind": {
+      "goal": "objectiu",
+      "action": "acció",
+      "perception": "percepció"
+    },
+    "spec": {
+      "useCaseScenariosLatex": "Escenaris de cas d'ús",
+      "dataDescriptorsLatex": "Descriptors de dades",
+      "noData": "No hi ha descriptors de dades."
+    },
+    "architecture": {
+      "agentRoleGrouping": "Agrupació agent–rol",
+      "dataCoupling": "Acoblament de dades",
+      "systemOverview": "Vista general del sistema",
+      "acquaintance": "Relacions entre agents",
+      "agentTypesLatex": "Tipus d'agent",
+      "dataSourcesLatex": "Fonts de dades",
+      "protocolsLatex": "Protocols"
+    },
+    "protocol": {
+      "participants": "Participants",
+      "none": "No hi ha protocols."
+    },
+    "plan": {
+      "ownedByAgents": "Posseït per agents",
+      "performsActions": "Realitza accions",
+      "receivesPerceptions": "Rep percepcions",
+      "sends": "Envia",
+      "receives": "Rep",
+      "subgoals": "Subobjectius",
+      "invokes": "Invoca",
+      "context": "Context",
+      "body": "Cos del pla",
+      "none": "No hi ha plans.",
+      "messagesLatex": "Missatges de pla",
+      "diagram": "Diagrama de plans"
+    },
+    "traceability": {
+      "note": "Cada fila segueix un objectiu a través dels escenaris, els tipus d'agent, els agents i els plans que el fan realitat.",
+      "roleAssociations": "Associacions de rols",
+      "actorAssociations": "Associacions d'actors",
+      "systemBoundary": "Frontera del sistema",
+      "roleAssociationsLatex": "Associacions de rols",
+      "actorAssociationsLatex": "Associacions d'actors",
+      "systemBoundaryPerceptionsLatex": "Frontera del sistema: percepcions",
+      "systemBoundaryActionsLatex": "Frontera del sistema: accions"
+    },
+    "figure": {
+      "goalHierarchy": "Jerarquia d'objectius",
+      "roleAssociations": "Associacions de rols amb objectius, percepcions i accions",
+      "agentRole": "Rols agrupats en agents",
+      "agentRoleLatex": "Agrupació agent-rol",
+      "dataCoupling": "Rols acoblats a fonts i descriptors de dades",
+      "systemOverview": "Vista general del sistema: sistemes externs, agents i dades",
+      "acquaintance": "Relacions entre agents derivades dels missatges dels protocols",
+      "plan": "Relacions entre plans, esdeveniments, objectius, creences, dades i missatges",
+      "messageSequence": "Seqüència de missatges de {{id}}"
+    },
+    "latex": {
+      "none": "Cap."
+    }
   },
   "project": {
     "overview": "Resum del projecte",
@@ -187,7 +427,28 @@
     "inputData": "Dades d'entrada",
     "outputData": "Dades de sortida",
     "generatedByActor": "Actor generador",
-    "receivedByActor": "Actor receptor"
+    "receivedByActor": "Actor receptor",
+    "parentGoal": "Objectiu pare",
+    "goalType": "Tipus d'objectiu",
+    "priority": "Prioritat",
+    "responsibilities": "Responsabilitats",
+    "dataType": "Tipus de dada",
+    "producerAgent": "Agent productor",
+    "payloadData": "Dades de càrrega útil"
+  },
+  "properties": {
+    "goal": { "parentId": "Objectiu pare" },
+    "scenario": { "goalId": "Objectiu", "parentId": "Escenari pare" },
+    "role": { "scenarioIds": "Escenaris" },
+    "perception": { "actorId": "Actor", "dataIds": "Descriptors de dades" },
+    "action": { "actorId": "Actor", "dataIds": "Descriptors de dades" },
+    "message": { "protocolId": "Protocol" },
+    "belief": {
+      "ownerAgentId": "Agent propietari",
+      "writtenByPlanIds": "Escrit per plans",
+      "readByPlanIds": "Llegit per plans"
+    },
+    "event": { "consumerPlanIds": "Consumit per plans" }
   },
   "editors": {
     "identity": "Identitat",
@@ -211,7 +472,56 @@
     "messageEditorHint": "Els missatges pertanyen a un protocol. Editeu-los aquí o dins de l'editor del protocol.",
     "associations": "Associacions",
     "importAssociationsHint": "Combina els objectius, percepcions i accions dels escenaris seleccionats en aquest rol.",
-    "effectiveInterfaceShort": "P / A = percepcions / accions efectives"
+    "effectiveInterfaceShort": "P / A = percepcions / accions efectives",
+    "structure": "Estructura",
+    "actorsAndStimuli": "Actors i estímuls",
+    "dataAndResponsibilities": "Dades i responsabilitats",
+    "paths": "Camins",
+    "normalPath": "Camí normal",
+    "removeAlternatePath": "Eliminar camí alternatiu",
+    "steps": "Passos",
+    "executionSteps": "Passos d'execució",
+    "noStepsYet": "Encara no hi ha passos.",
+    "stepsHint": "Els passos s'executen en l'ordre indicat i es poden repetir.",
+    "subScenarios": "Subescenaris",
+    "noSubScenarios": "Encara no hi ha subescenaris.",
+    "generatesPerceptions": "Genera percepcions",
+    "noGeneratedPerceptions": "Aquest actor no genera cap percepció.",
+    "receivesActions": "Rep accions",
+    "noReceivedActions": "Aquest actor no rep cap acció.",
+    "fields": "Camps",
+    "noFieldsYet": "Encara no hi ha camps.",
+    "unavailable": "Encara no hi ha cap editor per a aquest tipus d'artefacte.",
+    "rolePlayedInProtocol": "Rol exercit en aquest protocol",
+    "members": "Membres",
+    "owner": "Propietari",
+    "usage": "Ús",
+    "writtenByPlans": "Escrit per plans",
+    "readByPlans": "Llegit per plans",
+    "routing": "Encaminament",
+    "consumedByPlans": "Consumit per plans",
+    "ownershipAndTrigger": "Propietat i desencadenant",
+    "ownedViaCapabilityBy": "Posseït via capacitat per",
+    "noOwningAgents": "No hi ha agents propietaris. Assigneu agents a la capacitat seleccionada.",
+    "planBody": "Cos del pla",
+    "context": "Context",
+    "contextPlaceholder": "Condició de creença, p. ex. book.available == true",
+    "body": "Cos",
+    "bodyPlaceholder": "Pseudocodi o cos del pla AgentSpeak",
+    "traceability": "Traçabilitat",
+    "realizesScenarios": "Realitza escenaris",
+    "performsActions": "Realitza accions",
+    "receivesPerceptions": "Rep percepcions",
+    "subgoals": "Subobjectius",
+    "invokedPlans": "Plans invocats",
+    "dataUsed": "Dades utilitzades",
+    "outgoing": "Sortints",
+    "noOutgoingMessages": "No hi ha missatges sortints.",
+    "incoming": "Entrants",
+    "noIncomingMessages": "No hi ha missatges entrants.",
+    "communication": "Comunicació",
+    "senderPlan": "Pla emissor",
+    "receiverPlan": "Pla receptor"
   },
   "validation": {
     "unknown-reference": "L'artefacte referenciat {{id}} no existeix.",

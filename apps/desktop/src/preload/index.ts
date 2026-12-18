@@ -4,12 +4,15 @@ import {
   type ExportLatexRequest,
   type ExportPdfRequest,
   type ExportTextRequest,
+  type MenuLabels,
+  type OpenProjectRequest,
   type PrometheusApi,
   type SaveProjectRequest
 } from '../shared/ipc'
 
 const api: PrometheusApi = {
-  openProject: () => ipcRenderer.invoke(IPC_CHANNELS.openProject),
+  openProject: (request: OpenProjectRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.openProject, request),
   saveProject: (request: SaveProjectRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.saveProject, request),
   exportPdf: (request: ExportPdfRequest) =>
@@ -17,7 +20,9 @@ const api: PrometheusApi = {
   exportText: (request: ExportTextRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.exportText, request),
   exportLatex: (request: ExportLatexRequest) =>
-    ipcRenderer.invoke(IPC_CHANNELS.exportLatex, request)
+    ipcRenderer.invoke(IPC_CHANNELS.exportLatex, request),
+  setMenuLabels: (labels: MenuLabels) =>
+    ipcRenderer.send(IPC_CHANNELS.setMenuLabels, labels)
 }
 
 contextBridge.exposeInMainWorld('prometheus', api)

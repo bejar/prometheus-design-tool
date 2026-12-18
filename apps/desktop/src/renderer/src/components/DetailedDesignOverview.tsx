@@ -31,7 +31,7 @@ export function DetailedDesignOverview({ project }: { project: Project }) {
       </header>
 
       <div className="phase-toolbar">
-        <div className="tabs" role="tablist" aria-label="Detailed design views">
+        <div className="tabs" role="tablist" aria-label={t('overview.detailedDesignViews')}>
           <button
             type="button"
             role="tab"

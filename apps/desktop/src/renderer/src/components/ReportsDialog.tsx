@@ -55,15 +55,17 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
       const result = await window.prometheus.exportPdf({
         suggestedName: report.fileName,
         html: report.html,
-        headerText: `${project.metadata.name} · ${report.title}`
+        headerText: `${project.metadata.name} · ${report.title}`,
+        title: t('dialogs.exportPdfTitle'),
+        filterName: t('dialogs.pdfFilter')
       })
       if (!result.canceled) {
-        setNotice({ tone: 'ok', text: `PDF saved to ${result.filePath}` })
+        setNotice({ tone: 'ok', text: t('notices.pdfSaved', { path: result.filePath }) })
       }
     } catch (error) {
       setNotice({
         tone: 'error',
-        text: error instanceof Error ? error.message : 'Could not export the PDF.'
+        text: error instanceof Error ? error.message : t('notices.pdfExportFailed')
       })
     } finally {
       setBusy(null)
@@ -78,15 +80,16 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
         suggestedName: diagram.fileName,
         content: diagram.svg,
         extension: 'svg',
-        filterName: 'SVG image'
+        filterName: t('dialogs.svgFilter'),
+        title: t('dialogs.exportDiagramTitle')
       })
       if (!result.canceled) {
-        setNotice({ tone: 'ok', text: `SVG saved to ${result.filePath}` })
+        setNotice({ tone: 'ok', text: t('notices.svgSaved', { path: result.filePath }) })
       }
     } catch (error) {
       setNotice({
         tone: 'error',
-        text: error instanceof Error ? error.message : 'Could not export the diagram.'
+        text: error instanceof Error ? error.message : t('notices.diagramExportFailed')
       })
     } finally {
       setBusy(null)
@@ -111,15 +114,16 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
         bundleFolderName: `${slug(project.metadata.name)}-latex`,
         texFileName: 'report.tex',
         texContent: latexReport.tex,
-        assets
+        assets,
+        title: t('dialogs.exportLatexTitle')
       })
       if (!result.canceled) {
-        setNotice({ tone: 'ok', text: `LaTeX bundle saved to ${result.folderPath}` })
+        setNotice({ tone: 'ok', text: t('notices.latexSaved', { path: result.folderPath }) })
       }
     } catch (error) {
       setNotice({
         tone: 'error',
-        text: error instanceof Error ? error.message : 'Could not export the LaTeX bundle.'
+        text: error instanceof Error ? error.message : t('notices.latexExportFailed')
       })
     } finally {
       setBusy(null)
@@ -160,7 +164,7 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
               >
                 {REPORT_KINDS.map((item) => (
                   <option key={item.value} value={item.value}>
-                    {t(`reportTitles.${item.value}`)}
+                    {t(`reportKinds.${item.value}`)}
                   </option>
                 ))}
               </select>

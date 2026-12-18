@@ -235,8 +235,8 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
   if (roles.length === 0 || agents.length === 0) {
     return (
       <div className="card empty-card">
-        <h2>Nothing to group yet</h2>
-        <p>Create roles and agents to draw the agent–role grouping diagram.</p>
+        <h2>{t('diagrams.agentRole.emptyTitle')}</h2>
+        <p>{t('diagrams.agentRole.emptyHint')}</p>
       </div>
     )
   }
@@ -253,7 +253,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
               value={agentTypeFilter}
               onChange={(event) => setAgentTypeFilter(event.target.value)}
             >
-              <option value="all">All agent types</option>
+              <option value="all">{t('common.allAgentTypes')}</option>
               {project.architecture.agentTypes.map((agentType) => (
                 <option key={agentType.id} value={agentType.id}>
                   {agentType.id} · {agentType.name}
@@ -284,7 +284,7 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
 
       <div className="diagram-canvas diagram-canvas-tall">
         {!ready ? (
-          <div className="diagram-loading">Computing layout…</div>
+          <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}

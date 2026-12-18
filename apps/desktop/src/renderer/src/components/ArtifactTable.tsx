@@ -29,7 +29,7 @@ export function ArtifactTable({
         <thead>
           <tr>
             <th>ID</th>
-            <th>Type</th>
+            <th>{t('common.type')}</th>
             <th>{t('fields.name')}</th>
             <th>{t('fields.description')}</th>
           </tr>

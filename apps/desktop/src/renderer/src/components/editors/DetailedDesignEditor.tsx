@@ -55,7 +55,7 @@ function CapabilityForm({
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Members</h2>
+        <h2>{t('editors.members')}</h2>
         <div className="form-columns form-columns-3">
           <MultiSelectField
             label={t('artifacts.plan.many')}
@@ -102,7 +102,7 @@ function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
       </section>
 
       <section className="editor-section">
-        <h2>Owner</h2>
+        <h2>{t('editors.owner')}</h2>
         <SelectField
           label={t('artifacts.agent.one')}
           value={belief.ownerAgentId ?? ''}
@@ -112,17 +112,17 @@ function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
           }
         />
         <TextField
-          label="Data type"
+          label={t('fields.dataType')}
           value={belief.dataType}
           onChange={(dataType) => update('belief', belief.id, { dataType })}
         />
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Usage</h2>
+        <h2>{t('editors.usage')}</h2>
         <div className="form-columns">
           <MultiSelectField
-            label="Written by plans"
+            label={t('editors.writtenByPlans')}
             options={optionsFor(project, ['plan'])}
             value={belief.writtenByPlanIds}
             onChange={(writtenByPlanIds) =>
@@ -130,7 +130,7 @@ function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
             }
           />
           <MultiSelectField
-            label="Read by plans"
+            label={t('editors.readByPlans')}
             options={optionsFor(project, ['plan'])}
             value={belief.readByPlanIds}
             onChange={(readByPlanIds) => update('belief', belief.id, { readByPlanIds })}
@@ -163,19 +163,19 @@ function EventForm({ project, event }: { project: Project; event: Event }) {
           label={t('fields.kind')}
           value={event.kind}
           options={[
-            { value: 'percept', label: 'Percept' },
-            { value: 'message', label: 'Message' },
-            { value: 'internal', label: 'Internal' },
-            { value: 'goal', label: 'Goal' }
+            { value: 'percept', label: t('enums.eventKind.percept') },
+            { value: 'message', label: t('enums.eventKind.message') },
+            { value: 'internal', label: t('enums.eventKind.internal') },
+            { value: 'goal', label: t('enums.eventKind.goal') }
           ]}
           onChange={(kind) => update('event', event.id, { kind })}
         />
       </section>
 
       <section className="editor-section">
-        <h2>Routing</h2>
+        <h2>{t('editors.routing')}</h2>
         <SelectField
-          label="Producer agent"
+          label={t('fields.producerAgent')}
           value={event.producerAgentId ?? ''}
           options={withNoneOption(optionsFor(project, ['agent']))}
           onChange={(producerAgentId) =>
@@ -183,7 +183,7 @@ function EventForm({ project, event }: { project: Project; event: Event }) {
           }
         />
         <MultiSelectField
-          label="Consumed by plans"
+          label={t('editors.consumedByPlans')}
           options={optionsFor(project, ['plan'])}
           value={event.consumerPlanIds}
           onChange={(consumerPlanIds) =>
@@ -191,7 +191,7 @@ function EventForm({ project, event }: { project: Project; event: Event }) {
           }
         />
         <MultiSelectField
-          label="Payload data"
+          label={t('fields.payloadData')}
           options={optionsFor(project, ['data'])}
           value={event.payloadDataIds}
           onChange={(payloadDataIds) => update('event', event.id, { payloadDataIds })}
@@ -230,7 +230,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
       </section>
 
       <section className="editor-section">
-        <h2>Ownership and trigger</h2>
+        <h2>{t('editors.ownershipAndTrigger')}</h2>
         <SelectField
           label={t('fields.capability')}
           value={plan.capabilityId ?? ''}
@@ -240,9 +240,9 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
           }
         />
         <div className="field">
-          <span className="field-label">Owned via capability by</span>
+          <span className="field-label">{t('editors.ownedViaCapabilityBy')}</span>
           {owners.length === 0 ? (
-            <p className="hint">No owning agents. Assign agents to the selected capability.</p>
+            <p className="hint">{t('editors.noOwningAgents')}</p>
           ) : (
             <ul className="reference-chips">
               {owners.map((agent) => (
@@ -254,7 +254,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
           )}
         </div>
         <SelectField
-          label="Trigger event"
+          label={t('fields.triggerEvent')}
           value={plan.triggerEventId ?? ''}
           options={withNoneOption(optionsFor(project, ['event']))}
           onChange={(triggerEventId) =>
@@ -264,58 +264,58 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Plan body</h2>
+        <h2>{t('editors.planBody')}</h2>
         <CodeField
-          label="Context"
+          label={t('editors.context')}
           value={plan.context}
           rows={3}
-          placeholder="Belief condition, e.g. book.available == true"
+          placeholder={t('editors.contextPlaceholder')}
           onChange={(context) => update('plan', plan.id, { context })}
         />
         <CodeField
-          label="Body"
+          label={t('editors.body')}
           value={plan.body}
           rows={10}
-          placeholder="Pseudo-code or AgentSpeak plan body"
+          placeholder={t('editors.bodyPlaceholder')}
           onChange={(body) => update('plan', plan.id, { body })}
         />
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Traceability</h2>
+        <h2>{t('editors.traceability')}</h2>
         <div className="form-columns">
           <MultiSelectField
-            label="Realizes scenarios"
+            label={t('editors.realizesScenarios')}
             options={optionsFor(project, ['scenario'])}
             value={plan.scenarioIds}
             onChange={(scenarioIds) => update('plan', plan.id, { scenarioIds })}
           />
           <MultiSelectField
-            label="Performs actions"
+            label={t('editors.performsActions')}
             options={optionsFor(project, ['action'])}
             value={plan.actionIds}
             onChange={(actionIds) => update('plan', plan.id, { actionIds })}
           />
           <MultiSelectField
-            label="Receives perceptions"
+            label={t('editors.receivesPerceptions')}
             options={optionsFor(project, ['perception'])}
             value={plan.perceptionIds}
             onChange={(perceptionIds) => update('plan', plan.id, { perceptionIds })}
           />
           <MultiSelectField
-            label="Subgoals"
+            label={t('editors.subgoals')}
             options={optionsFor(project, ['goal'])}
             value={plan.subgoalIds}
             onChange={(subgoalIds) => update('plan', plan.id, { subgoalIds })}
           />
           <MultiSelectField
-            label="Invoked plans"
+            label={t('editors.invokedPlans')}
             options={optionsFor(project, ['plan'])}
             value={plan.invokedPlanIds}
             onChange={(invokedPlanIds) => update('plan', plan.id, { invokedPlanIds })}
           />
           <MultiSelectField
-            label="Data used"
+            label={t('editors.dataUsed')}
             options={optionsFor(project, ['data'])}
             value={plan.dataIds}
             onChange={(dataIds) => update('plan', plan.id, { dataIds })}
@@ -324,10 +324,10 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>Messages</h2>
-        <h3>Outgoing</h3>
+        <h2>{t('editors.messages')}</h2>
+        <h3>{t('editors.outgoing')}</h3>
         {outgoing.length === 0 ? (
-          <p className="hint">No outgoing messages.</p>
+          <p className="hint">{t('editors.noOutgoingMessages')}</p>
         ) : (
           <ul className="subscenario-list">
             {outgoing.map((message) => (
@@ -351,9 +351,9 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
           </ul>
         )}
 
-        <h3>Incoming</h3>
+        <h3>{t('editors.incoming')}</h3>
         {incoming.length === 0 ? (
-          <p className="hint">No incoming messages.</p>
+          <p className="hint">{t('editors.noIncomingMessages')}</p>
         ) : (
           <ul className="subscenario-list">
             {incoming.map((message) => (
@@ -415,9 +415,9 @@ function PlanMessageForm({
       </section>
 
       <section className="editor-section">
-        <h2>Communication</h2>
+        <h2>{t('editors.communication')}</h2>
         <SelectField
-          label="Sender plan"
+          label={t('editors.senderPlan')}
           value={message.senderPlanId ?? ''}
           options={withNoneOption(optionsFor(project, ['plan']))}
           onChange={(senderPlanId) =>
@@ -427,7 +427,7 @@ function PlanMessageForm({
           }
         />
         <SelectField
-          label="Receiver plan"
+          label={t('editors.receiverPlan')}
           value={message.receiverPlanId ?? ''}
           options={withNoneOption(optionsFor(project, ['plan']))}
           onChange={(receiverPlanId) =>
@@ -437,12 +437,12 @@ function PlanMessageForm({
           }
         />
         <TextField
-          label="Content"
+          label={t('fields.content')}
           value={message.content}
           onChange={(content) => update('planMessage', message.id, { content })}
         />
         <MultiSelectField
-          label="Data in the message"
+          label={t('fields.dataInMessage')}
           options={optionsFor(project, ['data'])}
           value={message.dataIds}
           onChange={(dataIds) => update('planMessage', message.id, { dataIds })}
@@ -453,6 +453,7 @@ function PlanMessageForm({
 }
 
 function ArtifactForm({ project, artifact }: { project: Project; artifact: ArtifactRef }) {
+  const { t } = useTranslation()
   switch (artifact.kind) {
     case 'capability':
       return <CapabilityForm project={project} capability={artifact.data as Capability} />
@@ -470,7 +471,7 @@ function ArtifactForm({ project, artifact }: { project: Project; artifact: Artif
         />
       )
     default:
-      return <p className="hint">No editor is available for this artifact type yet.</p>
+      return <p className="hint">{t('editors.unavailable')}</p>
   }
 }
 

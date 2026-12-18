@@ -35,7 +35,7 @@ export function ArchitectureOverview({ project }: { project: Project }) {
       </header>
 
       <div className="phase-toolbar">
-        <div className="tabs" role="tablist" aria-label="Architecture views">
+        <div className="tabs" role="tablist" aria-label={t('overview.architectureViews')}>
           <button
             type="button"
             role="tab"

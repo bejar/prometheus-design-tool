@@ -41,7 +41,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
       </header>
 
       <div className="phase-toolbar">
-        <div className="tabs" role="tablist" aria-label="Specification views">
+        <div className="tabs" role="tablist" aria-label={t('overview.specificationViews')}>
           <button
             type="button"
             role="tab"

@@ -209,8 +209,8 @@ export function GoalDiagram({ project }: { project: Project }) {
   if (goals.length === 0) {
     return (
       <div className="card empty-card">
-        <h2>No goals yet</h2>
-        <p>Create a goal to start drawing the goal diagram.</p>
+        <h2>{t('diagrams.goal.emptyTitle')}</h2>
+        <p>{t('diagrams.goal.emptyHint')}</p>
       </div>
     )
   }
@@ -239,7 +239,7 @@ export function GoalDiagram({ project }: { project: Project }) {
 
       <div className="goal-diagram">
         {!ready ? (
-          <div className="diagram-loading">Computing layout…</div>
+          <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}

@@ -1,12 +1,54 @@
 {
   "app": { "name": "Prometheus", "subtitle": "Design Tool" },
+  "dialogs": {
+    "openProjectTitle": "Open Prometheus project",
+    "projectFilter": "Prometheus project",
+    "saveProjectTitle": "Save Prometheus project",
+    "exportPdfTitle": "Export PDF report",
+    "pdfFilter": "PDF document",
+    "exportDiagramTitle": "Export diagram",
+    "svgFilter": "SVG image",
+    "exportLatexTitle": "Choose where to export the LaTeX report"
+  },
+  "notices": {
+    "desktopBridgeUnavailable": "The desktop bridge is not available.",
+    "couldNotOpenProject": "Could not open the project.",
+    "couldNotSaveProject": "Could not save the project.",
+    "pdfSaved": "PDF saved to {{path}}",
+    "svgSaved": "SVG saved to {{path}}",
+    "latexSaved": "LaTeX bundle saved to {{path}}",
+    "pdfExportFailed": "Could not export the PDF.",
+    "diagramExportFailed": "Could not export the diagram.",
+    "latexExportFailed": "Could not export the LaTeX bundle."
+  },
+  "menu": {
+    "file": "File",
+    "edit": "Edit",
+    "view": "View",
+    "window": "Window",
+    "help": "Help",
+    "quit": "Quit",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select all",
+    "reload": "Reload",
+    "toggleDevTools": "Toggle developer tools",
+    "minimize": "Minimize",
+    "close": "Close",
+    "about": "About Prometheus Design Tool",
+    "aboutDetail": "A multi-agent systems design tool following the Prometheus methodology."
+  },
   "toolbar": {
     "new": "New",
     "open": "Open…",
     "save": "Save",
     "saveAs": "Save As…",
     "reports": "Reports",
-    "language": "Language"
+    "language": "Language",
+    "actions": "Project actions"
   },
   "common": {
     "open": "Open",
@@ -24,7 +66,17 @@
     "autoArrange": "Auto-arrange",
     "arranging": "Arranging…",
     "selectionHint": "Shift+drag to select · drag a selected node to move the group",
-    "filter": "Filter…"
+    "filter": "Filter…",
+    "type": "Type",
+    "workspace": "Workspace",
+    "allRoles": "All roles",
+    "allAgents": "All agents",
+    "allAgentTypes": "All agent types",
+    "scenario": "Scenario",
+    "moveUp": "Move step up",
+    "moveDown": "Move step down",
+    "removeStep": "Remove step",
+    "removeField": "Remove field"
   },
   "tabs": {
     "artifacts": "Artifacts",
@@ -37,7 +89,49 @@
     "dataCoupling": "Data coupling",
     "planDiagram": "Plan diagram"
   },
+  "overview": {
+    "specificationViews": "Specification views",
+    "architectureViews": "Architecture views",
+    "detailedDesignViews": "Detailed design views"
+  },
+  "diagrams": {
+    "computingLayout": "Computing layout…",
+    "goal": {
+      "emptyTitle": "No goals yet",
+      "emptyHint": "Create a goal to start drawing the goal diagram."
+    },
+    "role": {
+      "emptyTitle": "No roles yet",
+      "emptyHint": "Create a role to start drawing the role diagram."
+    },
+    "agentRole": {
+      "emptyTitle": "Nothing to group yet",
+      "emptyHint": "Create roles and agents to draw the agent–role grouping diagram."
+    },
+    "dataCoupling": {
+      "emptyTitle": "Nothing to couple yet",
+      "emptyHint": "Create roles and data sources to draw the data coupling diagram."
+    },
+    "plan": {
+      "emptyTitle": "No plans yet",
+      "emptyHint": "Create a plan to start drawing the plan diagram."
+    },
+    "acquaintance": {
+      "emptyTitle": "No agents yet",
+      "emptyHint": "Create agents and protocols to see who talks to whom.",
+      "edgeHint": "Edges are derived from protocol messages; each colour is a protocol."
+    },
+    "systemOverview": {
+      "emptyTitle": "Nothing to show yet",
+      "emptyHint": "Add agents, boundary artifacts, protocols or data sources to see the system."
+    }
+  },
+  "scenarioHierarchy": {
+    "emptyTitle": "No scenarios yet",
+    "emptyHint": "Create a root scenario to start the hierarchy."
+  },
   "navigator": {
+    "title": "Project navigator",
     "projectOverview": "Project overview",
     "openOrCreate": "Open or create a project to begin.",
     "noArtifacts": "No artifacts yet."
@@ -74,6 +168,42 @@
     "plan": { "one": "Plan", "many": "Plans" },
     "planMessage": { "one": "Plan message", "many": "Plan messages" }
   },
+  "enums": {
+    "goalType": {
+      "achieve": "Achieve",
+      "maintain": "Maintain",
+      "query": "Query",
+      "softgoal": "Softgoal"
+    },
+    "priority": { "low": "Low", "medium": "Medium", "high": "High" },
+    "actorKind": {
+      "person": "Person",
+      "organization": "Organization",
+      "externalSystem": "External system",
+      "other": "Other"
+    },
+    "dataKind": {
+      "entity": "Entity",
+      "value": "Value",
+      "message": "Message",
+      "collection": "Collection"
+    },
+    "dataSourceKind": {
+      "database": "Database",
+      "repository": "Repository",
+      "file": "File",
+      "service": "Service",
+      "cache": "Cache",
+      "messageBroker": "Message broker",
+      "other": "Other"
+    },
+    "eventKind": {
+      "percept": "Percept",
+      "message": "Message",
+      "internal": "Internal",
+      "goal": "Goal"
+    }
+  },
   "status": {
     "noProject": "No project open",
     "unsavedProject": "Unsaved project",
@@ -89,10 +219,14 @@
     "none": "No problems detected.",
     "summary": "{{errors}} errors · {{warnings}} warnings · {{infos}} info",
     "open": "Open",
+    "project": "Project",
     "severity": { "error": "error", "warning": "warning", "info": "info" }
   },
   "migration": {
-    "notice": "Project migrated from schema v{{version}}. Review the Problems panel for legacy fields that need manual re-linking."
+    "notice": "Project migrated from schema v{{version}}. Review the Problems panel for legacy fields that need manual re-linking.",
+    "legacyInterfaceText": "Legacy interface text from schema v1",
+    "legacyRelinkHint": "Re-link these entries with the perception and action pickers below, then clear this text.",
+    "clearLegacyText": "Clear legacy text"
   },
   "reports": {
     "title": "Reports & diagram export",
@@ -125,6 +259,112 @@
     "architecture": "Architectural Design",
     "detailedDesign": "Detailed Design",
     "traceability": "Traceability Matrix"
+  },
+  "reportKinds": {
+    "full": "Full design document",
+    "specification": "System specification",
+    "architecture": "Architectural design",
+    "detailedDesign": "Detailed design",
+    "traceability": "Traceability matrix"
+  },
+  "reportBody": {
+    "toc": "Contents",
+    "cover": {
+      "eyebrow": "Prometheus Design Tool",
+      "course": "Course",
+      "authors": "Authors",
+      "projectVersion": "Project version",
+      "schemaVersion": "Schema version",
+      "lastUpdated": "Last updated"
+    },
+    "table": {
+      "id": "ID",
+      "parent": "Parent",
+      "scenarios": "Scenarios",
+      "data": "Data",
+      "legacy": "Legacy",
+      "owner": "Owner",
+      "writtenBy": "Written by",
+      "readBy": "Read by",
+      "producer": "Producer",
+      "consumedBy": "Consumed by",
+      "payload": "Payload",
+      "message": "Message",
+      "field": "Field",
+      "fields": "Fields",
+      "sourceExternalSystem": "Source external system",
+      "targetExternalSystem": "Target external system"
+    },
+    "scenario": {
+      "alternatePath": "Alternate path: {{name}}",
+      "executionSteps": "Execution steps",
+      "normalPath": "Normal path",
+      "legacyText": "Legacy text (v1)",
+      "subScenarioOf": "Sub-scenario of",
+      "none": "No scenarios.",
+      "noSteps": "No steps."
+    },
+    "stepKind": {
+      "goal": "goal",
+      "action": "action",
+      "perception": "perception"
+    },
+    "spec": {
+      "useCaseScenariosLatex": "Use Case Scenarios",
+      "dataDescriptorsLatex": "Data Descriptors",
+      "noData": "No data descriptors."
+    },
+    "architecture": {
+      "agentRoleGrouping": "Agent–role grouping",
+      "dataCoupling": "Data coupling",
+      "systemOverview": "System overview",
+      "acquaintance": "Agent acquaintance",
+      "agentTypesLatex": "Agent Types",
+      "dataSourcesLatex": "Data Sources",
+      "protocolsLatex": "Protocols"
+    },
+    "protocol": {
+      "participants": "Participants",
+      "none": "No protocols."
+    },
+    "plan": {
+      "ownedByAgents": "Owned by agents",
+      "performsActions": "Performs actions",
+      "receivesPerceptions": "Receives perceptions",
+      "sends": "Sends",
+      "receives": "Receives",
+      "subgoals": "Subgoals",
+      "invokes": "Invokes",
+      "context": "Context",
+      "body": "Plan body",
+      "none": "No plans.",
+      "messagesLatex": "Plan Messages",
+      "diagram": "Plan diagram"
+    },
+    "traceability": {
+      "note": "Each row follows one goal through the scenarios, agent types,\nagents and plans that realize it.",
+      "roleAssociations": "Role associations",
+      "actorAssociations": "Actor associations",
+      "systemBoundary": "System boundary",
+      "roleAssociationsLatex": "Role Associations",
+      "actorAssociationsLatex": "Actor Associations",
+      "systemBoundaryPerceptionsLatex": "System Boundary: Perceptions",
+      "systemBoundaryActionsLatex": "System Boundary: Actions"
+    },
+    "figure": {
+      "goalHierarchy": "Goal hierarchy",
+      "roleAssociations": "Role associations with goals, perceptions and actions",
+      "agentRole": "Roles grouped into agents",
+      "agentRoleLatex": "Agent-role grouping",
+      "dataCoupling": "Roles coupled to data sources and data descriptors",
+      "systemOverview": "System overview: external systems, agents and data",
+      "acquaintance": "Agent acquaintance derived from protocol messages",
+      "plan": "Plan, event, goal, belief, data and message relationships",
+      "messageSequence": "Message sequence for {{id}}"
+    },
+    "latex": {
+      "none": "None."
+    }
   },
   "project": {
     "overview": "Project overview",
@@ -187,7 +427,28 @@
     "inputData": "Input data",
     "outputData": "Output data",
     "generatedByActor": "Generated by actor",
-    "receivedByActor": "Received by actor"
+    "receivedByActor": "Received by actor",
+    "parentGoal": "Parent goal",
+    "goalType": "Goal type",
+    "priority": "Priority",
+    "responsibilities": "Responsibilities",
+    "dataType": "Data type",
+    "producerAgent": "Producer agent",
+    "payloadData": "Payload data"
+  },
+  "properties": {
+    "goal": { "parentId": "Parent goal" },
+    "scenario": { "goalId": "Goal", "parentId": "Parent scenario" },
+    "role": { "scenarioIds": "Scenarios" },
+    "perception": { "actorId": "Actor", "dataIds": "Data descriptors" },
+    "action": { "actorId": "Actor", "dataIds": "Data descriptors" },
+    "message": { "protocolId": "Protocol" },
+    "belief": {
+      "ownerAgentId": "Owner agent",
+      "writtenByPlanIds": "Written by plans",
+      "readByPlanIds": "Read by plans"
+    },
+    "event": { "consumerPlanIds": "Consumed by plans" }
   },
   "editors": {
     "identity": "Identity",
@@ -211,7 +472,56 @@
     "messageEditorHint": "Messages belong to a protocol. Edit them here or inside the protocol editor.",
     "associations": "Associations",
     "importAssociationsHint": "Merges the goals, perceptions and actions of the selected scenarios into this role.",
-    "effectiveInterfaceShort": "P / A = effective perceptions / actions"
+    "effectiveInterfaceShort": "P / A = effective perceptions / actions",
+    "structure": "Structure",
+    "actorsAndStimuli": "Actors and stimuli",
+    "dataAndResponsibilities": "Data and responsibilities",
+    "paths": "Paths",
+    "normalPath": "Normal path",
+    "removeAlternatePath": "Remove alternate path",
+    "steps": "Steps",
+    "executionSteps": "Execution steps",
+    "noStepsYet": "No steps yet.",
+    "stepsHint": "Steps run in the listed order and may repeat.",
+    "subScenarios": "Sub-scenarios",
+    "noSubScenarios": "No sub-scenarios yet.",
+    "generatesPerceptions": "Generates perceptions",
+    "noGeneratedPerceptions": "No perception is generated by this actor.",
+    "receivesActions": "Receives actions",
+    "noReceivedActions": "No action is received by this actor.",
+    "fields": "Fields",
+    "noFieldsYet": "No fields yet.",
+    "unavailable": "No editor is available for this artifact type yet.",
+    "rolePlayedInProtocol": "Role played in this protocol",
+    "members": "Members",
+    "owner": "Owner",
+    "usage": "Usage",
+    "writtenByPlans": "Written by plans",
+    "readByPlans": "Read by plans",
+    "routing": "Routing",
+    "consumedByPlans": "Consumed by plans",
+    "ownershipAndTrigger": "Ownership and trigger",
+    "ownedViaCapabilityBy": "Owned via capability by",
+    "noOwningAgents": "No owning agents. Assign agents to the selected capability.",
+    "planBody": "Plan body",
+    "context": "Context",
+    "contextPlaceholder": "Belief condition, e.g. book.available == true",
+    "body": "Body",
+    "bodyPlaceholder": "Pseudo-code or AgentSpeak plan body",
+    "traceability": "Traceability",
+    "realizesScenarios": "Realizes scenarios",
+    "performsActions": "Performs actions",
+    "receivesPerceptions": "Receives perceptions",
+    "subgoals": "Subgoals",
+    "invokedPlans": "Invoked plans",
+    "dataUsed": "Data used",
+    "outgoing": "Outgoing",
+    "noOutgoingMessages": "No outgoing messages.",
+    "incoming": "Incoming",
+    "noIncomingMessages": "No incoming messages.",
+    "communication": "Communication",
+    "senderPlan": "Sender plan",
+    "receiverPlan": "Receiver plan"
   },
   "validation": {
     "unknown-reference": "Referenced artifact {{id}} does not exist.",

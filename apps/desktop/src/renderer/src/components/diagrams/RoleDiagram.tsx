@@ -314,8 +314,8 @@ export function RoleDiagram({ project }: { project: Project }) {
   if (roles.length === 0) {
     return (
       <div className="card empty-card">
-        <h2>No roles yet</h2>
-        <p>Create a role to start drawing the role diagram.</p>
+        <h2>{t('diagrams.role.emptyTitle')}</h2>
+        <p>{t('diagrams.role.emptyHint')}</p>
       </div>
     )
   }
@@ -332,7 +332,7 @@ export function RoleDiagram({ project }: { project: Project }) {
               value={roleFilter}
               onChange={(event) => setRoleFilter(event.target.value)}
             >
-              <option value="all">All roles</option>
+              <option value="all">{t('common.allRoles')}</option>
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.id} · {role.name}
@@ -379,7 +379,7 @@ export function RoleDiagram({ project }: { project: Project }) {
 
       <div className="diagram-canvas diagram-canvas-tall">
         {!ready ? (
-          <div className="diagram-loading">Computing layout…</div>
+          <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}

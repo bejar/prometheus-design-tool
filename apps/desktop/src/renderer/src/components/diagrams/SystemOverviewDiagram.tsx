@@ -386,8 +386,8 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
   if (empty) {
     return (
       <div className="card empty-card">
-        <h2>Nothing to show yet</h2>
-        <p>Add agents, boundary artifacts, protocols or data sources to see the system.</p>
+        <h2>{t('diagrams.systemOverview.emptyTitle')}</h2>
+        <p>{t('diagrams.systemOverview.emptyHint')}</p>
       </div>
     )
   }
@@ -454,7 +454,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
 
       <div className="diagram-canvas diagram-canvas-tall">
         {!ready ? (
-          <div className="diagram-loading">Computing layout…</div>
+          <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}

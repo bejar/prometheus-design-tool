@@ -391,8 +391,8 @@ export function PlanDiagram({ project }: { project: Project }) {
   if (graph.isEmpty) {
     return (
       <div className="card empty-card">
-        <h2>No plans yet</h2>
-        <p>Create a plan to start drawing the plan diagram.</p>
+        <h2>{t('diagrams.plan.emptyTitle')}</h2>
+        <p>{t('diagrams.plan.emptyHint')}</p>
       </div>
     )
   }
@@ -404,12 +404,12 @@ export function PlanDiagram({ project }: { project: Project }) {
       <div className="diagram-controls">
         <div className="diagram-controls-left">
           <label className="inline-field">
-            <span>Agent</span>
+            <span>{t('artifacts.agent.one')}</span>
             <select
               value={agentFilter}
               onChange={(event) => setAgentFilter(event.target.value)}
             >
-              <option value="all">All agents</option>
+              <option value="all">{t('common.allAgents')}</option>
               {agents.map((agent: AgentDescriptor) => (
                 <option key={agent.id} value={agent.id}>
                   {agent.id} · {agent.name}
@@ -468,7 +468,7 @@ export function PlanDiagram({ project }: { project: Project }) {
 
       <div className="diagram-canvas diagram-canvas-tall">
         {!ready ? (
-          <div className="diagram-loading">Computing layout…</div>
+          <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}

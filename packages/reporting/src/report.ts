@@ -68,6 +68,13 @@ function optional(value: string | null | undefined): string {
   return value ? escapeXml(value) : '<span class="muted">—</span>'
 }
 
+function enumLabel(locale: Locale, namespace: string, value: string): string {
+  if (locale === 'en') return value
+  const key = `enums.${namespace}.${value}`
+  const translated = translate(locale, key)
+  return translated === key ? value : translated
+}
+
 function idList(values: string[]): string {
   return values.length > 0
     ? values.map((value) => code(value)).join('<br>')
@@ -86,8 +93,14 @@ function nameCell(name: string, description: string): string {
     : escapeXml(name)
 }
 
-function table(headers: string[], rows: string[][]): string {
-  if (rows.length === 0) return '<p class="muted">No entries.</p>'
+function heading(locale: Locale, level: 3 | 4 | 5, key: string): string {
+  return `<h${level}>${escapeXml(translate(locale, key))}</h${level}>`
+}
+
+function table(headers: string[], rows: string[][], locale: Locale): string {
+  if (rows.length === 0) {
+    return `<p class="muted">${escapeXml(translate(locale, 'common.noEntries'))}</p>`
+  }
   return `<table>
 <thead><tr>${headers.map((header) => `<th>${escapeXml(header)}</th>`).join('')}</tr></thead>
 <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('\n')}</tbody>
@@ -103,8 +116,10 @@ function definitionList(pairs: Array<[string, string]>): string {
     .join('')}</dl>`
 }
 
-function stepsList(steps: Array<{ description: string }>): string {
-  if (steps.length === 0) return '<p class="muted">No steps.</p>'
+function stepsList(steps: Array<{ description: string }>, locale: Locale): string {
+  if (steps.length === 0) {
+    return `<p class="muted">${escapeXml(translate(locale, 'reportBody.scenario.noSteps'))}</p>`
+  }
   return `<ol>${steps
     .map((step) => `<li>${escapeXml(step.description)}</li>`)
     .join('')}</ol>`
@@ -119,17 +134,25 @@ function figure(svg: string, caption: string): string {
 /* Phase sections                                                      */
 /* ------------------------------------------------------------------ */
 
-function scenarioBlock(project: Project, scenario: UseCaseScenario): string {
+function scenarioBlock(
+  project: Project,
+  scenario: UseCaseScenario,
+  locale: Locale
+): string {
   const alternates = scenario.alternatePaths
     .map(
       (path) =>
-        `<h5>Alternate path: ${escapeXml(path.name)}</h5>${stepsList(path.steps)}`
+        `<h5>${escapeXml(
+          translate(locale, 'reportBody.scenario.alternatePath', {
+            name: path.name
+          })
+        )}</h5>${stepsList(path.steps, locale)}`
     )
     .join('')
 
   const execution =
     scenario.executionSteps.length > 0
-      ? `<h5>Execution steps</h5><ol>${scenario.executionSteps
+      ? `${heading(locale, 5, 'reportBody.scenario.executionSteps')}<ol>${scenario.executionSteps
           .map((step) => {
             const name =
               step.kind === 'goal'
@@ -142,7 +165,9 @@ function scenarioBlock(project: Project, scenario: UseCaseScenario): string {
                   : project.specification.perceptions.find(
                       (item) => item.id === step.artifactId
                     )?.name
-            return `<li>${escapeXml(step.kind)} ${code(step.artifactId)}${
+            return `<li>${escapeXml(
+              translate(locale, `reportBody.stepKind.${step.kind}`)
+            )} ${code(step.artifactId)}${
               name ? ` · ${escapeXml(name)}` : ''
             }</li>`
           })
@@ -150,43 +175,54 @@ function scenarioBlock(project: Project, scenario: UseCaseScenario): string {
       : ''
 
   const links: Array<[string, string]> = [
-    ['Goal', scenario.goalId ? code(scenario.goalId) : optional(null)],
-    ['Related goals', idList(scenario.relatedGoalIds)],
-    ['Actors', idList(scenario.actorIds)],
-    ['Perceptions', idList(scenario.perceptionIds)],
-    ['Actions', idList(scenario.actionIds)],
-    ['Input data', idList(scenario.inputDataIds)],
-    ['Output data', idList(scenario.outputDataIds)],
-    ['Agent types', idList(scenario.agentTypeIds)],
-    ['Agents', idList(scenario.agentIds)]
+    [translate(locale, 'artifacts.goal.one'), scenario.goalId ? code(scenario.goalId) : optional(null)],
+    [translate(locale, 'fields.relatedGoals'), idList(scenario.relatedGoalIds)],
+    [translate(locale, 'artifacts.actor.many'), idList(scenario.actorIds)],
+    [translate(locale, 'artifacts.perception.many'), idList(scenario.perceptionIds)],
+    [translate(locale, 'artifacts.action.many'), idList(scenario.actionIds)],
+    [translate(locale, 'fields.inputData'), idList(scenario.inputDataIds)],
+    [translate(locale, 'fields.outputData'), idList(scenario.outputDataIds)],
+    [translate(locale, 'artifacts.agentType.many'), idList(scenario.agentTypeIds)],
+    [translate(locale, 'artifacts.agent.many'), idList(scenario.agentIds)]
   ]
   const legacy = [...scenario.legacyPercepts, ...scenario.legacyActions]
-  if (legacy.length > 0) links.push(['Legacy text (v1)', plainList(legacy)])
+  if (legacy.length > 0) {
+    links.push([
+      translate(locale, 'reportBody.scenario.legacyText'),
+      plainList(legacy)
+    ])
+  }
 
   return `<div class="artifact-block">
 <h4>${code(scenario.id)} ${escapeXml(scenario.name)}</h4>
 ${scenario.description ? `<p>${escapeXml(scenario.description)}</p>` : ''}
 ${definitionList(links)}
-<h5>Normal path</h5>
-${stepsList(scenario.normalPath)}
+${heading(locale, 5, 'reportBody.scenario.normalPath')}
+${stepsList(scenario.normalPath, locale)}
 ${alternates}
 ${execution}
 </div>`
 }
 
-function scenarioTreeBlocks(project: Project, nodes: ScenarioTreeNode[]): string {
+function scenarioTreeBlocks(
+  project: Project,
+  nodes: ScenarioTreeNode[],
+  locale: Locale
+): string {
   return nodes
     .map(
       (node) => `<div class="scenario-node">
 ${
   node.scenario.parentId
-    ? `<p class="scenario-parent">Sub-scenario of ${code(node.scenario.parentId)}</p>`
+    ? `<p class="scenario-parent">${escapeXml(
+        translate(locale, 'reportBody.scenario.subScenarioOf')
+      )} ${code(node.scenario.parentId)}</p>`
     : ''
 }
-${scenarioBlock(project, node.scenario)}
+${scenarioBlock(project, node.scenario, locale)}
 ${
   node.children.length > 0
-    ? `<div class="scenario-children">${scenarioTreeBlocks(project, node.children)}</div>`
+    ? `<div class="scenario-children">${scenarioTreeBlocks(project, node.children, locale)}</div>`
     : ''
 }
 </div>`
@@ -194,19 +230,24 @@ ${
     .join('')
 }
 
-function dataBlock(descriptor: DataDescriptor): string {
+function dataBlock(descriptor: DataDescriptor, locale: Locale): string {
   return `<div class="artifact-block">
 <h4>${code(descriptor.id)} ${escapeXml(descriptor.name)} <span class="muted">(${escapeXml(
-    descriptor.kind
+    enumLabel(locale, 'dataKind', descriptor.kind)
   )})</span></h4>
 ${descriptor.description ? `<p>${escapeXml(descriptor.description)}</p>` : ''}
 ${table(
-  ['Field', 'Type', 'Description'],
+  [
+    translate(locale, 'reportBody.table.field'),
+    translate(locale, 'common.type'),
+    translate(locale, 'fields.description')
+  ],
   descriptor.fields.map((field) => [
     escapeXml(field.name),
     code(field.type),
     escapeXml(field.description)
-  ])
+  ]),
+  locale
 )}
 </div>`
 }
@@ -216,35 +257,45 @@ function specificationSection(project: Project, locale: Locale): ReportSection {
     project.specification
 
   const body = [
-    '<h3>Goals</h3>',
+    heading(locale, 3, 'artifacts.goal.many'),
     table(
-      ['ID', 'Name', 'Type', 'Priority', 'Parent'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'common.type'),
+        translate(locale, 'fields.priority'),
+        translate(locale, 'reportBody.table.parent')
+      ],
       goals.map((goal) => [
         code(goal.id),
         nameCell(goal.name, goal.description),
-        escapeXml(goal.type),
-        escapeXml(goal.priority),
+        escapeXml(enumLabel(locale, 'goalType', goal.type)),
+        escapeXml(enumLabel(locale, 'priority', goal.priority)),
         goal.parentId ? code(goal.parentId) : optional(null)
-      ])
+      ]),
+      locale
     ),
-    figure(goalDiagramSvg(project), 'Goal hierarchy'),
+    figure(
+      goalDiagramSvg(project),
+      translate(locale, 'reportBody.figure.goalHierarchy')
+    ),
 
-    '<h3>Use case scenarios</h3>',
+    heading(locale, 3, 'artifacts.scenario.many'),
     scenarios.length > 0
-      ? scenarioTreeBlocks(project, buildScenarioForest(scenarios))
-      : '<p class="muted">No scenarios.</p>',
+      ? scenarioTreeBlocks(project, buildScenarioForest(scenarios), locale)
+      : `<p class="muted">${escapeXml(translate(locale, 'reportBody.scenario.none'))}</p>`,
 
-    '<h3>Roles</h3>',
+    heading(locale, 3, 'artifacts.role.many'),
     table(
       [
-        'ID',
-        'Name',
-        'Goals',
-        'Perceptions',
-        'Actions',
-        'Data sources',
-        'Scenarios',
-        'Responsibilities'
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'artifacts.goal.many'),
+        translate(locale, 'artifacts.perception.many'),
+        translate(locale, 'artifacts.action.many'),
+        translate(locale, 'artifacts.dataSource.many'),
+        translate(locale, 'reportBody.table.scenarios'),
+        translate(locale, 'fields.responsibilities')
       ],
       roles.map((role) => [
         code(role.id),
@@ -255,53 +306,77 @@ function specificationSection(project: Project, locale: Locale): ReportSection {
         idList(role.dataSourceIds),
         idList(role.scenarioIds),
         plainList(role.responsibilities)
-      ])
+      ]),
+      locale
     ),
-    figure(roleDiagramSvg(project), 'Role associations with goals, perceptions and actions'),
+    figure(
+      roleDiagramSvg(project),
+      translate(locale, 'reportBody.figure.roleAssociations')
+    ),
 
-    '<h3>Actors</h3>',
+    heading(locale, 3, 'artifacts.actor.many'),
     table(
-      ['ID', 'Name', 'Kind', 'Scenarios'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'fields.kind'),
+        translate(locale, 'reportBody.table.scenarios')
+      ],
       actors.map((actor) => [
         code(actor.id),
         nameCell(actor.name, actor.description),
-        escapeXml(actor.kind),
+        escapeXml(enumLabel(locale, 'actorKind', actor.kind)),
         idList(
           scenarios
             .filter((scenario) => scenario.actorIds.includes(actor.id))
             .map((scenario) => scenario.id)
         )
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Perceptions</h3>',
+    heading(locale, 3, 'artifacts.perception.many'),
     table(
-      ['ID', 'Name', 'Actor', 'Source external system', 'Data'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'artifacts.actor.one'),
+        translate(locale, 'reportBody.table.sourceExternalSystem'),
+        translate(locale, 'reportBody.table.data')
+      ],
       perceptions.map((descriptor) => [
         code(descriptor.id),
         nameCell(descriptor.name, descriptor.description),
         descriptor.actorId ? code(descriptor.actorId) : optional(null),
         optional(descriptor.externalSystem),
         idList(descriptor.dataIds)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Actions</h3>',
+    heading(locale, 3, 'artifacts.action.many'),
     table(
-      ['ID', 'Name', 'Actor', 'Target external system', 'Data'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'artifacts.actor.one'),
+        translate(locale, 'reportBody.table.targetExternalSystem'),
+        translate(locale, 'reportBody.table.data')
+      ],
       actions.map((descriptor) => [
         code(descriptor.id),
         nameCell(descriptor.name, descriptor.description),
         descriptor.actorId ? code(descriptor.actorId) : optional(null),
         optional(descriptor.externalSystem),
         idList(descriptor.dataIds)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Data descriptors</h3>',
+    heading(locale, 3, 'artifacts.data.many'),
     data.length > 0
-      ? data.map(dataBlock).join('')
-      : '<p class="muted">No data descriptors.</p>'
+      ? data.map((descriptor) => dataBlock(descriptor, locale)).join('')
+      : `<p class="muted">${escapeXml(translate(locale, 'reportBody.spec.noData'))}</p>`
   ].join('\n')
 
   return {
@@ -311,17 +386,29 @@ function specificationSection(project: Project, locale: Locale): ReportSection {
   }
 }
 
-function protocolBlock(project: Project, protocol: Protocol): string {
+function protocolBlock(
+  project: Project,
+  protocol: Protocol,
+  locale: Locale
+): string {
   const messages = [...protocol.messages].sort((a, b) => a.order - b.order)
   return `<div class="artifact-block">
 <h4>${code(protocol.id)} ${escapeXml(protocol.name)}</h4>
 ${protocol.description ? `<p>${escapeXml(protocol.description)}</p>` : ''}
 ${definitionList([
-  ['Participants', plainList(protocol.roleNames)],
-  ['Agents', idList(protocol.agentIds)]
+  [translate(locale, 'reportBody.protocol.participants'), plainList(protocol.roleNames)],
+  [translate(locale, 'artifacts.agent.many'), idList(protocol.agentIds)]
 ])}
 ${table(
-  ['Order', 'ID', 'Message', 'Sender', 'Receiver', 'Content', 'Data'],
+  [
+    translate(locale, 'fields.order'),
+    translate(locale, 'reportBody.table.id'),
+    translate(locale, 'reportBody.table.message'),
+    translate(locale, 'fields.sender'),
+    translate(locale, 'fields.receiver'),
+    translate(locale, 'fields.content'),
+    translate(locale, 'reportBody.table.data')
+  ],
   messages.map((message) => [
     String(message.order),
     code(message.id),
@@ -330,11 +417,12 @@ ${table(
     message.receiverAgentId ? code(message.receiverAgentId) : optional(null),
     optional(message.content),
     idList(message.dataIds)
-  ])
+  ]),
+  locale
 )}
 ${figure(
   protocolSequenceSvg(protocol, project.architecture.agents),
-  `Message sequence for ${protocol.id}`
+  translate(locale, 'reportBody.figure.messageSequence', { id: protocol.id })
 )}
 </div>`
 }
@@ -343,26 +431,30 @@ function architectureSection(project: Project, locale: Locale): ReportSection {
   const { agentTypes, agents, protocols, dataSources } = project.architecture
 
   const body = [
-    '<h3>Agent types</h3>',
+    heading(locale, 3, 'artifacts.agentType.many'),
     table(
-      ['ID', 'Name'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name')
+      ],
       agentTypes.map((agentType) => [
         code(agentType.id),
         nameCell(agentType.name, agentType.description)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Agents</h3>',
+    heading(locale, 3, 'artifacts.agent.many'),
     table(
       [
-        'ID',
-        'Name',
-        'Agent type',
-        'Roles',
-        'Scenarios',
-        'Perceptions',
-        'Actions',
-        'Legacy'
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'fields.agentType'),
+        translate(locale, 'fields.roles'),
+        translate(locale, 'reportBody.table.scenarios'),
+        translate(locale, 'artifacts.perception.many'),
+        translate(locale, 'artifacts.action.many'),
+        translate(locale, 'reportBody.table.legacy')
       ],
       agents.map((agent) => [
         code(agent.id),
@@ -379,19 +471,30 @@ function architectureSection(project: Project, locale: Locale): ReportSection {
         [...agent.legacyPercepts, ...agent.legacyActions].length > 0
           ? plainList([...agent.legacyPercepts, ...agent.legacyActions])
           : optional(null)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Agent–role grouping</h3>',
-    figure(agentRoleDiagramSvg(project), 'Roles grouped into agents'),
+    heading(locale, 3, 'reportBody.architecture.agentRoleGrouping'),
+    figure(
+      agentRoleDiagramSvg(project),
+      translate(locale, 'reportBody.figure.agentRole')
+    ),
 
-    '<h3>Data sources</h3>',
+    heading(locale, 3, 'artifacts.dataSource.many'),
     table(
-      ['ID', 'Name', 'Kind', 'Technology', 'Data', 'Roles'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'fields.kind'),
+        translate(locale, 'fields.technology'),
+        translate(locale, 'reportBody.table.data'),
+        translate(locale, 'fields.roles')
+      ],
       dataSources.map((dataSource) => [
         code(dataSource.id),
         nameCell(dataSource.name, dataSource.description),
-        escapeXml(dataSource.kind),
+        escapeXml(enumLabel(locale, 'dataSourceKind', dataSource.kind)),
         optional(dataSource.technology),
         idList(dataSource.dataIds),
         idList(
@@ -399,25 +502,32 @@ function architectureSection(project: Project, locale: Locale): ReportSection {
             .filter((role) => role.dataSourceIds.includes(dataSource.id))
             .map((role) => role.id)
         )
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Interaction protocols</h3>',
+    heading(locale, 3, 'artifacts.protocol.many'),
     protocols.length > 0
-      ? protocols.map((protocol) => protocolBlock(project, protocol)).join('')
-      : '<p class="muted">No protocols.</p>',
+      ? protocols.map((protocol) => protocolBlock(project, protocol, locale)).join('')
+      : `<p class="muted">${escapeXml(translate(locale, 'reportBody.protocol.none'))}</p>`,
 
-    '<h3>Data coupling</h3>',
+    heading(locale, 3, 'reportBody.architecture.dataCoupling'),
     figure(
       dataCouplingDiagramSvg(project),
-      'Roles coupled to data sources and data descriptors'
+      translate(locale, 'reportBody.figure.dataCoupling')
     ),
 
-    '<h3>System overview</h3>',
-    figure(systemOverviewSvg(project), 'System overview: external systems, agents and data'),
+    heading(locale, 3, 'reportBody.architecture.systemOverview'),
+    figure(
+      systemOverviewSvg(project),
+      translate(locale, 'reportBody.figure.systemOverview')
+    ),
 
-    '<h3>Agent acquaintance</h3>',
-    figure(acquaintanceDiagramSvg(project), 'Agent acquaintance derived from protocol messages')
+    heading(locale, 3, 'reportBody.architecture.acquaintance'),
+    figure(
+      acquaintanceDiagramSvg(project),
+      translate(locale, 'reportBody.figure.acquaintance')
+    )
   ].join('\n')
 
   return {
@@ -427,7 +537,7 @@ function architectureSection(project: Project, locale: Locale): ReportSection {
   }
 }
 
-function planBlock(project: Project, plan: Plan): string {
+function planBlock(project: Project, plan: Plan, locale: Locale): string {
   const sent = project.detailedDesign.planMessages
     .filter((message) => message.senderPlanId === plan.id)
     .map((message) => message.id)
@@ -439,20 +549,40 @@ function planBlock(project: Project, plan: Plan): string {
 <h4>${code(plan.id)} ${escapeXml(plan.name)}</h4>
 ${plan.description ? `<p>${escapeXml(plan.description)}</p>` : ''}
 ${definitionList([
-  ['Capability', plan.capabilityId ? code(plan.capabilityId) : optional(null)],
-  ['Owned by agents', idList(agentsForPlan(project, plan).map((agent) => agent.id))],
-  ['Performs actions', idList(plan.actionIds)],
-  ['Receives perceptions', idList(plan.perceptionIds)],
-  ['Sends', idList(sent)],
-  ['Receives', idList(received)],
-  ['Trigger event', plan.triggerEventId ? code(plan.triggerEventId) : optional(null)],
-  ['Scenarios', idList(plan.scenarioIds)],
-  ['Subgoals', idList(plan.subgoalIds)],
-  ['Invokes', idList(plan.invokedPlanIds)],
-  ['Data', idList(plan.dataIds)]
+  [
+    translate(locale, 'artifacts.capability.one'),
+    plan.capabilityId ? code(plan.capabilityId) : optional(null)
+  ],
+  [
+    translate(locale, 'reportBody.plan.ownedByAgents'),
+    idList(agentsForPlan(project, plan).map((agent) => agent.id))
+  ],
+  [translate(locale, 'reportBody.plan.performsActions'), idList(plan.actionIds)],
+  [
+    translate(locale, 'reportBody.plan.receivesPerceptions'),
+    idList(plan.perceptionIds)
+  ],
+  [translate(locale, 'reportBody.plan.sends'), idList(sent)],
+  [translate(locale, 'reportBody.plan.receives'), idList(received)],
+  [
+    translate(locale, 'fields.triggerEvent'),
+    plan.triggerEventId ? code(plan.triggerEventId) : optional(null)
+  ],
+  [translate(locale, 'reportBody.table.scenarios'), idList(plan.scenarioIds)],
+  [translate(locale, 'reportBody.plan.subgoals'), idList(plan.subgoalIds)],
+  [translate(locale, 'reportBody.plan.invokes'), idList(plan.invokedPlanIds)],
+  [translate(locale, 'reportBody.table.data'), idList(plan.dataIds)]
 ])}
-${plan.context ? `<h5>Context</h5><pre>${escapeXml(plan.context)}</pre>` : ''}
-${plan.body ? `<h5>Plan body</h5><pre>${escapeXml(plan.body)}</pre>` : ''}
+${
+  plan.context
+    ? `${heading(locale, 5, 'reportBody.plan.context')}<pre>${escapeXml(plan.context)}</pre>`
+    : ''
+}
+${
+  plan.body
+    ? `${heading(locale, 5, 'reportBody.plan.body')}<pre>${escapeXml(plan.body)}</pre>`
+    : ''
+}
 </div>`
 }
 
@@ -460,9 +590,16 @@ function detailedDesignSection(project: Project, locale: Locale): ReportSection 
   const { capabilities, beliefs, events, plans, planMessages } = project.detailedDesign
 
   const body = [
-    '<h3>Capabilities</h3>',
+    heading(locale, 3, 'artifacts.capability.many'),
     table(
-      ['ID', 'Name', 'Agents', 'Plans', 'Beliefs', 'Events'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'artifacts.agent.many'),
+        translate(locale, 'artifacts.plan.many'),
+        translate(locale, 'artifacts.belief.many'),
+        translate(locale, 'artifacts.event.many')
+      ],
       capabilities.map((capability) => [
         code(capability.id),
         nameCell(capability.name, capability.description),
@@ -470,12 +607,20 @@ function detailedDesignSection(project: Project, locale: Locale): ReportSection 
         idList(capability.planIds),
         idList(capability.beliefIds),
         idList(capability.eventIds)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Beliefs</h3>',
+    heading(locale, 3, 'artifacts.belief.many'),
     table(
-      ['ID', 'Name', 'Owner', 'Type', 'Written by', 'Read by'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'reportBody.table.owner'),
+        translate(locale, 'common.type'),
+        translate(locale, 'reportBody.table.writtenBy'),
+        translate(locale, 'reportBody.table.readBy')
+      ],
       beliefs.map((belief) => [
         code(belief.id),
         nameCell(belief.name, belief.description),
@@ -483,30 +628,46 @@ function detailedDesignSection(project: Project, locale: Locale): ReportSection 
         code(belief.dataType),
         idList(belief.writtenByPlanIds),
         idList(belief.readByPlanIds)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Events</h3>',
+    heading(locale, 3, 'artifacts.event.many'),
     table(
-      ['ID', 'Name', 'Kind', 'Producer', 'Consumed by', 'Payload'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'fields.kind'),
+        translate(locale, 'reportBody.table.producer'),
+        translate(locale, 'reportBody.table.consumedBy'),
+        translate(locale, 'reportBody.table.payload')
+      ],
       events.map((event) => [
         code(event.id),
         nameCell(event.name, event.description),
-        escapeXml(event.kind),
+        escapeXml(enumLabel(locale, 'eventKind', event.kind)),
         event.producerAgentId ? code(event.producerAgentId) : optional(null),
         idList(event.consumerPlanIds),
         idList(event.payloadDataIds)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Plans</h3>',
+    heading(locale, 3, 'artifacts.plan.many'),
     plans.length > 0
-      ? plans.map((plan) => planBlock(project, plan)).join('')
-      : '<p class="muted">No plans.</p>',
+      ? plans.map((plan) => planBlock(project, plan, locale)).join('')
+      : `<p class="muted">${escapeXml(translate(locale, 'reportBody.plan.none'))}</p>`,
 
-    '<h3>Plan messages</h3>',
+    heading(locale, 3, 'artifacts.planMessage.many'),
     table(
-      ['ID', 'Name', 'Sender', 'Receiver', 'Content', 'Data'],
+      [
+        translate(locale, 'reportBody.table.id'),
+        translate(locale, 'fields.name'),
+        translate(locale, 'fields.sender'),
+        translate(locale, 'fields.receiver'),
+        translate(locale, 'fields.content'),
+        translate(locale, 'reportBody.table.data')
+      ],
       planMessages.map((message) => [
         code(message.id),
         nameCell(message.name, message.description),
@@ -514,11 +675,15 @@ function detailedDesignSection(project: Project, locale: Locale): ReportSection 
         message.receiverPlanId ? code(message.receiverPlanId) : optional(null),
         optional(message.content),
         idList(message.dataIds)
-      ])
+      ]),
+      locale
     ),
 
-    '<h3>Plan diagram</h3>',
-    figure(planDiagramSvg(project), 'Plan, event, goal, belief, data and message relationships')
+    heading(locale, 3, 'reportBody.plan.diagram'),
+    figure(
+      planDiagramSvg(project),
+      translate(locale, 'reportBody.figure.plan')
+    )
   ].join('\n')
 
   return {
@@ -613,20 +778,39 @@ function traceabilitySection(project: Project, locale: Locale): ReportSection {
     idList(role.scenarioIds)
   ])
 
-  const body = `<p>Each row follows one goal through the scenarios, agent types,
-agents and plans that realize it.</p>
+  const body = `<p>${escapeXml(translate(locale, 'reportBody.traceability.note'))}</p>
 ${table(
-  ['Goal', 'Scenarios', 'Agent types', 'Agents', 'Plans'],
-  rows
+  [
+    translate(locale, 'artifacts.goal.one'),
+    translate(locale, 'reportBody.table.scenarios'),
+    translate(locale, 'artifacts.agentType.many'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many')
+  ],
+  rows,
+  locale
 )}
-<h3>Role associations</h3>
+${heading(locale, 3, 'reportBody.traceability.roleAssociations')}
 ${table(
-  ['Role', 'Goals', 'Perceptions', 'Actions', 'Data sources', 'Scenarios'],
-  roleRows
+  [
+    translate(locale, 'artifacts.role.one'),
+    translate(locale, 'artifacts.goal.many'),
+    translate(locale, 'artifacts.perception.many'),
+    translate(locale, 'artifacts.action.many'),
+    translate(locale, 'artifacts.dataSource.many'),
+    translate(locale, 'reportBody.table.scenarios')
+  ],
+  roleRows,
+  locale
 )}
-<h3>Actor associations</h3>
+${heading(locale, 3, 'reportBody.traceability.actorAssociations')}
 ${table(
-  ['Actor', 'Perceptions', 'Actions', 'Scenarios'],
+  [
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'artifacts.perception.many'),
+    translate(locale, 'artifacts.action.many'),
+    translate(locale, 'reportBody.table.scenarios')
+  ],
   project.specification.actors.map((actor) => [
     `${code(actor.id)}<br>${escapeXml(actor.name)}`,
     idList(
@@ -644,18 +828,37 @@ ${table(
         .filter((scenario) => scenario.actorIds.includes(actor.id))
         .map((scenario) => scenario.id)
     )
-  ])
+  ]),
+  locale
 )}
-<h3>System boundary</h3>
-<h4>Perceptions</h4>
+${heading(locale, 3, 'reportBody.traceability.systemBoundary')}
+${heading(locale, 4, 'artifacts.perception.many')}
 ${table(
-  ['Perception', 'Actor', 'External system', 'Data', 'Scenarios', 'Agents', 'Plans'],
-  perceptionRows
+  [
+    translate(locale, 'artifacts.perception.one'),
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'fields.externalSystem'),
+    translate(locale, 'reportBody.table.data'),
+    translate(locale, 'reportBody.table.scenarios'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many')
+  ],
+  perceptionRows,
+  locale
 )}
-<h4>Actions</h4>
+${heading(locale, 4, 'artifacts.action.many')}
 ${table(
-  ['Action', 'Actor', 'External system', 'Data', 'Scenarios', 'Agents', 'Plans'],
-  actionRows
+  [
+    translate(locale, 'artifacts.action.one'),
+    translate(locale, 'artifacts.actor.one'),
+    translate(locale, 'fields.externalSystem'),
+    translate(locale, 'reportBody.table.data'),
+    translate(locale, 'reportBody.table.scenarios'),
+    translate(locale, 'artifacts.agent.many'),
+    translate(locale, 'artifacts.plan.many')
+  ],
+  actionRows,
+  locale
 )}`
 
   return {
@@ -808,10 +1011,10 @@ ol, ul { margin: 4px 0 8px; padding-left: 18px; }
 li { margin: 2px 0; }
 `
 
-function cover(project: Project, title: string): string {
+function cover(project: Project, title: string, locale: Locale): string {
   const metadata = project.metadata
   return `<header class="cover">
-<p class="cover-eyebrow">Prometheus Design Tool</p>
+<p class="cover-eyebrow">${escapeXml(translate(locale, 'reportBody.cover.eyebrow'))}</p>
 <h1>${escapeXml(title)}</h1>
 <p class="cover-project">${escapeXml(metadata.name)}</p>
 ${
@@ -820,17 +1023,19 @@ ${
     : ''
 }
 <dl class="cover-meta">
-  <dt>Course</dt><dd>${optional(metadata.course)}</dd>
-  <dt>Authors</dt><dd>${metadata.authors.length > 0 ? metadata.authors.map(escapeXml).join(', ') : '—'}</dd>
-  <dt>Project version</dt><dd>${escapeXml(metadata.version)}</dd>
-  <dt>Schema version</dt><dd>${project.schemaVersion}</dd>
-  <dt>Last updated</dt><dd>${escapeXml(metadata.updatedAt.slice(0, 10))}</dd>
+  <dt>${escapeXml(translate(locale, 'reportBody.cover.course'))}</dt><dd>${optional(metadata.course)}</dd>
+  <dt>${escapeXml(translate(locale, 'reportBody.cover.authors'))}</dt><dd>${metadata.authors.length > 0 ? metadata.authors.map(escapeXml).join(', ') : '—'}</dd>
+  <dt>${escapeXml(translate(locale, 'reportBody.cover.projectVersion'))}</dt><dd>${escapeXml(metadata.version)}</dd>
+  <dt>${escapeXml(translate(locale, 'reportBody.cover.schemaVersion'))}</dt><dd>${project.schemaVersion}</dd>
+  <dt>${escapeXml(translate(locale, 'reportBody.cover.lastUpdated'))}</dt><dd>${escapeXml(metadata.updatedAt.slice(0, 10))}</dd>
 </dl>
 </header>`
 }
 
-function tableOfContents(sections: ReportSection[]): string {
-  return `<nav class="toc"><h2>Contents</h2><ol>${sections
+function tableOfContents(sections: ReportSection[], locale: Locale): string {
+  return `<nav class="toc"><h2>${escapeXml(
+    translate(locale, 'reportBody.toc')
+  )}</h2><ol>${sections
     .map((section) => `<li>${escapeXml(section.title)}</li>`)
     .join('')}</ol></nav>`
 }
@@ -885,8 +1090,8 @@ ${section.body}
 <style>${PRINT_CSS}</style>
 </head>
 <body>
-${cover(project, title)}
-${tableOfContents(sections)}
+${cover(project, title, locale)}
+${tableOfContents(sections, locale)}
 ${body}
 </body>
 </html>`

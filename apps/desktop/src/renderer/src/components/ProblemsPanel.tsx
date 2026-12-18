@@ -1,13 +1,20 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { summarizeIssues } from '@prometheus/core'
+import { collectArtifacts, summarizeIssues } from '@prometheus/core'
 import { useProjectIssues } from '../hooks/useProjectIssues'
 import { useProjectStore } from '../store/projectStore'
+import { problemLabel } from '../lib/problemLabel'
 
 export function ProblemsPanel() {
   const { t } = useTranslation()
   const issues = useProjectIssues()
+  const project = useProjectStore((state) => state.project)
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const summary = summarizeIssues(issues)
+  const artifacts = useMemo(
+    () => (project ? collectArtifacts(project) : []),
+    [project]
+  )
 
   return (
     <section className="problems-panel" aria-label={t('problems.title')}>
@@ -36,7 +43,9 @@ export function ProblemsPanel() {
               <span className="problem-severity">
                 {t(`problems.severity.${issue.severity}`)}
               </span>
-              <code className="problem-path">{issue.path || '(project)'}</code>
+              <code className="problem-path" title={issue.path}>
+                {problemLabel(issue, artifacts, t('problems.project'))}
+              </code>
               <span className="problem-message">
                 {issue.messageKey
                   ? t(issue.messageKey, issue.params ?? {})

@@ -237,8 +237,8 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
   if (roles.length === 0 || project.architecture.dataSources.length === 0) {
     return (
       <div className="card empty-card">
-        <h2>Nothing to couple yet</h2>
-        <p>Create roles and data sources to draw the data coupling diagram.</p>
+        <h2>{t('diagrams.dataCoupling.emptyTitle')}</h2>
+        <p>{t('diagrams.dataCoupling.emptyHint')}</p>
       </div>
     )
   }
@@ -255,7 +255,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
               value={roleFilter}
               onChange={(event) => setRoleFilter(event.target.value)}
             >
-              <option value="all">All roles</option>
+              <option value="all">{t('common.allRoles')}</option>
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.id} · {role.name}
@@ -290,7 +290,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
 
       <div className="diagram-canvas diagram-canvas-tall">
         {!ready ? (
-          <div className="diagram-loading">Computing layout…</div>
+          <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
             key={`${layoutSignature}-${viewVersion}`}

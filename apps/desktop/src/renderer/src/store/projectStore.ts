@@ -21,6 +21,7 @@ import {
   type ProjectMetadata
 } from '@prometheus/core'
 import { exampleProjectSource } from '../sample'
+import { i18n } from '../i18n'
 
 export type ViewKey = 'project' | Phase
 export type SpecificationTab =
@@ -172,13 +173,16 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   openProject: async () => {
     if (!confirmDiscard(get().dirty)) return
     if (typeof window.prometheus === 'undefined') {
-      set({ issues: [errorIssue('The desktop bridge is not available.')] })
+      set({ issues: [errorIssue(i18n.t('notices.desktopBridgeUnavailable'))] })
       return
     }
 
     set({ busy: true })
     try {
-      const result = await window.prometheus.openProject()
+      const result = await window.prometheus.openProject({
+        title: i18n.t('dialogs.openProjectTitle'),
+        filterName: i18n.t('dialogs.projectFilter')
+      })
       if (result.canceled) return
 
       const parsed = parseProject(result.content)
@@ -200,7 +204,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       })
     } catch (error) {
       set({
-        issues: [errorIssue(error instanceof Error ? error.message : 'Could not open the project.')]
+        issues: [errorIssue(error instanceof Error ? error.message : i18n.t('notices.couldNotOpenProject'))]
       })
     } finally {
       set({ busy: false })
@@ -211,7 +215,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     const { project, filePath } = get()
     if (!project) return
     if (typeof window.prometheus === 'undefined') {
-      set({ issues: [errorIssue('The desktop bridge is not available.')] })
+      set({ issues: [errorIssue(i18n.t('notices.desktopBridgeUnavailable'))] })
       return
     }
 
@@ -225,13 +229,15 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     try {
       const result = await window.prometheus.saveProject({
         filePath: saveAs ? null : filePath,
-        content: serializeProject(project)
+        content: serializeProject(project),
+        title: i18n.t('dialogs.saveProjectTitle'),
+        filterName: i18n.t('dialogs.projectFilter')
       })
       if (result.canceled) return
       set({ filePath: result.filePath, dirty: false, issues: [] })
     } catch (error) {
       set({
-        issues: [errorIssue(error instanceof Error ? error.message : 'Could not save the project.')]
+        issues: [errorIssue(error instanceof Error ? error.message : i18n.t('notices.couldNotSaveProject'))]
       })
     } finally {
       set({ busy: false })

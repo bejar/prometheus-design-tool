@@ -189,8 +189,8 @@ export function AcquaintanceDiagram({ project }: { project: Project }) {
   if (project.architecture.agents.length === 0) {
     return (
       <div className="card empty-card">
-        <h2>No agents yet</h2>
-        <p>Create agents and protocols to see who talks to whom.</p>
+        <h2>{t('diagrams.acquaintance.emptyTitle')}</h2>
+        <p>{t('diagrams.acquaintance.emptyHint')}</p>
       </div>
     )
   }
@@ -198,7 +198,7 @@ export function AcquaintanceDiagram({ project }: { project: Project }) {
   return (
     <div className="diagram-block">
       <div className="diagram-legend">
-        <span>Edges are derived from protocol messages; each colour is a protocol.</span>
+        <span>{t('diagrams.acquaintance.edgeHint')}</span>
         <button
           type="button"
           className="button button-outline button-small"

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, type MenuItemConstructorOptions } from 'electron'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
@@ -9,6 +9,7 @@ import {
   type ExportPdfResult,
   type ExportTextRequest,
   type ExportTextResult,
+  type MenuLabels,
   type OpenProjectResult,
   type SaveProjectRequest,
   type SaveProjectResult
@@ -16,16 +17,27 @@ import {
 
 const isSmokeTest = process.env['PROMETHEUS_SMOKE_TEST'] === '1'
 
-const PROJECT_FILTERS = [
-  { name: 'Prometheus project', extensions: ['pdproj', 'json'] }
-]
+const PROJECT_EXTENSIONS = ['pdproj', 'json']
+
+function isOpenProjectRequest(value: unknown): value is { title: string; filterName: string } {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as { title?: unknown; filterName?: unknown }
+  return typeof candidate.title === 'string' && typeof candidate.filterName === 'string'
+}
 
 function isSaveProjectRequest(value: unknown): value is SaveProjectRequest {
   if (typeof value !== 'object' || value === null) return false
-  const candidate = value as { filePath?: unknown; content?: unknown }
+  const candidate = value as {
+    filePath?: unknown
+    content?: unknown
+    title?: unknown
+    filterName?: unknown
+  }
   return (
     (candidate.filePath === null || typeof candidate.filePath === 'string') &&
-    typeof candidate.content === 'string'
+    typeof candidate.content === 'string' &&
+    typeof candidate.title === 'string' &&
+    typeof candidate.filterName === 'string'
   )
 }
 
@@ -35,11 +47,15 @@ function isExportPdfRequest(value: unknown): value is ExportPdfRequest {
     suggestedName?: unknown
     html?: unknown
     headerText?: unknown
+    title?: unknown
+    filterName?: unknown
   }
   return (
     typeof candidate.suggestedName === 'string' &&
     typeof candidate.html === 'string' &&
-    typeof candidate.headerText === 'string'
+    typeof candidate.headerText === 'string' &&
+    typeof candidate.title === 'string' &&
+    typeof candidate.filterName === 'string'
   )
 }
 
@@ -50,12 +66,14 @@ function isExportTextRequest(value: unknown): value is ExportTextRequest {
     content?: unknown
     extension?: unknown
     filterName?: unknown
+    title?: unknown
   }
   return (
     typeof candidate.suggestedName === 'string' &&
     typeof candidate.content === 'string' &&
     typeof candidate.extension === 'string' &&
-    typeof candidate.filterName === 'string'
+    typeof candidate.filterName === 'string' &&
+    typeof candidate.title === 'string'
   )
 }
 
@@ -66,11 +84,13 @@ function isExportLatexRequest(value: unknown): value is ExportLatexRequest {
     texFileName?: unknown
     texContent?: unknown
     assets?: unknown
+    title?: unknown
   }
   if (
     typeof candidate.bundleFolderName !== 'string' ||
     typeof candidate.texFileName !== 'string' ||
     typeof candidate.texContent !== 'string' ||
+    typeof candidate.title !== 'string' ||
     !Array.isArray(candidate.assets)
   ) {
     return false
@@ -94,14 +114,102 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
+const MENU_LABEL_KEYS: Array<keyof MenuLabels> = [
+  'file',
+  'edit',
+  'view',
+  'window',
+  'help',
+  'quit',
+  'undo',
+  'redo',
+  'cut',
+  'copy',
+  'paste',
+  'selectAll',
+  'reload',
+  'toggleDevTools',
+  'minimize',
+  'close',
+  'about',
+  'aboutDetail'
+]
+
+function isMenuLabels(value: unknown): value is MenuLabels {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as Record<string, unknown>
+  return MENU_LABEL_KEYS.every((key) => typeof candidate[key] === 'string')
+}
+
+function installMenu(labels: MenuLabels): void {
+  const template: MenuItemConstructorOptions[] = [
+    {
+      label: labels.file,
+      submenu: [{ role: 'quit', label: labels.quit }]
+    },
+    {
+      label: labels.edit,
+      submenu: [
+        { role: 'undo', label: labels.undo },
+        { role: 'redo', label: labels.redo },
+        { type: 'separator' },
+        { role: 'cut', label: labels.cut },
+        { role: 'copy', label: labels.copy },
+        { role: 'paste', label: labels.paste },
+        { role: 'selectAll', label: labels.selectAll }
+      ]
+    },
+    {
+      label: labels.view,
+      submenu: [
+        { role: 'reload', label: labels.reload },
+        { role: 'toggleDevTools', label: labels.toggleDevTools }
+      ]
+    },
+    {
+      label: labels.window,
+      submenu: [
+        { role: 'minimize', label: labels.minimize },
+        { role: 'close', label: labels.close }
+      ]
+    },
+    {
+      label: labels.help,
+      submenu: [
+        {
+          label: labels.about,
+          click: () => {
+            void dialog.showMessageBox({
+              title: labels.about,
+              message: labels.about,
+              detail: labels.aboutDetail,
+              buttons: ['OK']
+            })
+          }
+        }
+      ]
+    }
+  ]
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+}
+
 function registerIpcHandlers(): void {
+  ipcMain.on(IPC_CHANNELS.setMenuLabels, (_event, value: unknown) => {
+    if (!isMenuLabels(value)) return
+    installMenu(value)
+  })
+
   ipcMain.handle(
     IPC_CHANNELS.openProject,
-    async (): Promise<OpenProjectResult> => {
+    async (_event, request: unknown): Promise<OpenProjectResult> => {
+      if (!isOpenProjectRequest(request)) {
+        throw new Error('Invalid open request received from the renderer.')
+      }
+
       const result = await dialog.showOpenDialog({
-        title: 'Open Prometheus project',
+        title: request.title,
         properties: ['openFile'],
-        filters: PROJECT_FILTERS
+        filters: [{ name: request.filterName, extensions: PROJECT_EXTENSIONS }]
       })
 
       const filePath = result.filePaths[0]
@@ -122,9 +230,9 @@ function registerIpcHandlers(): void {
       let filePath = request.filePath
       if (!filePath) {
         const result = await dialog.showSaveDialog({
-          title: 'Save Prometheus project',
+          title: request.title,
           defaultPath: 'untitled.pdproj',
-          filters: PROJECT_FILTERS
+          filters: [{ name: request.filterName, extensions: PROJECT_EXTENSIONS }]
         })
         if (result.canceled || !result.filePath) return { canceled: true }
         filePath = result.filePath
@@ -143,9 +251,9 @@ function registerIpcHandlers(): void {
       }
 
       const result = await dialog.showSaveDialog({
-        title: 'Export PDF report',
+        title: request.title,
         defaultPath: request.suggestedName,
-        filters: [{ name: 'PDF document', extensions: ['pdf'] }]
+        filters: [{ name: request.filterName, extensions: ['pdf'] }]
       })
       if (result.canceled || !result.filePath) return { canceled: true }
 
@@ -191,7 +299,7 @@ function registerIpcHandlers(): void {
       }
 
       const result = await dialog.showSaveDialog({
-        title: 'Export diagram',
+        title: request.title,
         defaultPath: request.suggestedName,
         filters: [{ name: request.filterName, extensions: [request.extension] }]
       })
@@ -210,7 +318,7 @@ function registerIpcHandlers(): void {
       }
 
       const result = await dialog.showOpenDialog({
-        title: 'Choose where to export the LaTeX report',
+        title: request.title,
         properties: ['openDirectory', 'createDirectory']
       })
       const parent = result.filePaths[0]
