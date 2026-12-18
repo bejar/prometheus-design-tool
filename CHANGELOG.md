@@ -1,10 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-18
 
 ### Added
 
-- Internationalisation foundation: shared `@prometheus/i18n` resources for English, Spanish and Catalan, an i18next UI setup with a persisted language selector, translated migration notices, locale-aware report titles and section headings, translated validation messages keyed by rule ID, and an `en-XA` pseudo-locale check. Full string extraction from every editor and report remains in progress.
+- Complete English, Spanish and Catalan localization of the application: shell, navigators, overviews, editors, diagrams, form controls, Problems panel and artifact detail property labels.
+- Translated Electron application menu (File, Edit, View, Window, Help) that follows the selected language, including the About dialog.
+- Localized native dialog titles and filter names for opening, saving and exporting, plus translated export notices.
+- Enum option labels for goal types, priorities and actor, data, data-source and event kinds.
+- Full localization of the HTML and LaTeX report bodies: table headers, figure captions, cover fields, empty states and footers, plus report-kind selector labels.
+- `npm run i18n:audit` script that flags unwrapped UI strings, run in CI.
+- Problems panel now shows the artifact name instead of the internal schema path, keeping the path as a tooltip.
+- New `enums`, `properties`, `menu`, `dialogs`, `notices` and `reportBody` locale namespaces.
+
+### Changed
+
+- The Electron main process no longer loads locale resources; the renderer sends the translated menu labels over IPC.
 
 ## [0.2.0] - 2026-12-17
 

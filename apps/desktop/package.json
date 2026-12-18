@@ -1,6 +1,6 @@
 {
   "name": "@prometheus/desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Electron desktop application for the Prometheus Design Tool",
   "homepage": "https://example.com/prometheus-design-tool",
@@ -18,9 +18,9 @@
     "dist:win": "npm run build && electron-builder --win"
   },
   "dependencies": {
-    "@prometheus/core": "^0.2.0",
-    "@prometheus/i18n": "^0.2.0",
-    "@prometheus/reporting": "^0.2.0",
+    "@prometheus/core": "^0.3.0",
+    "@prometheus/i18n": "^0.3.0",
+    "@prometheus/reporting": "^0.3.0",
     "@xyflow/react": "^13.1.0",
     "elkjs": "^0.12.2",
     "i18next": "^27.2.13",

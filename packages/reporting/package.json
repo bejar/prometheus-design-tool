@@ -1,6 +1,6 @@
 {
   "name": "@prometheus/reporting",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "PDF report and SVG diagram generation for the Prometheus Design Tool",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@prometheus/core": "*",
-    "@prometheus/i18n": "^0.2.0"
+    "@prometheus/i18n": "^0.3.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
