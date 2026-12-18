@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   LOCALE_LABELS,
@@ -11,6 +11,7 @@ import { ReportsDialog } from './ReportsDialog'
 
 export function Toolbar() {
   const [reportsOpen, setReportsOpen] = useState(false)
+  const [version, setVersion] = useState('')
   const { t, i18n } = useTranslation()
   const project = useProjectStore((state) => state.project)
   const busy = useProjectStore((state) => state.busy)
@@ -18,6 +19,16 @@ export function Toolbar() {
   const openProject = useProjectStore((state) => state.openProject)
   const saveProject = useProjectStore((state) => state.saveProject)
   const currentLocale = localeFrom(i18n.language)
+
+  useEffect(() => {
+    let active = true
+    void window.prometheus?.getAppInfo().then((info) => {
+      if (active) setVersion(info.version)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <>
@@ -27,7 +38,10 @@ export function Toolbar() {
             P
           </span>
           <div className="brand-text">
-            <strong>{t('app.name')}</strong>
+            <strong>
+              {t('app.name')}
+              {version && <span className="brand-version">v{version}</span>}
+            </strong>
             <span>{t('app.subtitle')}</span>
           </div>
         </div>

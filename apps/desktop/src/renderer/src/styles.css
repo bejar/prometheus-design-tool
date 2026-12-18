@@ -95,6 +95,15 @@ pre {
   letter-spacing: 0.14em;
 }
 
+.brand-text strong .brand-version {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
 .toolbar-actions {
   display: flex;
   flex-wrap: wrap;

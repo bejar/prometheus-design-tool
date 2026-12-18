@@ -39,7 +39,8 @@
     "minimize": "Minimizar",
     "close": "Cerrar",
     "about": "Acerca de Prometheus Design Tool",
-    "aboutDetail": "Herramienta de diseño de sistemas multiagente según la metodología Prometheus."
+    "aboutDetail": "Herramienta de diseño de sistemas multiagente según la metodología Prometheus.",
+    "version": "Versión"
   },
   "toolbar": {
     "new": "Nuevo",

@@ -39,7 +39,8 @@
     "minimize": "Minimitza",
     "close": "Tanca",
     "about": "Quant a Prometheus Design Tool",
-    "aboutDetail": "Eina de disseny de sistemes multiagent segons la metodologia Prometheus."
+    "aboutDetail": "Eina de disseny de sistemes multiagent segons la metodologia Prometheus.",
+    "version": "Versió"
   },
   "toolbar": {
     "new": "Nou",

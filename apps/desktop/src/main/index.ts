@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
   IPC_CHANNELS,
+  type AppInfo,
   type ExportLatexRequest,
   type ExportLatexResult,
   type ExportPdfRequest,
@@ -136,7 +137,8 @@ const MENU_LABEL_KEYS: Array<keyof MenuLabels> = [
   'minimize',
   'close',
   'about',
-  'aboutDetail'
+  'aboutDetail',
+  'version'
 ]
 
 function isMenuLabels(value: unknown): value is MenuLabels {
@@ -186,7 +188,7 @@ function installMenu(labels: MenuLabels): void {
             void dialog.showMessageBox({
               title: labels.about,
               message: labels.about,
-              detail: labels.aboutDetail,
+              detail: `${labels.aboutDetail}\n\n${labels.version} ${app.getVersion()}`,
               buttons: ['OK']
             })
           }
@@ -198,6 +200,8 @@ function installMenu(labels: MenuLabels): void {
 }
 
 function registerIpcHandlers(): void {
+  ipcMain.handle(IPC_CHANNELS.appInfo, (): AppInfo => ({ version: app.getVersion() }))
+
   ipcMain.on(IPC_CHANNELS.setMenuLabels, (_event, value: unknown) => {
     if (!isMenuLabels(value)) return
     installMenu(value)

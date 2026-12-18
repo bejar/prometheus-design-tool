@@ -4,7 +4,8 @@ export const IPC_CHANNELS = {
   exportPdf: 'report:exportPdf',
   exportText: 'file:exportText',
   exportLatex: 'report:exportLatex',
-  setMenuLabels: 'app:setMenuLabels'
+  setMenuLabels: 'app:setMenuLabels',
+  appInfo: 'app:info'
 } as const
 
 export interface OpenProjectRequest {
@@ -89,6 +90,11 @@ export interface MenuLabels {
   close: string
   about: string
   aboutDetail: string
+  version: string
+}
+
+export interface AppInfo {
+  version: string
 }
 
 export interface PrometheusApi {
@@ -98,4 +104,5 @@ export interface PrometheusApi {
   exportText: (request: ExportTextRequest) => Promise<ExportTextResult>
   exportLatex: (request: ExportLatexRequest) => Promise<ExportLatexResult>
   setMenuLabels: (labels: MenuLabels) => void
+  getAppInfo: () => Promise<AppInfo>
 }

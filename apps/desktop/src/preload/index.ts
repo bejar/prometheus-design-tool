@@ -22,7 +22,8 @@ const api: PrometheusApi = {
   exportLatex: (request: ExportLatexRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.exportLatex, request),
   setMenuLabels: (labels: MenuLabels) =>
-    ipcRenderer.send(IPC_CHANNELS.setMenuLabels, labels)
+    ipcRenderer.send(IPC_CHANNELS.setMenuLabels, labels),
+  getAppInfo: () => ipcRenderer.invoke(IPC_CHANNELS.appInfo)
 }
 
 contextBridge.exposeInMainWorld('prometheus', api)

@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.1] - 2026-12-18
+
+### Added
+
+- The application version is shown next to the toolbar brand and in the About dialog.
+
+### Fixed
+
+- Remaining untranslated strings in the scenario editor, form controls, scenario hierarchy, diagram legends, PDF page footer, detail-view enum values and core problem messages.
+- The i18n audit now also checks `packages/reporting` and detects multiline JSX text and label literals.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

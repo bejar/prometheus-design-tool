@@ -39,7 +39,8 @@
     "minimize": "Minimize",
     "close": "Close",
     "about": "About Prometheus Design Tool",
-    "aboutDetail": "A multi-agent systems design tool following the Prometheus methodology."
+    "aboutDetail": "A multi-agent systems design tool following the Prometheus methodology.",
+    "version": "Version"
   },
   "toolbar": {
     "new": "New",

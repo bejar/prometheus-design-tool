@@ -1,6 +1,6 @@
 {
   "name": "@prometheus/desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Electron desktop application for the Prometheus Design Tool",
   "homepage": "https://example.com/prometheus-design-tool",

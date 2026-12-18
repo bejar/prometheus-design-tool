@@ -36,7 +36,8 @@ function menuLabels(): MenuLabels {
     minimize: i18n.t('menu.minimize'),
     close: i18n.t('menu.close'),
     about: i18n.t('menu.about'),
-    aboutDetail: i18n.t('menu.aboutDetail')
+    aboutDetail: i18n.t('menu.aboutDetail'),
+    version: i18n.t('menu.version')
   }
 }
 
