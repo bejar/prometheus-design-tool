@@ -5,6 +5,7 @@ import {
   layoutTree,
   type Project
 } from '@prometheus/core'
+import { translate, type Locale } from '@prometheus/i18n'
 import { protocolSequenceSvg } from './sequence'
 import { renderGraphSvg, type SvgEdge, type SvgNode, type SvgTone } from './svg'
 
@@ -12,16 +13,20 @@ const ROW_GAP = 108
 const COLUMN_X = { left: 0, middle: 330, right: 660 }
 const PROTOCOL_COLORS = ['#6366f1', '#0ea5e9', '#f59e0b', '#ec4899', '#10b981', '#8b5cf6']
 
-function agentTypeName(project: Project, agentTypeId: string | null): string {
-  if (!agentTypeId) return 'No agent type'
+function agentTypeName(project: Project, agentTypeId: string | null, locale: Locale): string {
+  if (!agentTypeId) return translate(locale, 'diagrams.noAgentType')
   return (
     project.architecture.agentTypes.find((type) => type.id === agentTypeId)?.name ??
-    'Unknown agent type'
+    translate(locale, 'diagrams.unknownAgentType')
   )
 }
 
-function capabilityName(project: Project, capabilityId: string | null): string {
-  if (!capabilityId) return 'No capability'
+function capabilityName(
+  project: Project,
+  capabilityId: string | null,
+  locale: Locale
+): string {
+  if (!capabilityId) return translate(locale, 'diagrams.noCapability')
   return (
     project.detailedDesign.capabilities.find(
       (capability) => capability.id === capabilityId
@@ -263,7 +268,7 @@ export function dataCouplingPositions(
   return positions
 }
 
-export function dataCouplingDiagramSvg(project: Project): string {
+export function dataCouplingDiagramSvg(project: Project, locale: Locale = 'en'): string {
   const { roles, dataSources, data } = dataCouplingParts(project)
   if (roles.length === 0 || dataSources.length === 0) return ''
 
@@ -309,7 +314,14 @@ export function dataCouplingDiagramSvg(project: Project): string {
       )
     ),
     ...data.map((descriptor) =>
-      nodeAt(descriptor.id, descriptor.name, `${descriptor.kind} data`, 'data')
+      nodeAt(
+        descriptor.id,
+        descriptor.name,
+        translate(locale, 'diagrams.dataKindSubtitle', {
+          kind: translate(locale, `enums.dataKind.${descriptor.kind}`)
+        }),
+        'data'
+      )
     )
   ]
 
@@ -363,7 +375,7 @@ export function agentRolePositions(
   return positions
 }
 
-export function agentRoleDiagramSvg(project: Project): string {
+export function agentRoleDiagramSvg(project: Project, locale: Locale = 'en'): string {
   const roles = project.specification.roles
   const agents = project.architecture.agents
   if (roles.length === 0 || agents.length === 0) return ''
@@ -398,7 +410,9 @@ export function agentRoleDiagramSvg(project: Project): string {
       nodeAt(
         role.id,
         role.name,
-        `${agents.filter((agent) => agent.roleIds.includes(role.id)).length} agents`,
+        translate(locale, 'diagrams.agentsCount', {
+          count: agents.filter((agent) => agent.roleIds.includes(role.id)).length
+        }),
         'role',
         'roleRect'
       )
@@ -407,7 +421,7 @@ export function agentRoleDiagramSvg(project: Project): string {
       nodeAt(
         agent.id,
         agent.name,
-        `${agentTypeName(project, agent.agentTypeId)} · ${agent.roleIds.length} roles`,
+        `${agentTypeName(project, agent.agentTypeId, locale)} · ${translate(locale, 'diagrams.rolesCount', { count: agent.roleIds.length })}`,
         'agent',
         'actor'
       )
@@ -457,7 +471,7 @@ export function systemOverviewPositions(
   return positions
 }
 
-export function systemOverviewSvg(project: Project): string {
+export function systemOverviewSvg(project: Project, locale: Locale = 'en'): string {
   const { perceptions, actions } = project.specification
   const { agents, protocols, dataSources } = project.architecture
 
@@ -536,7 +550,7 @@ export function systemOverviewSvg(project: Project): string {
       nodeAt(
         agent.id,
         agent.name,
-        agentTypeName(project, agent.agentTypeId),
+        agentTypeName(project, agent.agentTypeId, locale),
         'agent',
         'actor'
       )
@@ -545,7 +559,10 @@ export function systemOverviewSvg(project: Project): string {
       nodeAt(
         protocol.id,
         protocol.name,
-        `${protocol.messages.length} messages · ${participantsOf(protocol.id).length} agents`,
+        translate(locale, 'diagrams.messagesAgentsCount', {
+          count: protocol.messages.length,
+          agents: participantsOf(protocol.id).length
+        }),
         'protocol',
         'doubleArrow'
       )
@@ -616,7 +633,7 @@ export function acquaintancePositions(
   return positions
 }
 
-export function acquaintanceDiagramSvg(project: Project): string {
+export function acquaintanceDiagramSvg(project: Project, locale: Locale = 'en'): string {
   const agents = project.architecture.agents
   if (agents.length === 0) return ''
 
@@ -629,7 +646,7 @@ export function acquaintanceDiagramSvg(project: Project): string {
       x: position.x,
       y: position.y,
       title: agent.name,
-      subtitle: agentTypeName(project, agent.agentTypeId),
+      subtitle: agentTypeName(project, agent.agentTypeId, locale),
       badge: agent.id,
       tone: 'agent',
       shape: 'actor',
@@ -741,7 +758,7 @@ export function planDiagramPositions(
   return positions
 }
 
-export function planDiagramSvg(project: Project): string {
+export function planDiagramSvg(project: Project, locale: Locale = 'en'): string {
   const { plans, events, beliefs, goals, data, actions, perceptions } =
     planDiagramParts(project)
   if (plans.length === 0) return ''
@@ -766,12 +783,19 @@ export function planDiagramSvg(project: Project): string {
       height: 110
     })),
     ...plans.map((plan) =>
-      nodeAt(plan.id, plan.name, capabilityName(project, plan.capabilityId), 'plan')
+      nodeAt(plan.id, plan.name, capabilityName(project, plan.capabilityId, locale), 'plan')
     ),
     ...goals.map((goal) => nodeAt(goal.id, goal.name, `${goal.type} goal`, 'goal')),
     ...beliefs.map((belief) => nodeAt(belief.id, belief.name, belief.dataType, 'belief')),
     ...data.map((descriptor) =>
-      nodeAt(descriptor.id, descriptor.name, `${descriptor.kind} data`, 'data')
+      nodeAt(
+        descriptor.id,
+        descriptor.name,
+        translate(locale, 'diagrams.dataKindSubtitle', {
+          kind: translate(locale, `enums.dataKind.${descriptor.kind}`)
+        }),
+        'data'
+      )
     ),
     ...actions.map((action) => ({
       ...nodeAt(
@@ -870,67 +894,58 @@ export interface DiagramExport {
   svg: string
 }
 
-export function diagramExports(project: Project): DiagramExport[] {
+export function diagramExports(project: Project, locale: Locale = 'en'): DiagramExport[] {
   const diagrams: DiagramExport[] = [
     {
       id: 'goal-diagram',
-      label: 'Goal diagram',
+      label: translate(locale, 'tabs.goalDiagram'),
       fileName: 'goal-diagram.svg',
       svg: goalDiagramSvg(project)
     },
     {
       id: 'role-diagram',
-      label: 'Role diagram',
+      label: translate(locale, 'tabs.roleDiagram'),
       fileName: 'role-diagram.svg',
       svg: roleDiagramSvg(project)
     },
     {
       id: 'data-coupling',
-      label: 'Data coupling diagram',
+      label: translate(locale, 'tabs.dataCoupling'),
       fileName: 'data-coupling.svg',
-      svg: dataCouplingDiagramSvg(project)
+      svg: dataCouplingDiagramSvg(project, locale)
     },
     {
       id: 'agent-role',
-      label: 'Agent–role grouping diagram',
+      label: translate(locale, 'tabs.agentRole'),
       fileName: 'agent-role-grouping.svg',
-      svg: agentRoleDiagramSvg(project)
+      svg: agentRoleDiagramSvg(project, locale)
     },
     {
       id: 'acquaintance',
-      label: 'Agent acquaintance',
+      label: translate(locale, 'tabs.acquaintance'),
       fileName: 'agent-acquaintance.svg',
-      svg: acquaintanceDiagramSvg(project)
+      svg: acquaintanceDiagramSvg(project, locale)
     },
     {
       id: 'plan-diagram',
-      label: 'Plan diagram',
+      label: translate(locale, 'tabs.planDiagram'),
       fileName: 'plan-diagram.svg',
-      svg: planDiagramSvg(project)
+      svg: planDiagramSvg(project, locale)
     },
     {
       id: 'system-overview',
-      label: 'System overview',
+      label: translate(locale, 'tabs.systemOverview'),
       fileName: 'system-overview.svg',
-      svg: systemOverviewSvg(project)
-    },
-    {
-      id: 'acquaintance',
-      label: 'Agent acquaintance',
-      fileName: 'agent-acquaintance.svg',
-      svg: acquaintanceDiagramSvg(project)
-    },
-    {
-      id: 'plan-diagram',
-      label: 'Plan diagram',
-      fileName: 'plan-diagram.svg',
-      svg: planDiagramSvg(project)
+      svg: systemOverviewSvg(project, locale)
     },
     ...project.architecture.protocols.map((protocol) => ({
       id: `protocol-${protocol.id}`,
-      label: `Protocol sequence · ${protocol.id} ${protocol.name}`,
+      label: translate(locale, 'diagrams.protocolSequenceLabel', {
+        id: protocol.id,
+        name: protocol.name
+      }),
       fileName: `protocol-${protocol.id}.svg`,
-      svg: protocolSequenceSvg(protocol, project.architecture.agents)
+      svg: protocolSequenceSvg(protocol, project.architecture.agents, locale)
     }))
   ]
 

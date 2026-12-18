@@ -49,7 +49,7 @@ function GoalForm({ project, goal }: { project: Project; goal: Goal }) {
   const update = useProjectStore((state) => state.updateArtifact)
   const blocked = goalDescendants(project.specification.goals, goal.id)
   const parentOptions = [
-    { value: '', label: 'No parent' },
+    { value: '', label: t('common.noParent') },
     ...project.specification.goals
       .filter((candidate) => !blocked.has(candidate.id))
       .map((candidate) => ({
@@ -133,7 +133,7 @@ function ExecutionStepSelect({
   goals,
   actions,
   perceptions,
-  placeholder = 'Select an artifact…'
+  placeholder
 }: {
   value: string
   onChange: (value: string) => void
@@ -149,7 +149,7 @@ function ExecutionStepSelect({
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
-      <option value="">{placeholder}</option>
+      <option value="">{placeholder ?? t('editors.selectArtifact')}</option>
       {goals.length > 0 && (
         <optgroup label={t('artifacts.goal.many')}>
           {goals.map((option) => (
@@ -201,19 +201,19 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
     ])
   ].map((id) => ({
     value: `goal:${id}`,
-    label: `Goal ${id} · ${
+    label: `${t('artifacts.goal.one')} ${id} · ${
       project.specification.goals.find((goal) => goal.id === id)?.name ?? id
     }`
   }))
   const actionOptions: StepOption[] = scenario.actionIds.map((id) => ({
     value: `action:${id}`,
-    label: `Action ${id} · ${
+    label: `${t('artifacts.action.one')} ${id} · ${
       project.specification.actions.find((action) => action.id === id)?.name ?? id
     }`
   }))
   const perceptionOptions: StepOption[] = scenario.perceptionIds.map((id) => ({
     value: `perception:${id}`,
-    label: `Perception ${id} · ${
+    label: `${t('artifacts.perception.one')} ${id} · ${
       project.specification.perceptions.find((perception) => perception.id === id)
         ?.name ?? id
     }`
@@ -295,14 +295,14 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
         <SelectField
           label={t('artifacts.goal.one')}
           value={scenario.goalId ?? ''}
-          options={withNoneOption(optionsFor(project, ['goal']))}
+          options={withNoneOption(optionsFor(project, ['goal']), t('common.none'))}
           onChange={(goalId) => updateLinks({ goalId: goalId || null })}
         />
         <SelectField
           label={t('fields.parentScenario')}
           value={scenario.parentId ?? ''}
           options={[
-            { value: '', label: 'No parent' },
+            { value: '', label: t('common.noParent') },
             ...scenarios
               .filter((candidate) => !blocked.has(candidate.id))
               .map((candidate) => ({
@@ -395,7 +395,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
         {scenario.alternatePaths.map((path, index) => (
           <div className="subcard" key={index}>
             <div className="subcard-header">
-              <strong>Alternate path {index + 1}</strong>
+              <strong>{t('editors.alternatePath', { index: index + 1 })}</strong>
               <button
                 type="button"
                 className="icon-button"
@@ -431,12 +431,12 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
             update('scenario', scenario.id, {
               alternatePaths: [
                 ...scenario.alternatePaths,
-                { name: 'New alternate path', steps: [] }
+                { name: t('editors.newAlternatePath'), steps: [] }
               ]
             })
           }
         >
-          Add alternate path
+          {t('editors.addAlternatePath')}
         </button>
       </section>
 
@@ -512,8 +512,8 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
             perceptions={perceptionOptions}
             placeholder={
               hasAvailableSteps
-                ? 'Select an artifact…'
-                : 'No goals, actions or perceptions linked'
+                ? t('editors.selectArtifact')
+                : t('editors.noStepsAvailable')
             }
           />
           <button
@@ -522,7 +522,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
             onClick={addStep}
             disabled={!pendingStep || !hasAvailableSteps}
           >
-            Add step
+            {t('editors.addStep')}
           </button>
         </div>
         <p className="hint">{t('editors.stepsHint')}</p>
@@ -539,14 +539,14 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
                 <div className="subscenario-info">
                   <code>{child.id}</code>
                   <strong>{child.name}</strong>
-                  <span className="muted-text">{child.goalId ?? 'No goal'}</span>
+                  <span className="muted-text">{child.goalId ?? t('editors.noGoal')}</span>
                 </div>
                 <button
                   type="button"
                   className="button button-outline button-small"
                   onClick={() => openArtifact(child.id)}
                 >
-                  Open
+                  {t('common.open')}
                 </button>
               </li>
             ))}
@@ -557,7 +557,7 @@ function ScenarioForm({ project, scenario }: { project: Project; scenario: UseCa
           className="button button-outline button-small"
           onClick={() => createSubScenario(scenario.id)}
         >
-          Add sub-scenario
+          {t('editors.addSubScenario')}
         </button>
       </section>
     </div>
@@ -645,7 +645,7 @@ function RoleForm({ project, role }: { project: Project; role: Role }) {
           onClick={importFromScenarios}
           disabled={role.scenarioIds.length === 0}
         >
-          Import associations from scenarios
+          {t('editors.importAssociations')}
         </button>
         <p className="hint">
           {t('editors.importAssociationsHint')}
@@ -773,7 +773,10 @@ function BoundaryForm({
   const actorChoices = [
     {
       value: '',
-      label: actorOptions.length > 0 ? 'Select an actor…' : 'No actors defined'
+      label:
+        actorOptions.length > 0
+          ? t('editors.selectActor')
+          : t('editors.noActorsDefined')
     },
     ...actorOptions.map((option) => ({
       value: option.id,
@@ -808,7 +811,7 @@ function BoundaryForm({
         />
       </section>
       <section className="editor-section">
-        <h2>{isPerception ? 'Perceived data' : 'Sent data'}</h2>
+        <h2>{isPerception ? t('editors.perceivedData') : t('editors.sentData')}</h2>
         <MultiSelectField
           label={t('fields.dataDescriptors')}
           options={optionsFor(project, ['data'])}
@@ -817,18 +820,18 @@ function BoundaryForm({
         />
         <p className="card-note">
           {isPerception
-            ? 'Data carried by the external event into the system.'
-            : 'Data sent by the system to the external actor.'}
+            ? t('editors.perceptionDataHint')
+            : t('editors.actionDataHint')}
         </p>
       </section>
 
       <section className="editor-section editor-section-wide">
-        <h2>{isPerception ? 'Received by plans' : 'Performed by plans'}</h2>
+        <h2>{isPerception ? t('editors.receivedByPlans') : t('editors.performedByPlans')}</h2>
         {relatedPlans.length === 0 ? (
           <p className="hint">
             {isPerception
-              ? 'No plan receives this perception yet.'
-              : 'No plan performs this action yet.'}
+              ? t('editors.noPlanReceives')
+              : t('editors.noPlanPerforms')}
           </p>
         ) : (
           <ul className="reference-chips">
@@ -943,7 +946,7 @@ function DataForm({ descriptor }: { descriptor: DataDescriptor }) {
             })
           }
         >
-          Add field
+          {t('editors.addField')}
         </button>
       </section>
     </div>
@@ -1001,6 +1004,7 @@ export function SpecificationEditor({
 }) {
   const project = useProjectStore((state) => state.project)
   const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
+  const { t } = useTranslation()
   const kind = artifact.kind as SpecificationKind
 
   if (!project) return null
@@ -1009,23 +1013,23 @@ export function SpecificationEditor({
     <article className="editor">
       <div className="editor-topbar">
         <button type="button" className="back-button" onClick={onBack}>
-          ← System Specification
+          ← {t('phases.specification.label')}
         </button>
         <button
           type="button"
           className="button button-danger"
           onClick={() => deleteArtifact(kind, artifact.id)}
         >
-          Delete artifact
+          {t('editors.deleteArtifact')}
         </button>
       </div>
 
       <header className="editor-header">
         <div>
           <p className="eyebrow">{ARTIFACT_LABELS[artifact.kind].singular}</p>
-          <h1>{artifact.name || 'Untitled artifact'}</h1>
+          <h1>{artifact.name || t('editors.untitledArtifact')}</h1>
           <p className="editor-meta">
-            {artifact.id} · changes are validated when the project is saved
+            {artifact.id} · {t('editors.changesValidatedOnSave')}
           </p>
         </div>
       </header>

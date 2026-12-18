@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { makeId } from './ids'
-import { makeIssue, type ProjectIssue } from './issues'
+import { schemaIssue, type ProjectIssue } from './issues'
 import {
   ActionDescriptorSchema,
   AgentDescriptorSchema,
@@ -557,7 +557,7 @@ export function migrateV1ToV2(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -643,7 +643,7 @@ export function migrateV2ToV3(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -693,7 +693,7 @@ export function migrateV3ToV4(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -715,7 +715,7 @@ export function migrateV4ToV5(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -737,7 +737,7 @@ export function migrateV5ToV6(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -771,7 +771,7 @@ export function migrateV6ToV7(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -985,7 +985,7 @@ export function migrateV7ToV8(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1025,7 +1025,7 @@ export function migrateV8ToV9(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1060,7 +1060,7 @@ export function migrateV9ToV10(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1087,7 +1087,7 @@ export function migrateV10ToV11(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1117,7 +1117,7 @@ export function migrateV11ToV12(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1225,7 +1225,7 @@ export function migrateV12ToV13(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1249,7 +1249,7 @@ export function migrateV13ToV14(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1279,7 +1279,7 @@ export function migrateV14ToV15(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1309,7 +1309,7 @@ export function migrateV15ToV16(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1334,7 +1334,7 @@ export function migrateV16ToV17(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1422,7 +1422,7 @@ export function migrateV17ToV18(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1453,7 +1453,7 @@ export function migrateV18ToV19(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -1505,7 +1505,7 @@ export function migrateV19ToV20(raw: unknown): MigrationResult {
     return {
       success: false,
       issues: parsed.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }

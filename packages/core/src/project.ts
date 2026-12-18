@@ -1,4 +1,4 @@
-import { makeIssue, type ProjectIssue } from './issues'
+import { makeIssue, schemaIssue, type ProjectIssue } from './issues'
 import {
   migrateV1ToV2,
   migrateV2ToV3,
@@ -85,7 +85,12 @@ export function parseProject(content: string): ProjectParseResult {
   } catch {
     return {
       success: false,
-      issues: [makeIssue('The file is not valid JSON.', '')]
+      issues: [
+        {
+          ...makeIssue('The file is not valid JSON.', ''),
+          messageKey: 'errors.invalidJson'
+        }
+      ]
     }
   }
 
@@ -264,7 +269,7 @@ export function parseProject(content: string): ProjectParseResult {
     return {
       success: false,
       issues: result.error.issues.map((issue) =>
-        makeIssue(issue.message, issue.path.map(String).join('.'))
+        schemaIssue(issue.message, issue.path.map(String).join('.'))
       )
     }
   }
@@ -278,7 +283,7 @@ export function validateProject(project: Project): ProjectIssue[] {
   const result = ProjectSchema.safeParse(project)
   if (result.success) return []
   return result.error.issues.map((issue) =>
-    makeIssue(issue.message, issue.path.map(String).join('.'))
+    schemaIssue(issue.message, issue.path.map(String).join('.'))
   )
 }
 

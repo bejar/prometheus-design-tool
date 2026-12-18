@@ -15,6 +15,7 @@ import {
   type ReportKind
 } from '@prometheus/reporting'
 import { bytesToBase64, svgToPng } from '../lib/svgToPng'
+import { errorMessage } from '../lib/errorMessage'
 import { useProjectStore } from '../store/projectStore'
 
 type Notice = { tone: 'ok' | 'error'; text: string } | null
@@ -44,7 +45,7 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
     () => (project ? generateReport(project, kind, reportLocale) : null),
     [project, kind, reportLocale]
   )
-  const diagrams = useMemo(() => (project ? diagramExports(project) : []), [project])
+  const diagrams = useMemo(() => (project ? diagramExports(project, reportLocale) : []), [project, reportLocale])
 
   if (!project || !report) return null
 
@@ -57,7 +58,9 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
         html: report.html,
         headerText: `${project.metadata.name} · ${report.title}`,
         title: t('dialogs.exportPdfTitle'),
-        filterName: t('dialogs.pdfFilter')
+        filterName: t('dialogs.pdfFilter'),
+        pageLabel: t('reports.pageLabel'),
+        pageOfLabel: t('reports.pageOf')
       })
       if (!result.canceled) {
         setNotice({ tone: 'ok', text: t('notices.pdfSaved', { path: result.filePath }) })
@@ -65,7 +68,7 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
     } catch (error) {
       setNotice({
         tone: 'error',
-        text: error instanceof Error ? error.message : t('notices.pdfExportFailed')
+        text: errorMessage(error, t('notices.pdfExportFailed'))
       })
     } finally {
       setBusy(null)
@@ -89,7 +92,7 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
     } catch (error) {
       setNotice({
         tone: 'error',
-        text: error instanceof Error ? error.message : t('notices.diagramExportFailed')
+        text: errorMessage(error, t('notices.diagramExportFailed'))
       })
     } finally {
       setBusy(null)
@@ -123,7 +126,7 @@ export function ReportsDialog({ onClose }: { onClose: () => void }) {
     } catch (error) {
       setNotice({
         tone: 'error',
-        text: error instanceof Error ? error.message : t('notices.latexExportFailed')
+        text: errorMessage(error, t('notices.latexExportFailed'))
       })
     } finally {
       setBusy(null)

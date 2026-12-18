@@ -78,7 +78,7 @@ function AgentForm({ project, agent }: { project: Project; agent: AgentDescripto
         <SelectField
           label={t('fields.agentType')}
           value={agent.agentTypeId ?? ''}
-          options={withNoneOption(optionsFor(project, ['agentType']))}
+          options={withNoneOption(optionsFor(project, ['agentType']), t('common.none'))}
           onChange={(agentTypeId) =>
             update('agent', agent.id, { agentTypeId: agentTypeId || null })
           }
@@ -231,7 +231,7 @@ function MessageFields({
 }) {
   const { t } = useTranslation()
   const update = useProjectStore((state) => state.updateArtifact)
-  const agentOptions = withNoneOption(optionsFor(project, ['agent']))
+  const agentOptions = withNoneOption(optionsFor(project, ['agent']), t('common.none'))
 
   return (
     <>
@@ -355,7 +355,7 @@ function ProtocolForm({ project, protocol }: { project: Project; protocol: Proto
           className="button button-outline button-small"
           onClick={() => createArtifact('message', protocol.id)}
         >
-          Add message
+          {t('editors.addMessage')}
         </button>
       </section>
 
@@ -379,7 +379,7 @@ function MessageForm({ project, message }: { project: Project; message: MessageD
           {protocol ? `${protocol.id} · ${protocol.name}` : 'Not attached to a protocol'}
         </p>
         <p className="card-note">
-          Messages belong to a protocol. You can edit them here or inside the protocol editor.
+          {t('editors.messageEditorHint')}
         </p>
       </section>
 
@@ -423,6 +423,7 @@ export function ArchitectureEditor({
 }) {
   const project = useProjectStore((state) => state.project)
   const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
+  const { t } = useTranslation()
 
   if (!project) return null
 
@@ -430,22 +431,22 @@ export function ArchitectureEditor({
     <article className="editor">
       <div className="editor-topbar">
         <button type="button" className="back-button" onClick={onBack}>
-          ← Architectural Design
+          ← {t('phases.architecture.label')}
         </button>
         <button
           type="button"
           className="button button-danger"
           onClick={() => deleteArtifact(artifact.kind as ArchitectureKind, artifact.id)}
         >
-          Delete artifact
+          {t('editors.deleteArtifact')}
         </button>
       </div>
 
       <header className="editor-header">
         <p className="eyebrow">{ARTIFACT_LABELS[artifact.kind].singular}</p>
-        <h1>{artifact.name || 'Untitled artifact'}</h1>
+        <h1>{artifact.name || t('editors.untitledArtifact')}</h1>
         <p className="editor-meta">
-          {artifact.id} · changes are validated when the project is saved
+          {artifact.id} · {t('editors.changesValidatedOnSave')}
         </p>
       </header>
 

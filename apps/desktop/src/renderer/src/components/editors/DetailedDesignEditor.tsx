@@ -106,7 +106,7 @@ function BeliefForm({ project, belief }: { project: Project; belief: Belief }) {
         <SelectField
           label={t('artifacts.agent.one')}
           value={belief.ownerAgentId ?? ''}
-          options={withNoneOption(optionsFor(project, ['agent']))}
+          options={withNoneOption(optionsFor(project, ['agent']), t('common.none'))}
           onChange={(ownerAgentId) =>
             update('belief', belief.id, { ownerAgentId: ownerAgentId || null })
           }
@@ -177,7 +177,7 @@ function EventForm({ project, event }: { project: Project; event: Event }) {
         <SelectField
           label={t('fields.producerAgent')}
           value={event.producerAgentId ?? ''}
-          options={withNoneOption(optionsFor(project, ['agent']))}
+          options={withNoneOption(optionsFor(project, ['agent']), t('common.none'))}
           onChange={(producerAgentId) =>
             update('event', event.id, { producerAgentId: producerAgentId || null })
           }
@@ -234,7 +234,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
         <SelectField
           label={t('fields.capability')}
           value={plan.capabilityId ?? ''}
-          options={withNoneOption(optionsFor(project, ['capability']))}
+          options={withNoneOption(optionsFor(project, ['capability']), t('common.none'))}
           onChange={(capabilityId) =>
             update('plan', plan.id, { capabilityId: capabilityId || null })
           }
@@ -256,7 +256,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
         <SelectField
           label={t('fields.triggerEvent')}
           value={plan.triggerEventId ?? ''}
-          options={withNoneOption(optionsFor(project, ['event']))}
+          options={withNoneOption(optionsFor(project, ['event']), t('common.none'))}
           onChange={(triggerEventId) =>
             update('plan', plan.id, { triggerEventId: triggerEventId || null })
           }
@@ -344,7 +344,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
                   className="button button-outline button-small"
                   onClick={() => openArtifact(message.id)}
                 >
-                  Open
+                  {t('common.open')}
                 </button>
               </li>
             ))}
@@ -370,7 +370,7 @@ function PlanForm({ project, plan }: { project: Project; plan: Plan }) {
                   className="button button-outline button-small"
                   onClick={() => openArtifact(message.id)}
                 >
-                  Open
+                  {t('common.open')}
                 </button>
               </li>
             ))}
@@ -419,7 +419,7 @@ function PlanMessageForm({
         <SelectField
           label={t('editors.senderPlan')}
           value={message.senderPlanId ?? ''}
-          options={withNoneOption(optionsFor(project, ['plan']))}
+          options={withNoneOption(optionsFor(project, ['plan']), t('common.none'))}
           onChange={(senderPlanId) =>
             update('planMessage', message.id, {
               senderPlanId: senderPlanId || null
@@ -429,7 +429,7 @@ function PlanMessageForm({
         <SelectField
           label={t('editors.receiverPlan')}
           value={message.receiverPlanId ?? ''}
-          options={withNoneOption(optionsFor(project, ['plan']))}
+          options={withNoneOption(optionsFor(project, ['plan']), t('common.none'))}
           onChange={(receiverPlanId) =>
             update('planMessage', message.id, {
               receiverPlanId: receiverPlanId || null
@@ -484,6 +484,7 @@ export function DetailedDesignEditor({
 }) {
   const project = useProjectStore((state) => state.project)
   const deleteArtifact = useProjectStore((state) => state.deleteArtifact)
+  const { t } = useTranslation()
 
   if (!project) return null
 
@@ -491,22 +492,22 @@ export function DetailedDesignEditor({
     <article className="editor">
       <div className="editor-topbar">
         <button type="button" className="back-button" onClick={onBack}>
-          ← Detailed Design
+          ← {t('phases.detailedDesign.label')}
         </button>
         <button
           type="button"
           className="button button-danger"
           onClick={() => deleteArtifact(artifact.kind as DetailedKind, artifact.id)}
         >
-          Delete artifact
+          {t('editors.deleteArtifact')}
         </button>
       </div>
 
       <header className="editor-header">
         <p className="eyebrow">{ARTIFACT_LABELS[artifact.kind].singular}</p>
-        <h1>{artifact.name || 'Untitled artifact'}</h1>
+        <h1>{artifact.name || t('editors.untitledArtifact')}</h1>
         <p className="editor-meta">
-          {artifact.id} · changes are validated when the project is saved
+          {artifact.id} · {t('editors.changesValidatedOnSave')}
         </p>
       </header>
 

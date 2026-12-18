@@ -33,6 +33,8 @@ export interface ExportPdfRequest {
   headerText: string
   title: string
   filterName: string
+  pageLabel: string
+  pageOfLabel: string
 }
 
 export type ExportPdfResult =

@@ -832,7 +832,7 @@ export function generateLatexReport(
   project: Project,
   locale: Locale = 'en'
 ): LatexReport {
-  const diagrams: LatexDiagramAsset[] = diagramExports(project).map((diagram) => ({
+  const diagrams: LatexDiagramAsset[] = diagramExports(project, locale).map((diagram) => ({
     id: diagram.id,
     label: diagram.label,
     fileName: diagram.fileName.replace(/\.svg$/, '.png'),

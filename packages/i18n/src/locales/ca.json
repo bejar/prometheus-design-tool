@@ -76,7 +76,12 @@
     "moveUp": "Pujar pas",
     "moveDown": "Baixar pas",
     "removeStep": "Eliminar pas",
-    "removeField": "Eliminar camp"
+    "removeField": "Eliminar camp",
+    "noParent": "Sense pare",
+    "selectedCount": "{{count}} seleccionats",
+    "noMatches": "Sense coincidències.",
+    "noArtifactsOfType": "Encara no hi ha artefactes d'aquest tipus.",
+    "removeNamedItem": "Elimina l'element: {{item}}"
   },
   "tabs": {
     "artifacts": "Artefactes",
@@ -96,6 +101,17 @@
   },
   "diagrams": {
     "computingLayout": "Calculant el disseny…",
+    "protocolSequenceHint": "Afegiu missatges o agents participants per dibuixar la seqüència del protocol.",
+    "noAgentType": "Sense tipus d'agent",
+    "unknownAgentType": "Tipus d'agent desconegut",
+    "noCapability": "Sense capacitat",
+    "unassigned": "Sense assignar",
+    "noAgent": "Sense agent",
+    "protocolSequenceLabel": "Seqüència del protocol · {{id}} {{name}}",
+    "rolesCount": "{{count}} rols",
+    "agentsCount": "{{count}} agents",
+    "messagesAgentsCount": "{{count}} missatges · {{agents}} agents",
+    "dataKindSubtitle": "Dades: {{kind}}",
     "goal": {
       "emptyTitle": "Encara no hi ha objectius",
       "emptyHint": "Creeu un objectiu per començar a dibuixar el diagrama d'objectius."
@@ -114,7 +130,15 @@
     },
     "plan": {
       "emptyTitle": "Encara no hi ha plans",
-      "emptyHint": "Creeu un pla per començar a dibuixar el diagrama de plans."
+      "emptyHint": "Creeu un pla per començar a dibuixar el diagrama de plans.",
+      "triggers": "dispara",
+      "subgoal": "subobjectiu",
+      "writesBelief": "escriu creença",
+      "readsBelief": "llegeix creença",
+      "data": "dades",
+      "action": "acció",
+      "perception": "percepció",
+      "planMessage": "missatge de pla"
     },
     "acquaintance": {
       "emptyTitle": "Encara no hi ha agents",
@@ -128,7 +152,13 @@
   },
   "scenarioHierarchy": {
     "emptyTitle": "Encara no hi ha escenaris",
-    "emptyHint": "Creeu un escenari arrel per iniciar la jerarquia."
+    "emptyHint": "Creeu un escenari arrel per iniciar la jerarquia.",
+    "expand": "Desplega els subescenaris",
+    "collapse": "Replega els subescenaris",
+    "rootScenario": "Escenari arrel",
+    "addSubScenario": "Subescenari",
+    "childCount": "{{count}} sub",
+    "hint": "Els escenaris es poden refinar en subescenaris. Un subescenari té les mateixes propietats que el seu pare i n'hereta l'objectiu i els actors en crear-se."
   },
   "navigator": {
     "title": "Navegador del projecte",
@@ -167,6 +197,15 @@
     "event": { "one": "Esdeveniment", "many": "Esdeveniments" },
     "plan": { "one": "Pla", "many": "Plans" },
     "planMessage": { "one": "Missatge de pla", "many": "Missatges de pla" }
+  },
+  "errors": {
+    "invalidJson": "El fitxer no és JSON vàlid.",
+    "invalidField": "Valor no vàlid a {{path}}: {{detail}}",
+    "ERR_INVALID_OPEN_REQUEST": "Sol·licitud d'obertura no vàlida.",
+    "ERR_INVALID_SAVE_REQUEST": "Sol·licitud de desament no vàlida.",
+    "ERR_INVALID_PDF_EXPORT_REQUEST": "Sol·licitud d'exportació a PDF no vàlida.",
+    "ERR_INVALID_TEXT_EXPORT_REQUEST": "Sol·licitud d'exportació de text no vàlida.",
+    "ERR_INVALID_LATEX_EXPORT_REQUEST": "Sol·licitud d'exportació a LaTeX no vàlida."
   },
   "enums": {
     "goalType": {
@@ -245,7 +284,9 @@
     "noDiagrams": "Encara no hi ha diagrames disponibles per a aquest projecte.",
     "saveSvg": "Desa SVG",
     "saving": "Desant…",
-    "language": "Idioma de l'informe"
+    "language": "Idioma de l'informe",
+    "pageLabel": "Pàgina",
+    "pageOf": "de"
   },
   "reportTitles": {
     "full": "Document de disseny complet",
@@ -521,7 +562,30 @@
     "noIncomingMessages": "No hi ha missatges entrants.",
     "communication": "Comunicació",
     "senderPlan": "Pla emissor",
-    "receiverPlan": "Pla receptor"
+    "receiverPlan": "Pla receptor",
+    "alternatePath": "Camí alternatiu {{index}}",
+    "addAlternatePath": "Afegeix un camí alternatiu",
+    "newAlternatePath": "Camí alternatiu nou",
+    "addStep": "Afegeix un pas",
+    "addSubScenario": "Afegeix un subescenari",
+    "selectArtifact": "Seleccioneu un artefacte…",
+    "noStepsAvailable": "No hi ha objectius, accions o percepcions vinculats",
+    "noGoal": "Sense objectiu",
+    "selectActor": "Seleccioneu un actor…",
+    "noActorsDefined": "No hi ha actors definits",
+    "perceivedData": "Dades percebudes",
+    "sentData": "Dades enviades",
+    "perceptionDataHint": "Dades que l'esdeveniment extern introdueix al sistema.",
+    "actionDataHint": "Dades que el sistema envia a l'actor extern.",
+    "receivedByPlans": "Rebut per plans",
+    "performedByPlans": "Realitzat per plans",
+    "noPlanReceives": "Cap pla no rep encara aquesta percepció.",
+    "noPlanPerforms": "Cap pla no realitza encara aquesta acció.",
+    "untitledArtifact": "Artefacte sense títol",
+    "deleteArtifact": "Elimina l'artefacte",
+    "changesValidatedOnSave": "els canvis es validen en desar el projecte",
+    "importAssociations": "Importa associacions des d'escenaris",
+    "addField": "Afegeix un camp"
   },
   "validation": {
     "unknown-reference": "L'artefacte referenciat {{id}} no existeix.",

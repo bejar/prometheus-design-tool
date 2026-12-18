@@ -165,7 +165,9 @@ export function MultiSelectField({
     <fieldset className="field multiselect">
       <legend>
         {label}
-        <span className="multiselect-count">{value.length} selected</span>
+        <span className="multiselect-count">
+          {t('common.selectedCount', { count: value.length })}
+        </span>
       </legend>
       <input
         className="multiselect-filter"
@@ -187,7 +189,9 @@ export function MultiSelectField({
         ))}
         {filtered.length === 0 && (
           <p className="hint">
-            {options.length === 0 ? 'No artifacts of this type yet.' : 'No matches.'}
+            {options.length === 0
+              ? t('common.noArtifactsOfType')
+              : t('common.noMatches')}
           </p>
         )}
       </div>
@@ -227,7 +231,7 @@ export function StringListEditor({
           <button
             type="button"
             className="icon-button"
-            aria-label={`Remove ${label.toLowerCase()} item`}
+            aria-label={t('common.removeNamedItem', { item: label })}
             onClick={() => onChange(values.filter((_, itemIndex) => itemIndex !== index))}
           >
             ×

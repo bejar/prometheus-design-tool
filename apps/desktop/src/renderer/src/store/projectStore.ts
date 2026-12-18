@@ -22,6 +22,7 @@ import {
 } from '@prometheus/core'
 import { exampleProjectSource } from '../sample'
 import { i18n } from '../i18n'
+import { errorMessage } from '../lib/errorMessage'
 
 export type ViewKey = 'project' | Phase
 export type SpecificationTab =
@@ -204,7 +205,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       })
     } catch (error) {
       set({
-        issues: [errorIssue(error instanceof Error ? error.message : i18n.t('notices.couldNotOpenProject'))]
+        issues: [errorIssue(errorMessage(error, i18n.t('notices.couldNotOpenProject')))]
       })
     } finally {
       set({ busy: false })
@@ -237,7 +238,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       set({ filePath: result.filePath, dirty: false, issues: [] })
     } catch (error) {
       set({
-        issues: [errorIssue(error instanceof Error ? error.message : i18n.t('notices.couldNotSaveProject'))]
+        issues: [errorIssue(errorMessage(error, i18n.t('notices.couldNotSaveProject')))]
       })
     } finally {
       set({ busy: false })

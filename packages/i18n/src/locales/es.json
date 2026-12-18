@@ -76,7 +76,12 @@
     "moveUp": "Subir paso",
     "moveDown": "Bajar paso",
     "removeStep": "Eliminar paso",
-    "removeField": "Eliminar campo"
+    "removeField": "Eliminar campo",
+    "noParent": "Sin padre",
+    "selectedCount": "{{count}} seleccionados",
+    "noMatches": "Sin coincidencias.",
+    "noArtifactsOfType": "Aún no hay artefactos de este tipo.",
+    "removeNamedItem": "Eliminar elemento: {{item}}"
   },
   "tabs": {
     "artifacts": "Artefactos",
@@ -96,6 +101,17 @@
   },
   "diagrams": {
     "computingLayout": "Calculando el diseño…",
+    "protocolSequenceHint": "Añada mensajes o agentes participantes para dibujar la secuencia del protocolo.",
+    "noAgentType": "Sin tipo de agente",
+    "unknownAgentType": "Tipo de agente desconocido",
+    "noCapability": "Sin capacidad",
+    "unassigned": "Sin asignar",
+    "noAgent": "Sin agente",
+    "protocolSequenceLabel": "Secuencia del protocolo · {{id}} {{name}}",
+    "rolesCount": "{{count}} roles",
+    "agentsCount": "{{count}} agentes",
+    "messagesAgentsCount": "{{count}} mensajes · {{agents}} agentes",
+    "dataKindSubtitle": "Datos: {{kind}}",
     "goal": {
       "emptyTitle": "Aún no hay objetivos",
       "emptyHint": "Cree un objetivo para empezar a dibujar el diagrama de objetivos."
@@ -114,7 +130,15 @@
     },
     "plan": {
       "emptyTitle": "Aún no hay planes",
-      "emptyHint": "Cree un plan para empezar a dibujar el diagrama de planes."
+      "emptyHint": "Cree un plan para empezar a dibujar el diagrama de planes.",
+      "triggers": "dispara",
+      "subgoal": "subobjetivo",
+      "writesBelief": "escribe creencia",
+      "readsBelief": "lee creencia",
+      "data": "datos",
+      "action": "acción",
+      "perception": "percepción",
+      "planMessage": "mensaje de plan"
     },
     "acquaintance": {
       "emptyTitle": "Aún no hay agentes",
@@ -128,7 +152,13 @@
   },
   "scenarioHierarchy": {
     "emptyTitle": "Aún no hay escenarios",
-    "emptyHint": "Cree un escenario raíz para iniciar la jerarquía."
+    "emptyHint": "Cree un escenario raíz para iniciar la jerarquía.",
+    "expand": "Expandir subescenarios",
+    "collapse": "Contraer subescenarios",
+    "rootScenario": "Escenario raíz",
+    "addSubScenario": "Subescenario",
+    "childCount": "{{count}} sub",
+    "hint": "Los escenarios se pueden refinar en subescenarios. Un subescenario tiene las mismas propiedades que su padre y hereda su objetivo y actores al crearse."
   },
   "navigator": {
     "title": "Navegador del proyecto",
@@ -167,6 +197,15 @@
     "event": { "one": "Evento", "many": "Eventos" },
     "plan": { "one": "Plan", "many": "Planes" },
     "planMessage": { "one": "Mensaje de plan", "many": "Mensajes de plan" }
+  },
+  "errors": {
+    "invalidJson": "El archivo no es JSON válido.",
+    "invalidField": "Valor no válido en {{path}}: {{detail}}",
+    "ERR_INVALID_OPEN_REQUEST": "Solicitud de apertura no válida.",
+    "ERR_INVALID_SAVE_REQUEST": "Solicitud de guardado no válida.",
+    "ERR_INVALID_PDF_EXPORT_REQUEST": "Solicitud de exportación a PDF no válida.",
+    "ERR_INVALID_TEXT_EXPORT_REQUEST": "Solicitud de exportación de texto no válida.",
+    "ERR_INVALID_LATEX_EXPORT_REQUEST": "Solicitud de exportación a LaTeX no válida."
   },
   "enums": {
     "goalType": {
@@ -245,7 +284,9 @@
     "noDiagrams": "Aún no hay diagramas disponibles para este proyecto.",
     "saveSvg": "Guardar SVG",
     "saving": "Guardando…",
-    "language": "Idioma del informe"
+    "language": "Idioma del informe",
+    "pageLabel": "Página",
+    "pageOf": "de"
   },
   "reportTitles": {
     "full": "Documento de diseño completo",
@@ -521,7 +562,30 @@
     "noIncomingMessages": "No hay mensajes entrantes.",
     "communication": "Comunicación",
     "senderPlan": "Plan emisor",
-    "receiverPlan": "Plan receptor"
+    "receiverPlan": "Plan receptor",
+    "alternatePath": "Ruta alternativa {{index}}",
+    "addAlternatePath": "Añadir ruta alternativa",
+    "newAlternatePath": "Nueva ruta alternativa",
+    "addStep": "Añadir paso",
+    "addSubScenario": "Añadir subescenario",
+    "selectArtifact": "Seleccione un artefacto…",
+    "noStepsAvailable": "No hay objetivos, acciones o percepciones vinculados",
+    "noGoal": "Sin objetivo",
+    "selectActor": "Seleccione un actor…",
+    "noActorsDefined": "No hay actores definidos",
+    "perceivedData": "Datos percibidos",
+    "sentData": "Datos enviados",
+    "perceptionDataHint": "Datos que el evento externo introduce en el sistema.",
+    "actionDataHint": "Datos que el sistema envía al actor externo.",
+    "receivedByPlans": "Recibido por planes",
+    "performedByPlans": "Realizado por planes",
+    "noPlanReceives": "Ningún plan recibe esta percepción todavía.",
+    "noPlanPerforms": "Ningún plan realiza esta acción todavía.",
+    "untitledArtifact": "Artefacto sin título",
+    "deleteArtifact": "Eliminar artefacto",
+    "changesValidatedOnSave": "los cambios se validan al guardar el proyecto",
+    "importAssociations": "Importar asociaciones desde escenarios",
+    "addField": "Añadir campo"
   },
   "validation": {
     "unknown-reference": "El artefacto referenciado {{id}} no existe.",

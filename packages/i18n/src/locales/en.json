@@ -76,7 +76,12 @@
     "moveUp": "Move step up",
     "moveDown": "Move step down",
     "removeStep": "Remove step",
-    "removeField": "Remove field"
+    "removeField": "Remove field",
+    "noParent": "No parent",
+    "selectedCount": "{{count}} selected",
+    "noMatches": "No matches.",
+    "noArtifactsOfType": "No artifacts of this type yet.",
+    "removeNamedItem": "Remove {{item}} item"
   },
   "tabs": {
     "artifacts": "Artifacts",
@@ -96,6 +101,17 @@
   },
   "diagrams": {
     "computingLayout": "Computing layout…",
+    "protocolSequenceHint": "Add messages or participating agents to draw the protocol sequence.",
+    "noAgentType": "No agent type",
+    "unknownAgentType": "Unknown agent type",
+    "noCapability": "No capability",
+    "unassigned": "Unassigned",
+    "noAgent": "No agent",
+    "protocolSequenceLabel": "Protocol sequence · {{id}} {{name}}",
+    "rolesCount": "{{count}} roles",
+    "agentsCount": "{{count}} agents",
+    "messagesAgentsCount": "{{count}} messages · {{agents}} agents",
+    "dataKindSubtitle": "{{kind}} data",
     "goal": {
       "emptyTitle": "No goals yet",
       "emptyHint": "Create a goal to start drawing the goal diagram."
@@ -114,7 +130,15 @@
     },
     "plan": {
       "emptyTitle": "No plans yet",
-      "emptyHint": "Create a plan to start drawing the plan diagram."
+      "emptyHint": "Create a plan to start drawing the plan diagram.",
+      "triggers": "triggers",
+      "subgoal": "subgoal",
+      "writesBelief": "writes belief",
+      "readsBelief": "reads belief",
+      "data": "data",
+      "action": "action",
+      "perception": "perception",
+      "planMessage": "plan message"
     },
     "acquaintance": {
       "emptyTitle": "No agents yet",
@@ -128,7 +152,13 @@
   },
   "scenarioHierarchy": {
     "emptyTitle": "No scenarios yet",
-    "emptyHint": "Create a root scenario to start the hierarchy."
+    "emptyHint": "Create a root scenario to start the hierarchy.",
+    "expand": "Expand sub-scenarios",
+    "collapse": "Collapse sub-scenarios",
+    "rootScenario": "Root scenario",
+    "addSubScenario": "Sub-scenario",
+    "childCount": "{{count}} sub",
+    "hint": "Scenarios can be refined into sub-scenarios. A sub-scenario has the same properties as its parent and inherits its goal and actors when created."
   },
   "navigator": {
     "title": "Project navigator",
@@ -167,6 +197,15 @@
     "event": { "one": "Event", "many": "Events" },
     "plan": { "one": "Plan", "many": "Plans" },
     "planMessage": { "one": "Plan message", "many": "Plan messages" }
+  },
+  "errors": {
+    "invalidJson": "The file is not valid JSON.",
+    "invalidField": "Invalid value at {{path}}: {{detail}}",
+    "ERR_INVALID_OPEN_REQUEST": "Invalid open request.",
+    "ERR_INVALID_SAVE_REQUEST": "Invalid save request.",
+    "ERR_INVALID_PDF_EXPORT_REQUEST": "Invalid PDF export request.",
+    "ERR_INVALID_TEXT_EXPORT_REQUEST": "Invalid text export request.",
+    "ERR_INVALID_LATEX_EXPORT_REQUEST": "Invalid LaTeX export request."
   },
   "enums": {
     "goalType": {
@@ -245,7 +284,9 @@
     "noDiagrams": "No diagrams are available for this project yet.",
     "saveSvg": "Save SVG",
     "saving": "Saving…",
-    "language": "Report language"
+    "language": "Report language",
+    "pageLabel": "Page",
+    "pageOf": "of"
   },
   "reportTitles": {
     "full": "Full Design Document",
@@ -521,7 +562,30 @@
     "noIncomingMessages": "No incoming messages.",
     "communication": "Communication",
     "senderPlan": "Sender plan",
-    "receiverPlan": "Receiver plan"
+    "receiverPlan": "Receiver plan",
+    "alternatePath": "Alternate path {{index}}",
+    "addAlternatePath": "Add alternate path",
+    "newAlternatePath": "New alternate path",
+    "addStep": "Add step",
+    "addSubScenario": "Add sub-scenario",
+    "selectArtifact": "Select an artifact…",
+    "noStepsAvailable": "No goals, actions or perceptions linked",
+    "noGoal": "No goal",
+    "selectActor": "Select an actor…",
+    "noActorsDefined": "No actors defined",
+    "perceivedData": "Perceived data",
+    "sentData": "Sent data",
+    "perceptionDataHint": "Data carried by the external event into the system.",
+    "actionDataHint": "Data sent by the system to the external actor.",
+    "receivedByPlans": "Received by plans",
+    "performedByPlans": "Performed by plans",
+    "noPlanReceives": "No plan receives this perception yet.",
+    "noPlanPerforms": "No plan performs this action yet.",
+    "untitledArtifact": "Untitled artifact",
+    "deleteArtifact": "Delete artifact",
+    "changesValidatedOnSave": "changes are validated when the project is saved",
+    "importAssociations": "Import associations from scenarios",
+    "addField": "Add field"
   },
   "validation": {
     "unknown-reference": "Referenced artifact {{id}} does not exist.",

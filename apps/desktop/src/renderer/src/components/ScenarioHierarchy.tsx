@@ -19,6 +19,7 @@ function ScenarioTreeItem({
   onAddSub: (id: string) => void
 }) {
   const { scenario, children } = node
+  const { t } = useTranslation()
   const isCollapsed = collapsed.has(scenario.id)
 
   return (
@@ -29,7 +30,7 @@ function ScenarioTreeItem({
           className="scenario-tree-toggle"
           onClick={() => onToggle(scenario.id)}
           disabled={children.length === 0}
-          aria-label={isCollapsed ? 'Expand sub-scenarios' : 'Collapse sub-scenarios'}
+          aria-label={isCollapsed ? t('scenarioHierarchy.expand') : t('scenarioHierarchy.collapse')}
         >
           {children.length === 0 ? '·' : isCollapsed ? '▸' : '▾'}
         </button>
@@ -41,9 +42,11 @@ function ScenarioTreeItem({
         >
           <span className="artifact-id">{scenario.id}</span>
           <span className="scenario-tree-name">{scenario.name}</span>
-          <span className="scenario-tree-goal">{scenario.goalId ?? 'No goal'}</span>
+          <span className="scenario-tree-goal">{scenario.goalId ?? t('editors.noGoal')}</span>
           {children.length > 0 && (
-            <span className="scenario-tree-count">{children.length} sub</span>
+            <span className="scenario-tree-count">
+              {t('scenarioHierarchy.childCount', { count: children.length })}
+            </span>
           )}
         </button>
 
@@ -52,7 +55,7 @@ function ScenarioTreeItem({
           className="button button-outline button-small"
           onClick={() => onAddSub(scenario.id)}
         >
-          + Sub-scenario
+          + {t('scenarioHierarchy.addSubScenario')}
         </button>
       </div>
 
@@ -96,16 +99,13 @@ export function ScenarioHierarchy({ project }: { project: Project }) {
   return (
     <div className="scenario-hierarchy">
       <div className="scenario-hierarchy-toolbar">
-        <p className="hint">
-          Scenarios can be refined into sub-scenarios. A sub-scenario has the same
-          properties as its parent and inherits its goal and actors when created.
-        </p>
+        <p className="hint">{t('scenarioHierarchy.hint')}</p>
         <button
           type="button"
           className="button button-outline button-small"
           onClick={() => createArtifact('scenario')}
         >
-          + Root scenario
+          + {t('scenarioHierarchy.rootScenario')}
         </button>
       </div>
 

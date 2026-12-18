@@ -1,4 +1,5 @@
 import type { AgentDescriptor, Protocol } from '@prometheus/core'
+import { translate, type Locale } from '@prometheus/i18n'
 import { escapeXml, truncate } from './xml'
 
 const COLUMN_WIDTH = 220
@@ -12,7 +13,8 @@ const MONO = "'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace"
 
 export function protocolSequenceSvg(
   protocol: Protocol,
-  agents: AgentDescriptor[]
+  agents: AgentDescriptor[],
+  locale: Locale = 'en'
 ): string {
   const participants: string[] = []
   const addParticipant = (agentId: string | null): void => {
@@ -29,7 +31,7 @@ export function protocolSequenceSvg(
   if (participants.length === 0) return ''
 
   const nameOf = (key: string): string => {
-    if (key === 'unassigned') return 'Unassigned'
+    if (key === 'unassigned') return translate(locale, 'diagrams.unassigned')
     return agents.find((agent) => agent.id === key)?.name ?? key
   }
 
@@ -53,7 +55,7 @@ export function protocolSequenceSvg(
         truncate(nameOf(participant), 22)
       )}</text>
   <text x="${x}" y="47" text-anchor="middle" font-family="${MONO}" font-size="9.5" fill="#6366f1">${escapeXml(
-        participant === 'unassigned' ? 'No agent' : participant
+        participant === 'unassigned' ? translate(locale, 'diagrams.noAgent') : participant
       )}</text>
   <line x1="${x}" y1="58" x2="${x}" y2="${height - 20}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4" />
 </g>`

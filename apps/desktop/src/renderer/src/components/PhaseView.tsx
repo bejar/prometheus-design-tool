@@ -26,6 +26,23 @@ function humanize(key: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
+const ENUM_GROUPS = [
+  'goalType',
+  'priority',
+  'actorKind',
+  'dataKind',
+  'dataSourceKind',
+  'eventKind'
+] as const
+
+function enumLabel(value: string, t: TFunction): string | null {
+  for (const group of ENUM_GROUPS) {
+    const label = t(`enums.${group}.${value}`, { defaultValue: '' })
+    if (label) return label
+  }
+  return null
+}
+
 function propertyLabel(kind: ArtifactKind, key: string, t: TFunction): string {
   const exact = t(`properties.${kind}.${key}`, { defaultValue: '' })
   if (exact) return exact
@@ -39,7 +56,7 @@ function propertyLabel(kind: ArtifactKind, key: string, t: TFunction): string {
   return humanize(key)
 }
 
-function renderValue(value: unknown, t: (key: string) => string): ReactNode {
+function renderValue(value: unknown, t: TFunction): ReactNode {
   if (value === null || value === undefined) return <span className="value-muted">—</span>
   if (typeof value === 'boolean') return value ? t('common.yes') : t('common.no')
   if (typeof value === 'number') return String(value)
@@ -47,7 +64,7 @@ function renderValue(value: unknown, t: (key: string) => string): ReactNode {
   if (typeof value === 'string') {
     if (value.length === 0) return <span className="value-muted">—</span>
     if (value.includes('\n')) return <pre className="value-code">{value}</pre>
-    return value
+    return enumLabel(value, t) ?? value
   }
 
   if (Array.isArray(value)) {

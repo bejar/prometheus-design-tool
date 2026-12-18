@@ -26,11 +26,11 @@ import { protocolSequenceSvg } from './sequence'
 import { escapeXml } from './xml'
 
 export const REPORT_KINDS = [
-  { value: 'full', label: 'Full design document' },
-  { value: 'specification', label: 'System specification' },
-  { value: 'architecture', label: 'Architectural design' },
-  { value: 'detailedDesign', label: 'Detailed design' },
-  { value: 'traceability', label: 'Traceability matrix' }
+  { value: 'full' },
+  { value: 'specification' },
+  { value: 'architecture' },
+  { value: 'detailedDesign' },
+  { value: 'traceability' }
 ] as const
 
 export type ReportKind = (typeof REPORT_KINDS)[number]['value']
@@ -421,7 +421,7 @@ ${table(
   locale
 )}
 ${figure(
-  protocolSequenceSvg(protocol, project.architecture.agents),
+  protocolSequenceSvg(protocol, project.architecture.agents, locale),
   translate(locale, 'reportBody.figure.messageSequence', { id: protocol.id })
 )}
 </div>`
@@ -477,7 +477,7 @@ function architectureSection(project: Project, locale: Locale): ReportSection {
 
     heading(locale, 3, 'reportBody.architecture.agentRoleGrouping'),
     figure(
-      agentRoleDiagramSvg(project),
+      agentRoleDiagramSvg(project, locale),
       translate(locale, 'reportBody.figure.agentRole')
     ),
 
@@ -513,19 +513,19 @@ function architectureSection(project: Project, locale: Locale): ReportSection {
 
     heading(locale, 3, 'reportBody.architecture.dataCoupling'),
     figure(
-      dataCouplingDiagramSvg(project),
+      dataCouplingDiagramSvg(project, locale),
       translate(locale, 'reportBody.figure.dataCoupling')
     ),
 
     heading(locale, 3, 'reportBody.architecture.systemOverview'),
     figure(
-      systemOverviewSvg(project),
+      systemOverviewSvg(project, locale),
       translate(locale, 'reportBody.figure.systemOverview')
     ),
 
     heading(locale, 3, 'reportBody.architecture.acquaintance'),
     figure(
-      acquaintanceDiagramSvg(project),
+      acquaintanceDiagramSvg(project, locale),
       translate(locale, 'reportBody.figure.acquaintance')
     )
   ].join('\n')
@@ -681,7 +681,7 @@ function detailedDesignSection(project: Project, locale: Locale): ReportSection 
 
     heading(locale, 3, 'reportBody.plan.diagram'),
     figure(
-      planDiagramSvg(project),
+      planDiagramSvg(project, locale),
       translate(locale, 'reportBody.figure.plan')
     )
   ].join('\n')

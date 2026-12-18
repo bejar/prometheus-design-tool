@@ -27,6 +27,15 @@ export function makeIssue(
   return { severity, path, message, ...location }
 }
 
+/** Schema/parse issue with a translatable frame around the raw validator detail. */
+export function schemaIssue(message: string, path = ''): ProjectIssue {
+  return {
+    ...makeIssue(message, path),
+    messageKey: 'errors.invalidField',
+    params: { path: path || '(root)', detail: message }
+  }
+}
+
 export interface ValidationSummary {
   errors: number
   warnings: number

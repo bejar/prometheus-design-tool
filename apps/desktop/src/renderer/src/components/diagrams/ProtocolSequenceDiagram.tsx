@@ -1,4 +1,5 @@
 import type { AgentDescriptor, Protocol } from '@prometheus/core'
+import { useTranslation } from 'react-i18next'
 import { protocolSequenceSvg } from '@prometheus/reporting'
 
 export function ProtocolSequenceDiagram({
@@ -8,11 +9,12 @@ export function ProtocolSequenceDiagram({
   protocol: Protocol
   agents: AgentDescriptor[]
 }) {
+  const { t } = useTranslation()
   const svg = protocolSequenceSvg(protocol, agents)
   if (!svg) {
     return (
       <p className="hint">
-        Add messages or participating agents to draw the protocol sequence.
+        {t('diagrams.protocolSequenceHint')}
       </p>
     )
   }

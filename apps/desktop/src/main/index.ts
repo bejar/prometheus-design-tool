@@ -49,13 +49,17 @@ function isExportPdfRequest(value: unknown): value is ExportPdfRequest {
     headerText?: unknown
     title?: unknown
     filterName?: unknown
+    pageLabel?: unknown
+    pageOfLabel?: unknown
   }
   return (
     typeof candidate.suggestedName === 'string' &&
     typeof candidate.html === 'string' &&
     typeof candidate.headerText === 'string' &&
     typeof candidate.title === 'string' &&
-    typeof candidate.filterName === 'string'
+    typeof candidate.filterName === 'string' &&
+    typeof candidate.pageLabel === 'string' &&
+    typeof candidate.pageOfLabel === 'string'
   )
 }
 
@@ -203,7 +207,7 @@ function registerIpcHandlers(): void {
     IPC_CHANNELS.openProject,
     async (_event, request: unknown): Promise<OpenProjectResult> => {
       if (!isOpenProjectRequest(request)) {
-        throw new Error('Invalid open request received from the renderer.')
+        throw new Error('ERR_INVALID_OPEN_REQUEST')
       }
 
       const result = await dialog.showOpenDialog({
@@ -224,7 +228,7 @@ function registerIpcHandlers(): void {
     IPC_CHANNELS.saveProject,
     async (_event, request: unknown): Promise<SaveProjectResult> => {
       if (!isSaveProjectRequest(request)) {
-        throw new Error('Invalid save request received from the renderer.')
+        throw new Error('ERR_INVALID_SAVE_REQUEST')
       }
 
       let filePath = request.filePath
@@ -247,7 +251,7 @@ function registerIpcHandlers(): void {
     IPC_CHANNELS.exportPdf,
     async (_event, request: unknown): Promise<ExportPdfResult> => {
       if (!isExportPdfRequest(request)) {
-        throw new Error('Invalid PDF export request received from the renderer.')
+        throw new Error('ERR_INVALID_PDF_EXPORT_REQUEST')
       }
 
       const result = await dialog.showSaveDialog({
@@ -279,8 +283,11 @@ function registerIpcHandlers(): void {
           headerTemplate: `<div style="width:100%;padding:0 8mm;font-size:7px;color:#98a2b3;display:flex;justify-content:space-between;"><span>${escapeHtml(
             request.headerText
           )}</span><span>Prometheus Design Tool</span></div>`,
-          footerTemplate:
-            '<div style="width:100%;font-size:7px;color:#98a2b3;text-align:center;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>'
+          footerTemplate: `<div style="width:100%;font-size:7px;color:#98a2b3;text-align:center;">${escapeHtml(
+            request.pageLabel
+          )} <span class="pageNumber"></span> ${escapeHtml(
+            request.pageOfLabel
+          )} <span class="totalPages"></span></div>`
         })
         await writeFile(result.filePath, pdf)
         return { canceled: false, filePath: result.filePath }
@@ -295,7 +302,7 @@ function registerIpcHandlers(): void {
     IPC_CHANNELS.exportText,
     async (_event, request: unknown): Promise<ExportTextResult> => {
       if (!isExportTextRequest(request)) {
-        throw new Error('Invalid text export request received from the renderer.')
+        throw new Error('ERR_INVALID_TEXT_EXPORT_REQUEST')
       }
 
       const result = await dialog.showSaveDialog({
@@ -314,7 +321,7 @@ function registerIpcHandlers(): void {
     IPC_CHANNELS.exportLatex,
     async (_event, request: unknown): Promise<ExportLatexResult> => {
       if (!isExportLatexRequest(request)) {
-        throw new Error('Invalid LaTeX export request received from the renderer.')
+        throw new Error('ERR_INVALID_LATEX_EXPORT_REQUEST')
       }
 
       const result = await dialog.showOpenDialog({

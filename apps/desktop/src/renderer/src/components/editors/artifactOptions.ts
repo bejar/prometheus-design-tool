@@ -8,10 +8,11 @@ export function optionsFor(project: Project, kinds: ArtifactKind[]): MultiSelect
 }
 
 export function withNoneOption(
-  options: MultiSelectOption[]
+  options: MultiSelectOption[],
+  noneLabel: string
 ): Array<{ value: string; label: string }> {
   return [
-    { value: '', label: 'None' },
+    { value: '', label: noneLabel },
     ...options.map((option) => ({
       value: option.id,
       label: `${option.id} · ${option.label}`

@@ -431,34 +431,41 @@ export function PlanDiagram({ project }: { project: Project }) {
               checked={showPlanMessages}
               onChange={(event) => setShowPlanMessages(event.target.checked)}
             />
-            Plan messages
+            {t('artifacts.planMessage.many')}
           </label>
         </div>
 
         <div className="diagram-legend">
           <span>
-            <i className="legend-line" style={{ background: '#475467' }} /> triggers
+            <i className="legend-line" style={{ background: '#475467' }} />{' '}
+            {t('diagrams.plan.triggers')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#6366f1' }} /> subgoal
+            <i className="legend-line" style={{ background: '#6366f1' }} />{' '}
+            {t('diagrams.plan.subgoal')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#10b981' }} /> writes belief
+            <i className="legend-line" style={{ background: '#10b981' }} />{' '}
+            {t('diagrams.plan.writesBelief')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#f59e0b' }} /> reads belief
+            <i className="legend-line" style={{ background: '#f59e0b' }} />{' '}
+            {t('diagrams.plan.readsBelief')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#0ea5e9' }} /> data
+            <i className="legend-line" style={{ background: '#0ea5e9' }} />{' '}
+            {t('diagrams.plan.data')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#f59e0b' }} /> action
+            <i className="legend-line" style={{ background: '#f59e0b' }} />{' '}
+            {t('diagrams.plan.action')}
           </span>
           <span>
-            <i className="legend-line" style={{ background: '#ec4899' }} /> perception
+            <i className="legend-line" style={{ background: '#ec4899' }} />{' '}
+            {t('diagrams.plan.perception')}
           </span>
           <span>
-            <i className="legend-line legend-dashed" /> plan message
+            <i className="legend-line legend-dashed" /> {t('diagrams.plan.planMessage')}
           </span>
           <span className="selection-hint">
             {t('common.selectionHint')}
