@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ScenarioStep } from '@prometheus/core'
 
 interface TextFieldProps {
@@ -149,6 +150,7 @@ export function MultiSelectField({
   value,
   onChange
 }: MultiSelectFieldProps) {
+  const { t } = useTranslation()
   const [filter, setFilter] = useState('')
   const query = filter.trim().toLowerCase()
   const filtered = options.filter((option) =>
@@ -168,7 +170,7 @@ export function MultiSelectField({
       <input
         className="multiselect-filter"
         value={filter}
-        placeholder="Filter…"
+        placeholder={t('common.filter')}
         onChange={(event) => setFilter(event.target.value)}
       />
       <div className="multiselect-options">
@@ -206,10 +208,11 @@ export function StringListEditor({
   onChange,
   placeholder
 }: StringListEditorProps) {
+  const { t } = useTranslation()
   return (
     <div className="field">
       <span className="field-label">{label}</span>
-      {values.length === 0 && <p className="hint">None yet.</p>}
+      {values.length === 0 && <p className="hint">{t('common.none')}</p>}
       {values.map((value, index) => (
         <div className="list-row" key={index}>
           <input
@@ -236,7 +239,7 @@ export function StringListEditor({
         className="button button-outline button-small"
         onClick={() => onChange([...values, ''])}
       >
-        Add item
+        {t('common.add')}
       </button>
     </div>
   )
@@ -249,16 +252,17 @@ interface StepsEditorProps {
 }
 
 export function StepsEditor({ label, steps, onChange }: StepsEditorProps) {
+  const { t } = useTranslation()
   return (
     <div className="field">
       <span className="field-label">{label}</span>
-      {steps.length === 0 && <p className="hint">No steps yet.</p>}
+      {steps.length === 0 && <p className="hint">{t('common.none')}</p>}
       {steps.map((step, index) => (
         <div className="list-row" key={index}>
           <span className="step-number">{index + 1}</span>
           <input
             value={step.description}
-            placeholder="Describe this step…"
+            placeholder={t('fields.description')}
             onChange={(event) => {
               const next = [...steps]
               next[index] = { description: event.target.value }
@@ -268,7 +272,7 @@ export function StepsEditor({ label, steps, onChange }: StepsEditorProps) {
           <button
             type="button"
             className="icon-button"
-            aria-label="Remove step"
+            aria-label={t('common.remove')}
             onClick={() => onChange(steps.filter((_, itemIndex) => itemIndex !== index))}
           >
             ×
@@ -280,7 +284,7 @@ export function StepsEditor({ label, steps, onChange }: StepsEditorProps) {
         className="button button-outline button-small"
         onClick={() => onChange([...steps, { description: '' }])}
       >
-        Add step
+        {t('common.add')}
       </button>
     </div>
   )

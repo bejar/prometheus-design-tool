@@ -23,7 +23,8 @@
     "artifactsCount": "{{count}} artifacts",
     "autoArrange": "Auto-arrange",
     "arranging": "Arranging…",
-    "selectionHint": "Shift+drag to select · drag a selected node to move the group"
+    "selectionHint": "Shift+drag to select · drag a selected node to move the group",
+    "filter": "Filter…"
   },
   "tabs": {
     "artifacts": "Artifacts",
@@ -209,7 +210,8 @@
     "notAttached": "Not attached to a protocol.",
     "messageEditorHint": "Messages belong to a protocol. Edit them here or inside the protocol editor.",
     "associations": "Associations",
-    "importAssociationsHint": "Merges the goals, perceptions and actions of the selected scenarios into this role."
+    "importAssociationsHint": "Merges the goals, perceptions and actions of the selected scenarios into this role.",
+    "effectiveInterfaceShort": "P / A = effective perceptions / actions"
   },
   "validation": {
     "unknown-reference": "Referenced artifact {{id}} does not exist.",

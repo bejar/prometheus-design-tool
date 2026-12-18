@@ -13,7 +13,8 @@
     "build": "npm run build -w @prometheus/desktop",
     "start": "npm run start -w @prometheus/desktop",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "i18n:audit": "node scripts/check-i18n-usage.mjs"
   },
   "engines": {
     "node": ">=22"

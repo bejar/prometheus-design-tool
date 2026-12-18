@@ -23,7 +23,8 @@
     "artifactsCount": "{{count}} artefactos",
     "autoArrange": "Organizar automáticamente",
     "arranging": "Organizando…",
-    "selectionHint": "Mayús+arrastrar para seleccionar · arrastre un nodo seleccionado para mover el grupo"
+    "selectionHint": "Mayús+arrastrar para seleccionar · arrastre un nodo seleccionado para mover el grupo",
+    "filter": "Filtrar…"
   },
   "tabs": {
     "artifacts": "Artefactos",
@@ -209,7 +210,8 @@
     "notAttached": "No está vinculado a ningún protocolo.",
     "messageEditorHint": "Los mensajes pertenecen a un protocolo. Edítelos aquí o dentro del editor del protocolo.",
     "associations": "Asociaciones",
-    "importAssociationsHint": "Combina los objetivos, percepciones y acciones de los escenarios seleccionados en este rol."
+    "importAssociationsHint": "Combina los objetivos, percepciones y acciones de los escenarios seleccionados en este rol.",
+    "effectiveInterfaceShort": "P / A = percepciones / acciones efectivas"
   },
   "validation": {
     "unknown-reference": "El artefacto referenciado {{id}} no existe.",

@@ -394,10 +394,10 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
 
   const ready = layoutReady && nodes.length === graph.nodes.length
   const toggleItems: Array<[keyof CategoryToggles, string]> = [
-    ['perceptions', 'Perceptions'],
-    ['actions', 'Actions'],
-    ['protocols', 'Protocols'],
-    ['dataSources', 'Data sources']
+    ['perceptions', 'artifacts.perception.many'],
+    ['actions', 'artifacts.action.many'],
+    ['protocols', 'artifacts.protocol.many'],
+    ['dataSources', 'artifacts.dataSource.many']
   ]
 
   return (
@@ -424,7 +424,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
                   }))
                 }
               />
-              {label}
+              {t(label)}
             </label>
           ))}
         </div>
@@ -432,19 +432,19 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
         <div className="diagram-legend">
           <span>
             <i className="legend-line" style={{ background: EDGE_COLORS.perception }} />{' '}
-            agent–perception
+            {t('artifacts.agent.one')}–{t('artifacts.perception.one')}
           </span>
           <span>
             <i className="legend-line" style={{ background: EDGE_COLORS.action }} />{' '}
-            agent–action
+            {t('artifacts.agent.one')}–{t('artifacts.action.one')}
           </span>
           <span>
             <i className="legend-line" style={{ background: EDGE_COLORS.protocol }} />{' '}
-            agent–protocol
+            {t('artifacts.agent.one')}–{t('artifacts.protocol.one')}
           </span>
           <span>
             <i className="legend-line" style={{ background: EDGE_COLORS.dataSource }} />{' '}
-            agent–data source
+            {t('artifacts.agent.one')}–{t('artifacts.dataSource.one')}
           </span>
           <span className="selection-hint">
             {t('common.selectionHint')}

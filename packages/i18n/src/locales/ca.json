@@ -23,7 +23,8 @@
     "artifactsCount": "{{count}} artefactes",
     "autoArrange": "Organitza automàticament",
     "arranging": "Organitzant…",
-    "selectionHint": "Maj+arrossegar per seleccionar · arrossegueu un node seleccionat per moure el grup"
+    "selectionHint": "Maj+arrossegar per seleccionar · arrossegueu un node seleccionat per moure el grup",
+    "filter": "Filtra…"
   },
   "tabs": {
     "artifacts": "Artefactes",
@@ -209,7 +210,8 @@
     "notAttached": "No està vinculat a cap protocol.",
     "messageEditorHint": "Els missatges pertanyen a un protocol. Editeu-los aquí o dins de l'editor del protocol.",
     "associations": "Associacions",
-    "importAssociationsHint": "Combina els objectius, percepcions i accions dels escenaris seleccionats en aquest rol."
+    "importAssociationsHint": "Combina els objectius, percepcions i accions dels escenaris seleccionats en aquest rol.",
+    "effectiveInterfaceShort": "P / A = percepcions / accions efectives"
   },
   "validation": {
     "unknown-reference": "L'artefacte referenciat {{id}} no existeix.",

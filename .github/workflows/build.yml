@@ -29,6 +29,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run i18n:audit
 
   package:
     name: Package (${{ matrix.os }})

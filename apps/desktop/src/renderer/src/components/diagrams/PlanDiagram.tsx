@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Background,
   Controls,
@@ -33,6 +34,7 @@ async function computePlanLayout(
 }
 
 export function PlanDiagram({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const [agentFilter, setAgentFilter] = useState('all')
   const [showPlanMessages, setShowPlanMessages] = useState(true)
   const openArtifact = useProjectStore((state) => state.openArtifact)
@@ -421,7 +423,7 @@ export function PlanDiagram({ project }: { project: Project }) {
             onClick={() => void autoArrange()}
             disabled={busy}
           >
-            {busy ? 'Arranging…' : 'Auto-arrange'}
+            {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
           <label className="toggle-chip">
             <input
@@ -459,7 +461,7 @@ export function PlanDiagram({ project }: { project: Project }) {
             <i className="legend-line legend-dashed" /> plan message
           </span>
           <span className="selection-hint">
-            Shift+drag to select · drag a selected node to move the group
+            {t('common.selectionHint')}
           </span>
         </div>
       </div>

@@ -30,8 +30,8 @@ export function ArtifactTable({
           <tr>
             <th>ID</th>
             <th>Type</th>
-            <th>Name</th>
-            <th>Description</th>
+            <th>{t('fields.name')}</th>
+            <th>{t('fields.description')}</th>
           </tr>
         </thead>
         <tbody>

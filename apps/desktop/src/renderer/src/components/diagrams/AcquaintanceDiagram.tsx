@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Background,
   Controls,
@@ -28,6 +29,7 @@ interface EdgeSpec {
 }
 
 export function AcquaintanceDiagram({ project }: { project: Project }) {
+  const { t } = useTranslation()
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
   const replaceDiagramLayout = useProjectStore((state) => state.replaceDiagramLayout)
@@ -202,10 +204,10 @@ export function AcquaintanceDiagram({ project }: { project: Project }) {
           className="button button-outline button-small"
           onClick={autoArrange}
         >
-          Auto-arrange
+          {t('common.autoArrange')}
         </button>
         <span className="selection-hint">
-          Shift+drag to select · drag a selected node to move the group
+          {t('common.selectionHint')}
         </span>
       </div>
       <div className="diagram-canvas diagram-canvas-tall">

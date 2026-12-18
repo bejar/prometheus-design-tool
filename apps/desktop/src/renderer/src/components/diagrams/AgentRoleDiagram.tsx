@@ -273,9 +273,9 @@ export function AgentRoleDiagram({ project }: { project: Project }) {
 
         <div className="diagram-legend">
           <span>
-            <i className="legend-line" style={{ background: EDGE_COLOR }} /> role–agent
+            <i className="legend-line" style={{ background: EDGE_COLOR }} /> {t('artifacts.role.one')}–{t('artifacts.agent.one')}
           </span>
-          <span>P / A = effective perceptions / actions</span>
+          <span>{t('editors.effectiveInterfaceShort')}</span>
           <span className="selection-hint">
             {t('common.selectionHint')}
           </span>
