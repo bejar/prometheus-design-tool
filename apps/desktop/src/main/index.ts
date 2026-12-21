@@ -1,4 +1,12 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, type MenuItemConstructorOptions } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  screen,
+  type MenuItemConstructorOptions
+} from 'electron'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import {
@@ -15,6 +23,7 @@ import {
   type SaveProjectRequest,
   type SaveProjectResult
 } from '../shared/ipc'
+import { SessionStateStore, sanitizeWindowBounds } from './sessionState'
 
 const isSmokeTest = process.env['PROMETHEUS_SMOKE_TEST'] === '1'
 
@@ -199,7 +208,7 @@ function installMenu(labels: MenuLabels): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
-function registerIpcHandlers(): void {
+function registerIpcHandlers(sessionState: SessionStateStore): void {
   ipcMain.handle(IPC_CHANNELS.appInfo, (): AppInfo => ({ version: app.getVersion() }))
 
   ipcMain.on(IPC_CHANNELS.setMenuLabels, (_event, value: unknown) => {
@@ -216,12 +225,14 @@ function registerIpcHandlers(): void {
 
       const result = await dialog.showOpenDialog({
         title: request.title,
+        defaultPath: sessionState.lastDirectory ?? undefined,
         properties: ['openFile'],
         filters: [{ name: request.filterName, extensions: PROJECT_EXTENSIONS }]
       })
 
       const filePath = result.filePaths[0]
       if (result.canceled || !filePath) return { canceled: true }
+      sessionState.rememberDirectory(filePath)
 
       const content = await readFile(filePath, 'utf8')
       return { canceled: false, filePath, content }
@@ -239,7 +250,9 @@ function registerIpcHandlers(): void {
       if (!filePath) {
         const result = await dialog.showSaveDialog({
           title: request.title,
-          defaultPath: 'untitled.pdproj',
+          defaultPath: sessionState.lastDirectory
+            ? join(sessionState.lastDirectory, 'untitled.pdproj')
+            : 'untitled.pdproj',
           filters: [{ name: request.filterName, extensions: PROJECT_EXTENSIONS }]
         })
         if (result.canceled || !result.filePath) return { canceled: true }
@@ -247,6 +260,7 @@ function registerIpcHandlers(): void {
       }
 
       await writeFile(filePath, request.content, 'utf8')
+      sessionState.rememberDirectory(filePath)
       return { canceled: false, filePath }
     }
   )
@@ -260,7 +274,9 @@ function registerIpcHandlers(): void {
 
       const result = await dialog.showSaveDialog({
         title: request.title,
-        defaultPath: request.suggestedName,
+        defaultPath: sessionState.lastDirectory
+          ? join(sessionState.lastDirectory, request.suggestedName)
+          : request.suggestedName,
         filters: [{ name: request.filterName, extensions: ['pdf'] }]
       })
       if (result.canceled || !result.filePath) return { canceled: true }
@@ -294,6 +310,7 @@ function registerIpcHandlers(): void {
           )} <span class="totalPages"></span></div>`
         })
         await writeFile(result.filePath, pdf)
+        sessionState.rememberDirectory(result.filePath)
         return { canceled: false, filePath: result.filePath }
       } finally {
         pdfWindow.destroy()
@@ -311,12 +328,15 @@ function registerIpcHandlers(): void {
 
       const result = await dialog.showSaveDialog({
         title: request.title,
-        defaultPath: request.suggestedName,
+        defaultPath: sessionState.lastDirectory
+          ? join(sessionState.lastDirectory, request.suggestedName)
+          : request.suggestedName,
         filters: [{ name: request.filterName, extensions: [request.extension] }]
       })
       if (result.canceled || !result.filePath) return { canceled: true }
 
       await writeFile(result.filePath, request.content, 'utf8')
+      sessionState.rememberDirectory(result.filePath)
       return { canceled: false, filePath: result.filePath }
     }
   )
@@ -330,10 +350,12 @@ function registerIpcHandlers(): void {
 
       const result = await dialog.showOpenDialog({
         title: request.title,
+        defaultPath: sessionState.lastDirectory ?? undefined,
         properties: ['openDirectory', 'createDirectory']
       })
       const parent = result.filePaths[0]
       if (result.canceled || !parent) return { canceled: true }
+      sessionState.rememberDirectoryPath(parent)
 
       const folderName =
         request.bundleFolderName
@@ -359,10 +381,21 @@ function registerIpcHandlers(): void {
   )
 }
 
-function createWindow(): void {
-  const window = new BrowserWindow({
+function createWindow(sessionState: SessionStateStore): void {
+  const displays = screen.getAllDisplays().map((display) => display.workArea)
+  const bounds = sanitizeWindowBounds(sessionState.get().window, displays, {
     width: 1280,
     height: 820,
+    minWidth: 1024,
+    minHeight: 680
+  })
+
+  const window = new BrowserWindow({
+    width: bounds.width,
+    height: bounds.height,
+    ...(bounds.x !== undefined && bounds.y !== undefined
+      ? { x: bounds.x, y: bounds.y }
+      : {}),
     minWidth: 1024,
     minHeight: 680,
     show: false,
@@ -375,6 +408,33 @@ function createWindow(): void {
       sandbox: false
     }
   })
+
+  if (bounds.maximized) window.maximize()
+
+  let saveTimer: ReturnType<typeof setTimeout> | undefined
+  const persistBounds = (): void => {
+    if (saveTimer) clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => {
+      if (window.isDestroyed()) return
+      sessionState.setWindow({
+        ...window.getNormalBounds(),
+        maximized: window.isMaximized()
+      })
+    }, 400)
+  }
+  const persistBoundsNow = (): void => {
+    if (saveTimer) clearTimeout(saveTimer)
+    if (window.isDestroyed()) return
+    sessionState.setWindow({
+      ...window.getNormalBounds(),
+      maximized: window.isMaximized()
+    })
+  }
+  window.on('resize', persistBounds)
+  window.on('move', persistBounds)
+  window.on('maximize', persistBounds)
+  window.on('unmaximize', persistBounds)
+  window.on('close', persistBoundsNow)
 
   window.on('ready-to-show', () => {
     if (!isSmokeTest) window.show()
@@ -396,11 +456,13 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  registerIpcHandlers()
-  createWindow()
+  const sessionState = new SessionStateStore(app.getPath('userData'))
+  sessionState.load()
+  registerIpcHandlers(sessionState)
+  createWindow(sessionState)
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(sessionState)
   })
 })
 
