@@ -22,8 +22,7 @@ describe('layoutGoalGraph', () => {
     expect(positions.get('root')?.y).toBeLessThan(positions.get('child-a')?.y ?? 0)
   })
 
-  it('handles multiple roots and orphan parents', async () => {
-    const positions = await layoutGoalGraph([
+  it('handles multiple roots and orphan parents', async () => {    const positions = await layoutGoalGraph([
       { id: 'a', parentId: null },
       { id: 'b', parentId: null },
       { id: 'orphan', parentId: 'missing' }
@@ -45,5 +44,20 @@ describe('layoutGoalGraph', () => {
 
   it('returns an empty map for an empty graph', async () => {
     expect((await layoutGoalGraph([])).size).toBe(0)
+  })
+
+  it('positions every node in each layout mode', async () => {
+    const nodes = [
+      { id: 'root', parentId: null },
+      { id: 'child-a', parentId: 'root' },
+      { id: 'child-b', parentId: 'root' },
+      { id: 'grandchild', parentId: 'child-a' }
+    ]
+    for (const mode of ['hierarchical', 'compact', 'spread'] as const) {
+      const positions = await layoutGoalGraph(nodes, mode)
+      expect(positions.size).toBe(4)
+      expectFinitePositions(positions)
+      expect(positions.get('root')?.y).toBeLessThan(positions.get('child-a')?.y ?? 0)
+    }
   })
 })

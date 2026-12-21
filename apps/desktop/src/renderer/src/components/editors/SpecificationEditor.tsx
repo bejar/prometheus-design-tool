@@ -28,21 +28,7 @@ import {
 } from './FormControls'
 import { optionsFor, withNoneOption } from './artifactOptions'
 import { LegacyInterfaceNotice } from './LegacyInterfaceNotice'
-
-function goalDescendants(goals: Goal[], goalId: string): Set<string> {
-  const blocked = new Set<string>([goalId])
-  let changed = true
-  while (changed) {
-    changed = false
-    for (const goal of goals) {
-      if (goal.parentId && blocked.has(goal.parentId) && !blocked.has(goal.id)) {
-        blocked.add(goal.id)
-        changed = true
-      }
-    }
-  }
-  return blocked
-}
+import { goalDescendants } from '../../lib/goalGraph'
 
 function GoalForm({ project, goal }: { project: Project; goal: Goal }) {
   const { t } = useTranslation()

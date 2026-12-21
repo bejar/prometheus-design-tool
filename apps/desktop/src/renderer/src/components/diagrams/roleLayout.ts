@@ -1,4 +1,4 @@
-import { layoutElk } from './elkLayout'
+import { layoutElk, layoutSpacing, type LayoutMode } from './elkLayout'
 
 export const ROLE_NODE_WIDTH = 160
 export const ROLE_NODE_HEIGHT = 160
@@ -67,7 +67,8 @@ function fallbackLayout(
  */
 export async function layoutRoleGraph(
   nodes: RoleLayoutNode[],
-  edges: RoleLayoutEdge[]
+  edges: RoleLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   if (nodes.length === 0) return new Map()
 
@@ -77,7 +78,7 @@ export async function layoutRoleGraph(
       ...roleDimensions(node.kind)
     })),
     edges,
-    { direction: 'RIGHT' }
+    { direction: 'RIGHT', ...layoutSpacing(mode) }
   )
 
   return positions.size === nodes.length ? positions : fallbackLayout(nodes)

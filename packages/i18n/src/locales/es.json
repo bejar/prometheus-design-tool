@@ -19,7 +19,8 @@
     "latexSaved": "Paquete LaTeX guardado en {{path}}",
     "pdfExportFailed": "No se pudo exportar el PDF.",
     "diagramExportFailed": "No se pudo exportar el diagrama.",
-    "latexExportFailed": "No se pudo exportar el paquete LaTeX."
+    "latexExportFailed": "No se pudo exportar el paquete LaTeX.",
+    "confirmDelete": "¿Eliminar {{id}}? Se borrarán las referencias."
   },
   "menu": {
     "file": "Archivo",
@@ -55,6 +56,9 @@
     "open": "Abrir",
     "close": "Cerrar",
     "cancel": "Cancelar",
+    "save": "Guardar",
+    "create": "Crear",
+    "back": "Volver",
     "delete": "Eliminar",
     "add": "Añadir",
     "remove": "Quitar",
@@ -101,8 +105,15 @@
     "detailedDesignViews": "Vistas de diseño detallado"
   },
   "diagrams": {
+    "layout": {
+      "label": "Disposición",
+      "hierarchical": "Jerárquica",
+      "compact": "Compacta",
+      "spread": "Amplia"
+    },
     "computingLayout": "Calculando el diseño…",
     "protocolSequenceHint": "Añada mensajes o agentes participantes para dibujar la secuencia del protocolo.",
+    "invalidConnection": "Esta conexión no está permitida.",
     "noAgentType": "Sin tipo de agente",
     "unknownAgentType": "Tipo de agente desconocido",
     "noCapability": "Sin capacidad",
@@ -113,9 +124,28 @@
     "agentsCount": "{{count}} agentes",
     "messagesAgentsCount": "{{count}} mensajes · {{agents}} agentes",
     "dataKindSubtitle": "Datos: {{kind}}",
+    "rename": {
+      "goal": "Renombrar objetivo",
+      "role": "Renombrar rol",
+      "actor": "Renombrar actor",
+      "perception": "Renombrar percepción",
+      "action": "Renombrar acción",
+      "agent": "Renombrar agente",
+      "dataSource": "Renombrar fuente de datos",
+      "protocol": "Renombrar protocolo",
+      "plan": "Renombrar plan",
+      "event": "Renombrar evento",
+      "belief": "Renombrar creencia",
+      "data": "Renombrar descriptor de datos"
+    },
+    "deleteConfirm": "¿Eliminar «{{name}}»? Se borrarán las referencias a él.",
+    "chooseArtifact": "Elija un artefacto para crear",
+    "createArtifact": "Crear artefacto",
     "goal": {
       "emptyTitle": "Aún no hay objetivos",
-      "emptyHint": "Cree un objetivo para empezar a dibujar el diagrama de objetivos."
+      "emptyHint": "Cree un objetivo para empezar a dibujar el diagrama de objetivos.",
+      "createGoal": "Crear objetivo",
+      "invalidParent": "Esa conexión crearía un ciclo."
     },
     "role": {
       "emptyTitle": "Aún no hay roles",
@@ -192,6 +222,7 @@
     "agentType": { "one": "Tipo de agente", "many": "Tipos de agente" },
     "agent": { "one": "Agente", "many": "Agentes" },
     "protocol": { "one": "Protocolo de interacción", "many": "Protocolos de interacción" },
+    "message": { "one": "Mensaje", "many": "Mensajes" },
     "dataSource": { "one": "Fuente de datos", "many": "Fuentes de datos" },
     "capability": { "one": "Capacidad", "many": "Capacidades" },
     "belief": { "one": "Creencia", "many": "Creencias" },

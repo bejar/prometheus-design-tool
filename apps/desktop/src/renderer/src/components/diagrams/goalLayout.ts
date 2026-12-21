@@ -1,5 +1,5 @@
 import { layoutTree, type TreeLayoutNode } from '@prometheus/core'
-import { layoutElk } from './elkLayout'
+import { layoutElk, layoutSpacing, type LayoutMode } from './elkLayout'
 
 export const GOAL_NODE_WIDTH = 160
 export const GOAL_NODE_HEIGHT = 160
@@ -18,7 +18,8 @@ function fallbackLayout(nodes: TreeLayoutNode[]): Map<string, { x: number; y: nu
  * simple tidy-tree layout if ELK fails or returns an incomplete result.
  */
 export async function layoutGoalGraph(
-  nodes: TreeLayoutNode[]
+  nodes: TreeLayoutNode[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   if (nodes.length === 0) return new Map()
 
@@ -34,7 +35,7 @@ export async function layoutGoalGraph(
       height: GOAL_NODE_HEIGHT
     })),
     edges,
-    { direction: 'DOWN' }
+    { direction: 'DOWN', algorithm: 'mrtree', ...layoutSpacing(mode) }
   )
 
   return positions.size === nodes.length ? positions : fallbackLayout(nodes)

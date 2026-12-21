@@ -1,4 +1,4 @@
-import { layoutElk } from './elkLayout'
+import { layoutElk, layoutSpacing, type LayoutMode } from './elkLayout'
 
 export const SYSTEM_OVERVIEW_NODE_WIDTH = 200
 export const SYSTEM_OVERVIEW_NODE_HEIGHT = 80
@@ -70,7 +70,8 @@ function fallbackLayout(
 
 export async function layoutSystemOverviewGraph(
   nodes: SystemOverviewLayoutNode[],
-  edges: SystemOverviewLayoutEdge[]
+  edges: SystemOverviewLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   if (nodes.length === 0) return new Map()
 
@@ -80,7 +81,7 @@ export async function layoutSystemOverviewGraph(
       ...systemOverviewDimensions(node.kind)
     })),
     edges,
-    { direction: 'RIGHT' }
+    { direction: 'RIGHT', ...layoutSpacing(mode) }
   )
 
   return positions.size === nodes.length ? positions : fallbackLayout(nodes)

@@ -6,16 +6,45 @@ import {
   MarkerType,
   MiniMap,
   ReactFlow,
+  ReactFlowProvider,
   useNodesState,
+  useReactFlow,
+  type Connection,
   type Edge
 } from '@xyflow/react'
 import type { AgentDescriptor, Project } from '@prometheus/core'
 import { useProjectStore } from '../../store/projectStore'
-import { GraphNode, handlesFor, type GraphFlowNode } from './GraphNode'
+import { GraphNode, handlesFor, type GraphFlowNode, type GraphTone } from './GraphNode'
 import type { PlanLayoutEdge, PlanLayoutNode } from './planLayout'
 import { isSelectionGesture, selectedPositions } from './multiSelect'
+import {
+  ArtifactContextMenu,
+  type ArtifactContextMenuTarget,
+  type RenamableKind
+} from './ArtifactContextMenu'
+import { CanvasContextMenu } from './CanvasContextMenu'
+import {
+  applyConnection,
+  connectorKind,
+  resolveConnection
+} from '../../lib/artifactConnections'
+import { artifactNodeOffset } from '../../lib/contextMenu'
+import { capabilityAgentColors } from '../../lib/agentColors'
+import { edgesOnlyDelete, useEdgeSelection } from '../../hooks/useEdgeSelection'
+import { LayoutModeSelect, useLayoutMode } from './LayoutModeSelect'
+import type { LayoutMode } from './elkLayout'
 
 const nodeTypes = { graph: GraphNode }
+
+const RENAMABLE_TONES: Partial<Record<GraphTone, RenamableKind>> = {
+  plan: 'plan',
+  event: 'event',
+  belief: 'belief',
+  data: 'data',
+  goal: 'goal',
+  action: 'action',
+  perception: 'perception'
+}
 
 interface PlanEdgeSpec {
   source: string
@@ -27,19 +56,23 @@ interface PlanEdgeSpec {
 
 async function computePlanLayout(
   nodes: PlanLayoutNode[],
-  edges: PlanLayoutEdge[]
+  edges: PlanLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   const { layoutPlanGraph } = await import('./planLayout')
-  return layoutPlanGraph(nodes, edges)
+  return layoutPlanGraph(nodes, edges, mode)
 }
 
-export function PlanDiagram({ project }: { project: Project }) {
+function PlanDiagramContent({ project }: { project: Project }) {
   const { t } = useTranslation()
+  const { screenToFlowPosition } = useReactFlow()
   const [agentFilter, setAgentFilter] = useState('all')
   const [showPlanMessages, setShowPlanMessages] = useState(true)
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
   const replaceDiagramLayout = useProjectStore((state) => state.replaceDiagramLayout)
+  const createNamedArtifact = useProjectStore((state) => state.createNamedArtifact)
+  const updateArtifact = useProjectStore((state) => state.updateArtifact)
 
   const agents = project.architecture.agents
   const savedLayout = project.layout.planDiagram
@@ -61,8 +94,10 @@ export function PlanDiagram({ project }: { project: Project }) {
     )
     const planIds = new Set(plans.map((plan) => plan.id))
 
+    const positioned = new Set(Object.keys(savedLayout))
     const events = project.detailedDesign.events.filter(
       (event) =>
+        positioned.has(event.id) ||
         plans.some((plan) => plan.triggerEventId === event.id) ||
         event.consumerPlanIds.some((id) => planIds.has(id))
     )
@@ -103,18 +138,34 @@ export function PlanDiagram({ project }: { project: Project }) {
           meta: [`${event.consumerPlanIds.length} consumers`]
         }
       })),
-      ...plans.map((plan) => ({
-        id: plan.id,
-        type: 'graph' as const,
-        position: { x: 0, y: 0 },
-        data: {
-          title: plan.name,
-          subtitle: capabilityName(plan.capabilityId),
-          badge: plan.id,
-          tone: 'plan' as const,
-          meta: [plan.triggerEventId ? `trigger ${plan.triggerEventId}` : 'no trigger']
+      ...plans.map((plan) => {
+        const colors = capabilityAgentColors(
+          plan.capabilityId,
+          project.detailedDesign.capabilities,
+          project.architecture.agents
+        )
+        return {
+          id: plan.id,
+          type: 'graph' as const,
+          position: { x: 0, y: 0 },
+          data: {
+            title: plan.name,
+            subtitle: capabilityName(plan.capabilityId),
+            badge: plan.id,
+            tone: 'plan' as const,
+            accent: colors[0]?.color,
+            tooltip:
+              colors.length > 1
+                ? `${plan.name} · ${colors
+                    .map((item) => `${item.name} (${item.id}) ${item.color}`)
+                    .join(' · ')}`
+                : undefined,
+            meta: [
+              plan.triggerEventId ? `trigger ${plan.triggerEventId}` : 'no trigger'
+            ]
+          }
         }
-      })),
+      }),
       ...goals.map((goal) => ({
         id: goal.id,
         type: 'graph' as const,
@@ -123,7 +174,8 @@ export function PlanDiagram({ project }: { project: Project }) {
           title: goal.name,
           subtitle: `${goal.type} goal`,
           badge: goal.id,
-          tone: 'goal' as const
+          tone: 'goal' as const,
+          shape: 'circle' as const
         }
       })),
       ...beliefs.map((belief) => ({
@@ -134,7 +186,8 @@ export function PlanDiagram({ project }: { project: Project }) {
           title: belief.name,
           subtitle: belief.dataType,
           badge: belief.id,
-          tone: 'belief' as const
+          tone: 'belief' as const,
+          shape: 'book' as const
         }
       })),
       ...data.map((descriptor) => ({
@@ -145,7 +198,8 @@ export function PlanDiagram({ project }: { project: Project }) {
           title: descriptor.name,
           subtitle: `${descriptor.kind} data`,
           badge: descriptor.id,
-          tone: 'data' as const
+          tone: 'data' as const,
+          shape: 'cube' as const
         }
       })),
       ...actions.map((action) => ({
@@ -251,7 +305,7 @@ export function PlanDiagram({ project }: { project: Project }) {
       })),
       isEmpty: project.detailedDesign.plans.length === 0
     }
-  }, [project, agentFilter, agents, showPlanMessages])
+  }, [project, agentFilter, agents, showPlanMessages, savedLayout])
 
   const layoutSignature = `${agentFilter}|${graph.layoutNodes
     .map((node) => node.id)
@@ -260,12 +314,20 @@ export function PlanDiagram({ project }: { project: Project }) {
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
   const [layoutReady, setLayoutReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [viewVersion, setViewVersion] = useState(0)
   const [nodes, setNodes, onNodesChange] = useNodesState<GraphFlowNode>([])
+  const [layoutMode, setLayoutMode] = useLayoutMode('planDiagram')
+  const [contextMenu, setContextMenu] = useState<ArtifactContextMenuTarget | null>(null)
+  const [canvasMenu, setCanvasMenu] = useState<{
+    x: number
+    y: number
+    flowX: number
+    flowY: number
+  } | null>(null)
+  const [connectHintAt, setConnectHintAt] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    setLayoutReady(false)
+    if (nodes.length === 0) setLayoutReady(false)
 
     const missing = graph.layoutNodes.some((node) => !savedLayout[node.id])
     if (!missing) {
@@ -355,6 +417,8 @@ export function PlanDiagram({ project }: { project: Project }) {
     return result
   }, [graph.edgeSpecs, nodes])
 
+  const { edges: displayEdges, onEdgesChange } = useEdgeSelection(edges)
+
   const onNodeDragStop = useCallback(
     (_event: unknown, node: GraphFlowNode) => {
       const positions = selectedPositions(nodes)
@@ -366,10 +430,62 @@ export function PlanDiagram({ project }: { project: Project }) {
     [nodes, setDiagramPositions]
   )
 
+  useEffect(() => {
+    if (connectHintAt === null) return
+    const timer = setTimeout(() => setConnectHintAt(null), 3000)
+    return () => clearTimeout(timer)
+  }, [connectHintAt])
+
+  const resolveEdge = useCallback(
+    (sourceId: string, targetId: string) => {
+      const source = nodes.find((node) => node.id === sourceId)
+      const target = nodes.find((node) => node.id === targetId)
+      const current = useProjectStore.getState().project
+      if (!source || !target || !current) return null
+      const sourceKind = connectorKind(source.data.tone)
+      const targetKind = connectorKind(target.data.tone)
+      if (!sourceKind || !targetKind) return null
+      return {
+        project: current,
+        resolved: resolveConnection(
+          'planDiagram',
+          { kind: sourceKind, id: source.id },
+          { kind: targetKind, id: target.id }
+        )
+      }
+    },
+    [nodes]
+  )
+
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      if (!connection.source || !connection.target) return
+      const result = resolveEdge(connection.source, connection.target)
+      if (!result?.resolved) {
+        setConnectHintAt(Date.now())
+        return
+      }
+      applyConnection(result.resolved, 'add', result.project, updateArtifact)
+    },
+    [resolveEdge, updateArtifact]
+  )
+
+  const onEdgesDelete = useCallback(
+    (deleted: Edge[]) => {
+      for (const edge of deleted) {
+        const result = resolveEdge(edge.source, edge.target)
+        if (result?.resolved) {
+          applyConnection(result.resolved, 'remove', result.project, updateArtifact)
+        }
+      }
+    },
+    [resolveEdge, updateArtifact]
+  )
+
   const autoArrange = async (): Promise<void> => {
     setBusy(true)
     try {
-      const computed = await computePlanLayout(graph.layoutNodes, graph.layoutEdges)
+      const computed = await computePlanLayout(graph.layoutNodes, graph.layoutEdges, layoutMode)
       const next: Record<string, { x: number; y: number }> = {}
       for (const node of graph.layoutNodes) {
         next[node.id] = computed.get(node.id) ?? { x: 0, y: 0 }
@@ -382,7 +498,6 @@ export function PlanDiagram({ project }: { project: Project }) {
           position: next[node.id] ?? node.position
         }))
       )
-      setViewVersion((version) => version + 1)
     } finally {
       setBusy(false)
     }
@@ -396,8 +511,6 @@ export function PlanDiagram({ project }: { project: Project }) {
       </div>
     )
   }
-
-  const ready = layoutReady && nodes.length === graph.nodes.length
 
   return (
     <div className="diagram-block">
@@ -425,6 +538,7 @@ export function PlanDiagram({ project }: { project: Project }) {
           >
             {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
+          <LayoutModeSelect value={layoutMode} onChange={setLayoutMode} />
           <label className="toggle-chip">
             <input
               type="checkbox"
@@ -470,23 +584,60 @@ export function PlanDiagram({ project }: { project: Project }) {
           <span className="selection-hint">
             {t('common.selectionHint')}
           </span>
+          {connectHintAt !== null && (
+            <span className="hint">{t('diagrams.invalidConnection')}</span>
+          )}
         </div>
       </div>
 
       <div className="diagram-canvas diagram-canvas-tall">
-        {!ready ? (
+        {nodes.length === 0 ? (
           <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
-            key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
-            edges={edges}
+            edges={displayEdges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}
+            onConnect={onConnect}
+            onEdgesChange={onEdgesChange}
+            onEdgesDelete={onEdgesDelete}
+            deleteKeyCode={['Backspace', 'Delete']}
+            onBeforeDelete={edgesOnlyDelete}
+            onNodeContextMenu={(event, node) => {
+              event.preventDefault()
+              setCanvasMenu(null)
+              const kind = node.data.tone
+                ? RENAMABLE_TONES[node.data.tone]
+                : undefined
+              if (!kind) return
+              setContextMenu({
+                kind,
+                artifactId: node.data.badge ?? node.id,
+                name: node.data.title,
+                x: event.clientX,
+                y: event.clientY
+              })
+            }}
+            onPaneContextMenu={(event) => {
+              event.preventDefault()
+              setContextMenu(null)
+              const flow = screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY
+              })
+              setCanvasMenu({
+                x: event.clientX,
+                y: event.clientY,
+                flowX: flow.x,
+                flowY: flow.y
+              })
+            }}
             fitView
             fitViewOptions={{ padding: 0.2 }}
-            nodesConnectable={false}
+            connectionRadius={24}
+            nodesConnectable
             elementsSelectable
             multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
             onNodeClick={(event, node) => {
@@ -505,6 +656,36 @@ export function PlanDiagram({ project }: { project: Project }) {
           </ReactFlow>
         )}
       </div>
+      {contextMenu && (
+        <ArtifactContextMenu
+          target={contextMenu}
+          onClose={() => setContextMenu(null)}
+          deletable
+        />
+      )}
+      {canvasMenu && (
+        <CanvasContextMenu
+          position={canvasMenu}
+          kinds={['plan', 'event']}
+          onClose={() => setCanvasMenu(null)}
+          onCreate={(kind, name) => {
+            const offset = artifactNodeOffset(kind)
+            createNamedArtifact(kind, name, 'planDiagram', {
+              x: canvasMenu.flowX - offset.x,
+              y: canvasMenu.flowY - offset.y
+            })
+            setAgentFilter('all')
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+export function PlanDiagram({ project }: { project: Project }) {
+  return (
+    <ReactFlowProvider>
+      <PlanDiagramContent project={project} />
+    </ReactFlowProvider>
   )
 }

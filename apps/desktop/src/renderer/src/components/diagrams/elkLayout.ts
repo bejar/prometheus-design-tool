@@ -13,10 +13,57 @@ export interface ElkLayoutEdge {
   target: string
 }
 
+export type LayoutMode = 'hierarchical' | 'compact' | 'spread'
+
+export function layoutSpacing(mode: LayoutMode): {
+  nodeSpacing: string
+  layerSpacing: string
+} {
+  if (mode === 'compact') return { nodeSpacing: '24', layerSpacing: '50' }
+  if (mode === 'spread') return { nodeSpacing: '60', layerSpacing: '110' }
+  return { nodeSpacing: '40', layerSpacing: '70' }
+}
+
 export interface ElkLayoutOptions {
   direction?: 'DOWN' | 'RIGHT'
   nodeSpacing?: string
   layerSpacing?: string
+  algorithm?: 'layered' | 'mrtree'
+  /** Extra ELK options, applied last so they can override the defaults. */
+  layoutOptions?: Record<string, string>
+}
+
+function buildLayoutOptions(options: ElkLayoutOptions): Record<string, string> {
+  const algorithm = options.algorithm ?? 'layered'
+  const nodeSpacing = options.nodeSpacing ?? '40'
+  const result: Record<string, string> = {
+    'elk.algorithm': algorithm,
+    'elk.direction': options.direction ?? 'DOWN',
+    'elk.spacing.nodeNode': nodeSpacing
+  }
+
+  if (algorithm === 'mrtree') {
+    Object.assign(result, {
+      'elk.mrtree.spacing.nodeNode': nodeSpacing,
+      'elk.mrtree.searchOrder': 'DFS'
+    })
+  } else {
+    Object.assign(result, {
+      'elk.layered.spacing.nodeNodeBetweenLayers': options.layerSpacing ?? '70',
+      'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+      'elk.layered.crossingMinimization.greedySwitch.type': 'TWO_SIDED',
+      'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
+      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+      'elk.layered.cycleBreaking.strategy': 'GREEDY',
+      'elk.spacing.edgeNode': '20',
+      'elk.spacing.edgeEdge': '15',
+      'elk.layered.spacing.edgeNodeBetweenLayers': '30',
+      'elk.layered.spacing.edgeEdgeBetweenLayers': '20',
+      'elk.edgeRouting': 'ORTHOGONAL'
+    })
+  }
+
+  return { ...result, ...options.layoutOptions }
 }
 
 /**
@@ -33,14 +80,7 @@ export async function layoutElk(
   const ids = new Set(nodes.map((node) => node.id))
   const graph: ElkNode = {
     id: 'root',
-    layoutOptions: {
-      'elk.algorithm': 'layered',
-      'elk.direction': options.direction ?? 'DOWN',
-      'elk.layered.spacing.nodeNodeBetweenLayers': options.layerSpacing ?? '70',
-      'elk.spacing.nodeNode': options.nodeSpacing ?? '40',
-      'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
-      'elk.edgeRouting': 'ORTHOGONAL'
-    },
+    layoutOptions: buildLayoutOptions(options),
     children: nodes.map((node) => ({
       id: node.id,
       width: node.width,

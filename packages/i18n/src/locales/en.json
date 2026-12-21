@@ -19,7 +19,8 @@
     "latexSaved": "LaTeX bundle saved to {{path}}",
     "pdfExportFailed": "Could not export the PDF.",
     "diagramExportFailed": "Could not export the diagram.",
-    "latexExportFailed": "Could not export the LaTeX bundle."
+    "latexExportFailed": "Could not export the LaTeX bundle.",
+    "confirmDelete": "Delete {{id}}? References to it will be cleared."
   },
   "menu": {
     "file": "File",
@@ -55,6 +56,9 @@
     "open": "Open",
     "close": "Close",
     "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "back": "Back",
     "delete": "Delete",
     "add": "Add",
     "remove": "Remove",
@@ -101,8 +105,15 @@
     "detailedDesignViews": "Detailed design views"
   },
   "diagrams": {
+    "layout": {
+      "label": "Layout",
+      "hierarchical": "Hierarchical",
+      "compact": "Compact",
+      "spread": "Spread"
+    },
     "computingLayout": "Computing layout…",
     "protocolSequenceHint": "Add messages or participating agents to draw the protocol sequence.",
+    "invalidConnection": "This connection is not allowed.",
     "noAgentType": "No agent type",
     "unknownAgentType": "Unknown agent type",
     "noCapability": "No capability",
@@ -113,9 +124,28 @@
     "agentsCount": "{{count}} agents",
     "messagesAgentsCount": "{{count}} messages · {{agents}} agents",
     "dataKindSubtitle": "{{kind}} data",
+    "rename": {
+      "goal": "Rename goal",
+      "role": "Rename role",
+      "actor": "Rename actor",
+      "perception": "Rename perception",
+      "action": "Rename action",
+      "agent": "Rename agent",
+      "dataSource": "Rename data source",
+      "protocol": "Rename protocol",
+      "plan": "Rename plan",
+      "event": "Rename event",
+      "belief": "Rename belief",
+      "data": "Rename data descriptor"
+    },
+    "deleteConfirm": "Delete “{{name}}”? References to it will be cleared.",
+    "chooseArtifact": "Choose an artifact to create",
+    "createArtifact": "Create artifact",
     "goal": {
       "emptyTitle": "No goals yet",
-      "emptyHint": "Create a goal to start drawing the goal diagram."
+      "emptyHint": "Create a goal to start drawing the goal diagram.",
+      "createGoal": "Create goal",
+      "invalidParent": "That connection would create a cycle."
     },
     "role": {
       "emptyTitle": "No roles yet",
@@ -192,6 +222,7 @@
     "agentType": { "one": "Agent type", "many": "Agent types" },
     "agent": { "one": "Agent", "many": "Agents" },
     "protocol": { "one": "Interaction protocol", "many": "Interaction protocols" },
+    "message": { "one": "Message", "many": "Messages" },
     "dataSource": { "one": "Data source", "many": "Data sources" },
     "capability": { "one": "Capability", "many": "Capabilities" },
     "belief": { "one": "Belief", "many": "Beliefs" },

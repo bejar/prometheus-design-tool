@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Background, Controls, MiniMap, ReactFlow, useNodesState, type Edge } from '@xyflow/react'
+import { Background, Controls, MiniMap, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow, type Connection, type Edge } from '@xyflow/react'
 import type { Project } from '@prometheus/core'
 import { useProjectStore } from '../../store/projectStore'
 import { GraphNode, type GraphFlowNode, type GraphTone } from './GraphNode'
@@ -10,8 +10,30 @@ import type {
   CouplingNodeKind
 } from './couplingLayout'
 import { isSelectionGesture, selectedPositions } from './multiSelect'
+import {
+  ArtifactContextMenu,
+  type ArtifactContextMenuTarget,
+  type RenamableKind
+} from './ArtifactContextMenu'
+import { CanvasContextMenu } from './CanvasContextMenu'
+import {
+  applyConnection,
+  connectorKind,
+  resolveConnection
+} from '../../lib/artifactConnections'
+import { artifactNodeOffset } from '../../lib/contextMenu'
+import { edgesOnlyDelete, useEdgeSelection } from '../../hooks/useEdgeSelection'
+import { edgeEndpointPositions } from '../../lib/edgeSelection'
+import { LayoutModeSelect, useLayoutMode } from './LayoutModeSelect'
+import type { LayoutMode } from './elkLayout'
 
 const nodeTypes = { graph: GraphNode }
+
+const RENAMABLE_TONES: Partial<Record<GraphTone, RenamableKind>> = {
+  role: 'role',
+  dataSource: 'dataSource',
+  data: 'data'
+}
 
 const EDGE_COLORS = {
   roleSource: '#db2777',
@@ -26,18 +48,22 @@ function kindOf(tone: GraphTone | undefined): CouplingNodeKind {
 
 async function computeCouplingLayout(
   nodes: CouplingLayoutNode[],
-  edges: CouplingLayoutEdge[]
+  edges: CouplingLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   const { layoutCouplingGraph } = await import('./couplingLayout')
-  return layoutCouplingGraph(nodes, edges)
+  return layoutCouplingGraph(nodes, edges, mode)
 }
 
-export function DataCouplingDiagram({ project }: { project: Project }) {
+function DataCouplingDiagramContent({ project }: { project: Project }) {
   const { t } = useTranslation()
+  const { screenToFlowPosition } = useReactFlow()
   const [roleFilter, setRoleFilter] = useState('all')
   const openArtifact = useProjectStore((state) => state.openArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
   const replaceDiagramLayout = useProjectStore((state) => state.replaceDiagramLayout)
+  const createNamedArtifact = useProjectStore((state) => state.createNamedArtifact)
+  const updateArtifact = useProjectStore((state) => state.updateArtifact)
 
   const roles = project.specification.roles
   const savedLayout = project.layout.dataCouplingDiagram
@@ -45,13 +71,14 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
   const graph = useMemo(() => {
     const shownRoles =
       roleFilter === 'all' ? roles : roles.filter((role) => role.id === roleFilter)
+    const positioned = new Set(Object.keys(savedLayout))
     const sourceIds = new Set(shownRoles.flatMap((role) => role.dataSourceIds))
-    const sources = project.architecture.dataSources.filter((source) =>
-      sourceIds.has(source.id)
+    const sources = project.architecture.dataSources.filter(
+      (source) => sourceIds.has(source.id) || positioned.has(source.id)
     )
     const dataIds = new Set(sources.flatMap((source) => source.dataIds))
-    const data = project.specification.data.filter((descriptor) =>
-      dataIds.has(descriptor.id)
+    const data = project.specification.data.filter(
+      (descriptor) => dataIds.has(descriptor.id) || positioned.has(descriptor.id)
     )
 
     const nodes: GraphFlowNode[] = [
@@ -89,7 +116,8 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
           title: descriptor.name,
           subtitle: `${descriptor.kind} data`,
           badge: descriptor.id,
-          tone: 'data' as const
+          tone: 'data' as const,
+          shape: 'cube' as const
         }
       }))
     ]
@@ -131,7 +159,9 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
       })),
       layoutEdges: edges.map((edge) => ({ source: edge.source, target: edge.target }))
     }
-  }, [project, roleFilter, roles])
+  }, [project, roleFilter, roles, savedLayout])
+
+  const { edges: displayEdges, onEdgesChange } = useEdgeSelection(graph.edges)
 
   const layoutSignature = `${roleFilter}|${graph.layoutNodes
     .map((node) => node.id)
@@ -140,12 +170,20 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
   const [layoutReady, setLayoutReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [viewVersion, setViewVersion] = useState(0)
   const [nodes, setNodes, onNodesChange] = useNodesState<GraphFlowNode>([])
+  const [layoutMode, setLayoutMode] = useLayoutMode('dataCouplingDiagram')
+  const [contextMenu, setContextMenu] = useState<ArtifactContextMenuTarget | null>(null)
+  const [canvasMenu, setCanvasMenu] = useState<{
+    x: number
+    y: number
+    flowX: number
+    flowY: number
+  } | null>(null)
+  const [connectHintAt, setConnectHintAt] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    setLayoutReady(false)
+    if (nodes.length === 0) setLayoutReady(false)
 
     const missing = graph.layoutNodes.some((node) => !savedLayout[node.id])
     if (!missing) {
@@ -209,12 +247,69 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
     [nodes, setDiagramPositions]
   )
 
+  useEffect(() => {
+    if (connectHintAt === null) return
+    const timer = setTimeout(() => setConnectHintAt(null), 3000)
+    return () => clearTimeout(timer)
+  }, [connectHintAt])
+
+  const resolveEdge = useCallback(
+    (sourceId: string, targetId: string) => {
+      const source = nodes.find((node) => node.id === sourceId)
+      const target = nodes.find((node) => node.id === targetId)
+      const current = useProjectStore.getState().project
+      if (!source || !target || !current) return null
+      const sourceKind = connectorKind(source.data.tone)
+      const targetKind = connectorKind(target.data.tone)
+      if (!sourceKind || !targetKind) return null
+      return {
+        project: current,
+        resolved: resolveConnection(
+          'dataCouplingDiagram',
+          { kind: sourceKind, id: source.id },
+          { kind: targetKind, id: target.id }
+        )
+      }
+    },
+    [nodes]
+  )
+
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      if (!connection.source || !connection.target) return
+      const result = resolveEdge(connection.source, connection.target)
+      if (!result?.resolved) {
+        setConnectHintAt(Date.now())
+        return
+      }
+      applyConnection(result.resolved, 'add', result.project, updateArtifact)
+    },
+    [resolveEdge, updateArtifact]
+  )
+
+  const onEdgesDelete = useCallback(
+    (deleted: Edge[]) => {
+      setDiagramPositions(
+        'dataCouplingDiagram',
+        edgeEndpointPositions(deleted, nodes)
+      )
+      for (const edge of deleted) {
+        const result = resolveEdge(edge.source, edge.target)
+        if (result?.resolved) {
+          applyConnection(result.resolved, 'remove', result.project, updateArtifact)
+        }
+      }
+    },
+    [nodes, resolveEdge, setDiagramPositions, updateArtifact]
+  )
+
   const autoArrange = async (): Promise<void> => {
     setBusy(true)
     try {
       const computed = await computeCouplingLayout(
         graph.layoutNodes,
-        graph.layoutEdges
+        graph.layoutEdges,
+        layoutMode
       )
       const next: Record<string, { x: number; y: number }> = {}
       for (const node of graph.layoutNodes) {
@@ -228,7 +323,6 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
           position: next[node.id] ?? node.position
         }))
       )
-      setViewVersion((version) => version + 1)
     } finally {
       setBusy(false)
     }
@@ -242,8 +336,6 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
       </div>
     )
   }
-
-  const ready = layoutReady && nodes.length === graph.nodes.length
 
   return (
     <div className="diagram-block">
@@ -271,6 +363,7 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
           >
             {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
+          <LayoutModeSelect value={layoutMode} onChange={setLayoutMode} />
         </div>
 
         <div className="diagram-legend">
@@ -285,23 +378,60 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
           <span className="selection-hint">
             {t('common.selectionHint')}
           </span>
+          {connectHintAt !== null && (
+            <span className="hint">{t('diagrams.invalidConnection')}</span>
+          )}
         </div>
       </div>
 
       <div className="diagram-canvas diagram-canvas-tall">
-        {!ready ? (
+        {nodes.length === 0 ? (
           <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
-            key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
-            edges={graph.edges}
+            edges={displayEdges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}
+            onConnect={onConnect}
+            onEdgesDelete={onEdgesDelete}
+            onEdgesChange={onEdgesChange}
+            deleteKeyCode={['Backspace', 'Delete']}
+            onBeforeDelete={edgesOnlyDelete}
+            onNodeContextMenu={(event, node) => {
+              event.preventDefault()
+              setCanvasMenu(null)
+              const kind = node.data.tone
+                ? RENAMABLE_TONES[node.data.tone]
+                : undefined
+              if (!kind) return
+              setContextMenu({
+                kind,
+                artifactId: node.data.badge ?? node.id,
+                name: node.data.title,
+                x: event.clientX,
+                y: event.clientY
+              })
+            }}
+            onPaneContextMenu={(event) => {
+              event.preventDefault()
+              setContextMenu(null)
+              const flow = screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY
+              })
+              setCanvasMenu({
+                x: event.clientX,
+                y: event.clientY,
+                flowX: flow.x,
+                flowY: flow.y
+              })
+            }}
             fitView
             fitViewOptions={{ padding: 0.2 }}
-            nodesConnectable={false}
+            connectionRadius={24}
+            nodesConnectable
             elementsSelectable
             multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
             onNodeClick={(event, node) => {
@@ -320,6 +450,36 @@ export function DataCouplingDiagram({ project }: { project: Project }) {
           </ReactFlow>
         )}
       </div>
+      {contextMenu && (
+        <ArtifactContextMenu
+          target={contextMenu}
+          onClose={() => setContextMenu(null)}
+          deletable
+        />
+      )}
+      {canvasMenu && (
+        <CanvasContextMenu
+          position={canvasMenu}
+          kinds={['role', 'dataSource', 'data']}
+          onClose={() => setCanvasMenu(null)}
+          onCreate={(kind, name) => {
+            const offset = artifactNodeOffset(kind)
+            createNamedArtifact(kind, name, 'dataCouplingDiagram', {
+              x: canvasMenu.flowX - offset.x,
+              y: canvasMenu.flowY - offset.y
+            })
+            setRoleFilter('all')
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+export function DataCouplingDiagram({ project }: { project: Project }) {
+  return (
+    <ReactFlowProvider>
+      <DataCouplingDiagramContent project={project} />
+    </ReactFlowProvider>
   )
 }

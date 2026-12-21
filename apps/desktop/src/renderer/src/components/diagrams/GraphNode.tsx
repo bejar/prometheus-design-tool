@@ -23,6 +23,8 @@ export interface GraphNodeData extends Record<string, unknown> {
   subtitle?: string
   badge?: string
   tone?: GraphTone
+  accent?: string
+  tooltip?: string
   meta?: string[]
   shape?:
     | 'card'
@@ -37,6 +39,8 @@ export interface GraphNodeData extends Record<string, unknown> {
     | 'actor'
     | 'stickman'
     | 'roleRect'
+    | 'cube'
+    | 'book'
 }
 
 export type GraphFlowNode = Node<GraphNodeData, 'graph'>
@@ -141,7 +145,12 @@ export function GraphNode({ data, selected }: NodeProps<GraphFlowNode>) {
       className={`graph-node graph-node-${tone} ${
         shape !== 'card' ? `graph-node-${shape}` : ''
       } ${selected ? 'is-selected' : ''}`}
-      title={`${data.title}${data.subtitle ? ` · ${data.subtitle}` : ''}`}
+      title={data.tooltip ?? `${data.title}${data.subtitle ? ` · ${data.subtitle}` : ''}`}
+      style={
+        data.accent
+          ? { borderLeftColor: data.accent, background: `${data.accent}1a` }
+          : undefined
+      }
     >
       {shape === 'database' ? (
         <svg
@@ -184,6 +193,28 @@ export function GraphNode({ data, selected }: NodeProps<GraphFlowNode>) {
           <circle cx="80" cy="30" r="12" />
           <path d="M 80 42 V 74 M 58 56 H 102 M 80 74 L 60 102 M 80 74 L 100 102" />
         </svg>
+      ) : shape === 'cube' ? (
+        <svg
+          className="graph-node-outline"
+          viewBox="0 0 120 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polygon className="cube-top" points="60,6 114,33 60,60 6,33" />
+          <polygon className="cube-left" points="6,33 60,60 60,114 6,87" />
+          <polygon className="cube-right" points="114,33 60,60 60,114 114,87" />
+        </svg>
+      ) : shape === 'book' ? (
+        <svg
+          className="graph-node-outline"
+          viewBox="0 0 160 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path className="book-left" d="M 8 22 Q 44 10 80 30 L 80 108 Q 44 88 8 100 Z" />
+          <path className="book-right" d="M 152 22 Q 116 10 80 30 L 80 108 Q 116 88 152 100 Z" />
+          <path className="book-spine" d="M 80 30 L 80 108" />
+        </svg>
       ) : (
         outline && (
           <svg
@@ -203,6 +234,7 @@ export function GraphNode({ data, selected }: NodeProps<GraphFlowNode>) {
           type="target"
           position={POSITIONS[side]}
           className="diagram-handle"
+          isConnectableStart={false}
           style={handleStyle(side)}
         />
       ))}
@@ -213,13 +245,21 @@ export function GraphNode({ data, selected }: NodeProps<GraphFlowNode>) {
           type="source"
           position={POSITIONS[side]}
           className="diagram-handle"
+          isConnectableEnd={false}
           style={handleStyle(side)}
         />
       ))}
 
       <div className="graph-node-top">
         <span className="graph-node-title">{data.title}</span>
-        {data.badge && <span className="graph-node-badge">{data.badge}</span>}
+        {data.badge && (
+          <span
+            className="graph-node-badge"
+            style={data.accent ? { color: data.accent } : undefined}
+          >
+            {data.badge}
+          </span>
+        )}
       </div>
       {data.subtitle && <span className="graph-node-subtitle">{data.subtitle}</span>}
       {data.meta && data.meta.length > 0 && (

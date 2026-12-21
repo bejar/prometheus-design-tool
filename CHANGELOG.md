@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0] - 2026-12-21
+
+### Added
+
+- Layout selector (Hierarchical, Compact, Spread) for every ELK-backed diagram, with tuned crossing minimization; the goal diagram now uses ELK's tree algorithm.
+- Context menus in the Role, Data coupling, Agent–role and Plan diagrams for creating, renaming and deleting artifacts, plus connector dragging to add or remove their associations. Edges can be selected and removed with Delete/Backspace.
+- The main window restores its position, size and maximized state, and file dialogs reopen in the last used directory.
+- The application version is shown next to the toolbar brand and in the About dialog.
+- Plan nodes are tinted with their capability agent's colour (all agent colours are listed in the tooltip), data nodes render as cubes, belief nodes as open books, and goal nodes as circles consistent with the goal diagram.
+- `npm run i18n:audit` now also scans the reporting package and detects multiline JSX text and label literals.
+
+### Changed
+
+- The System overview is read-only again; derived agent–data source edges are labelled with the connecting role IDs.
+- The Problems panel shows artifact names instead of internal schema paths, keeping the path as a tooltip.
+- Hovering or selecting an edge highlights it with a colour and thickness change.
+
 ## [0.3.1] - 2026-12-18
 
 ### Added

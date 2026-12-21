@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Background, Controls, MiniMap, ReactFlow, useNodesState, type Edge } from '@xyflow/react'
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  ReactFlowProvider,
+  useNodesState,
+  useReactFlow,
+  type Connection,
+  type Edge
+} from '@xyflow/react'
 import type { Project } from '@prometheus/core'
 import { useProjectStore } from '../../store/projectStore'
 import {
@@ -11,6 +21,17 @@ import {
 } from './GraphNode'
 import type { RoleLayoutEdge, RoleLayoutNode, RoleLayoutNodeKind } from './roleLayout'
 import { isSelectionGesture, selectedPositions } from './multiSelect'
+import {
+  ArtifactContextMenu,
+  type ArtifactContextMenuTarget
+} from './ArtifactContextMenu'
+import { CanvasContextMenu } from './CanvasContextMenu'
+import { resolveRoleConnection, type RoleConnection } from '../../lib/roleConnections'
+import { artifactNodeOffset } from '../../lib/contextMenu'
+import { edgesOnlyDelete, useEdgeSelection } from '../../hooks/useEdgeSelection'
+import { edgeEndpointPositions } from '../../lib/edgeSelection'
+import { LayoutModeSelect, useLayoutMode } from './LayoutModeSelect'
+import type { LayoutMode } from './elkLayout'
 
 const nodeTypes = { graph: GraphNode }
 
@@ -36,16 +57,20 @@ function sizeOfTone(tone: GraphTone | undefined): { width: number; height: numbe
 
 async function computeRoleLayout(
   nodes: RoleLayoutNode[],
-  edges: RoleLayoutEdge[]
+  edges: RoleLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   const { layoutRoleGraph } = await import('./roleLayout')
-  return layoutRoleGraph(nodes, edges)
+  return layoutRoleGraph(nodes, edges, mode)
 }
 
-export function RoleDiagram({ project }: { project: Project }) {
+function RoleDiagramContent({ project }: { project: Project }) {
   const { t } = useTranslation()
+  const { screenToFlowPosition, fitView } = useReactFlow()
   const [roleFilter, setRoleFilter] = useState('all')
   const openArtifact = useProjectStore((state) => state.openArtifact)
+  const createNamedArtifact = useProjectStore((state) => state.createNamedArtifact)
+  const updateArtifact = useProjectStore((state) => state.updateArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
   const replaceDiagramLayout = useProjectStore((state) => state.replaceDiagramLayout)
 
@@ -55,17 +80,20 @@ export function RoleDiagram({ project }: { project: Project }) {
   const graph = useMemo(() => {
     const shownRoles =
       roleFilter === 'all' ? roles : roles.filter((role) => role.id === roleFilter)
+    const positioned = new Set(Object.keys(savedLayout))
 
     const goalIds = new Set(shownRoles.flatMap((role) => role.goalIds))
     const perceptionIds = new Set(shownRoles.flatMap((role) => role.perceptionIds))
     const actionIds = new Set(shownRoles.flatMap((role) => role.actionIds))
 
-    const goals = project.specification.goals.filter((goal) => goalIds.has(goal.id))
-    const perceptions = project.specification.perceptions.filter((perception) =>
-      perceptionIds.has(perception.id)
+    const goals = project.specification.goals.filter(
+      (goal) => goalIds.has(goal.id) || positioned.has(goal.id)
     )
-    const actions = project.specification.actions.filter((action) =>
-      actionIds.has(action.id)
+    const perceptions = project.specification.perceptions.filter(
+      (perception) => perceptionIds.has(perception.id) || positioned.has(perception.id)
+    )
+    const actions = project.specification.actions.filter(
+      (action) => actionIds.has(action.id) || positioned.has(action.id)
     )
 
     const boundary = [
@@ -81,7 +109,9 @@ export function RoleDiagram({ project }: { project: Project }) {
     const shownActors =
       roleFilter === 'all'
         ? project.specification.actors
-        : project.specification.actors.filter((actor) => boundaryActorIds.has(actor.id))
+        : project.specification.actors.filter(
+            (actor) => boundaryActorIds.has(actor.id) || positioned.has(actor.id)
+          )
 
     const nodes: GraphFlowNode[] = [
       ...shownActors.map((actor) => ({
@@ -185,7 +215,7 @@ export function RoleDiagram({ project }: { project: Project }) {
         target: edge.target
       }))
     }
-  }, [project, roleFilter, roles])
+  }, [project, roleFilter, roles, savedLayout])
 
   const layoutSignature = `${roleFilter}|${graph.layoutNodes
     .map((node) => node.id)
@@ -194,12 +224,20 @@ export function RoleDiagram({ project }: { project: Project }) {
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
   const [layoutReady, setLayoutReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [viewVersion, setViewVersion] = useState(0)
   const [nodes, setNodes, onNodesChange] = useNodesState<GraphFlowNode>([])
+  const [contextMenu, setContextMenu] = useState<ArtifactContextMenuTarget | null>(null)
+  const [connectHintAt, setConnectHintAt] = useState<number | null>(null)
+  const [layoutMode, setLayoutMode] = useLayoutMode('roleDiagram')
+  const [canvasMenu, setCanvasMenu] = useState<{
+    x: number
+    y: number
+    flowX: number
+    flowY: number
+  } | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    setLayoutReady(false)
+    if (nodes.length === 0) setLayoutReady(false)
 
     const missing = graph.layoutNodes.some((node) => !savedLayout[node.id])
     if (!missing) {
@@ -252,6 +290,12 @@ export function RoleDiagram({ project }: { project: Project }) {
     })
   }, [graph, layoutReady, positions, savedLayout, setNodes])
 
+  useEffect(() => {
+    if (connectHintAt === null) return
+    const timer = setTimeout(() => setConnectHintAt(null), 3000)
+    return () => clearTimeout(timer)
+  }, [connectHintAt])
+
   const edges = useMemo<Edge[]>(() => {
     const byId = new Map(nodes.map((node) => [node.id, node]))
     const result: Edge[] = []
@@ -278,6 +322,8 @@ export function RoleDiagram({ project }: { project: Project }) {
     return result
   }, [graph.edgeSpecs, nodes])
 
+  const { edges: displayEdges, onEdgesChange } = useEdgeSelection(edges)
+
   const onNodeDragStop = useCallback(
     (_event: unknown, node: GraphFlowNode) => {
       const positions = selectedPositions(nodes)
@@ -289,10 +335,104 @@ export function RoleDiagram({ project }: { project: Project }) {
     [nodes, setDiagramPositions]
   )
 
+  const applyConnection = useCallback(
+    (resolved: RoleConnection, mode: 'add' | 'remove') => {
+      const current = useProjectStore.getState().project
+      if (!current) return
+
+      if (resolved.type === 'actorPerception') {
+        const perception = current.specification.perceptions.find(
+          (item) => item.id === resolved.perceptionId
+        )
+        if (!perception) return
+        if (mode === 'add') {
+          updateArtifact('perception', perception.id, { actorId: resolved.actorId })
+        } else if (perception.actorId === resolved.actorId) {
+          updateArtifact('perception', perception.id, { actorId: null })
+        }
+        return
+      }
+
+      if (resolved.type === 'actorAction') {
+        const action = current.specification.actions.find(
+          (item) => item.id === resolved.actionId
+        )
+        if (!action) return
+        if (mode === 'add') {
+          updateArtifact('action', action.id, { actorId: resolved.actorId })
+        } else if (action.actorId === resolved.actorId) {
+          updateArtifact('action', action.id, { actorId: null })
+        }
+        return
+      }
+
+      const role = current.specification.roles.find((item) => item.id === resolved.roleId)
+      if (!role) return
+
+      if (resolved.type === 'roleGoal') {
+        const goalIds =
+          mode === 'add'
+            ? [...new Set([...role.goalIds, resolved.goalId])]
+            : role.goalIds.filter((id) => id !== resolved.goalId)
+        updateArtifact('role', role.id, { goalIds })
+      } else if (resolved.type === 'rolePerception') {
+        const perceptionIds =
+          mode === 'add'
+            ? [...new Set([...role.perceptionIds, resolved.perceptionId])]
+            : role.perceptionIds.filter((id) => id !== resolved.perceptionId)
+        updateArtifact('role', role.id, { perceptionIds })
+      } else {
+        const actionIds =
+          mode === 'add'
+            ? [...new Set([...role.actionIds, resolved.actionId])]
+            : role.actionIds.filter((id) => id !== resolved.actionId)
+        updateArtifact('role', role.id, { actionIds })
+      }
+    },
+    [updateArtifact]
+  )
+
+  const connectionFor = useCallback(
+    (sourceId: string, targetId: string): RoleConnection | null => {
+      const source = nodes.find((node) => node.id === sourceId)
+      const target = nodes.find((node) => node.id === targetId)
+      if (!source || !target) return null
+      return resolveRoleConnection(
+        { kind: kindOf(source.data.tone), id: source.id },
+        { kind: kindOf(target.data.tone), id: target.id }
+      )
+    },
+    [nodes]
+  )
+
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      if (!connection.source || !connection.target) return
+      const resolved = connectionFor(connection.source, connection.target)
+      if (!resolved) {
+        setConnectHintAt(Date.now())
+        return
+      }
+      applyConnection(resolved, 'add')
+    },
+    [applyConnection, connectionFor]
+  )
+
+  const onEdgesDelete = useCallback(
+    (deleted: Edge[]) => {
+      setDiagramPositions('roleDiagram', edgeEndpointPositions(deleted, nodes))
+      for (const edge of deleted) {
+        const resolved = connectionFor(edge.source, edge.target)
+        if (resolved) applyConnection(resolved, 'remove')
+      }
+    },
+    [applyConnection, connectionFor, nodes, setDiagramPositions]
+  )
+
   const autoArrange = async (): Promise<void> => {
     setBusy(true)
     try {
-      const computed = await computeRoleLayout(graph.layoutNodes, graph.layoutEdges)
+      const computed = await computeRoleLayout(graph.layoutNodes, graph.layoutEdges, layoutMode)
       const next: Record<string, { x: number; y: number }> = {}
       for (const node of graph.layoutNodes) {
         next[node.id] = computed.get(node.id) ?? { x: 0, y: 0 }
@@ -305,7 +445,9 @@ export function RoleDiagram({ project }: { project: Project }) {
           position: next[node.id] ?? node.position
         }))
       )
-      setViewVersion((version) => version + 1)
+      window.requestAnimationFrame(() => {
+        void fitView({ padding: 0.2 })
+      })
     } finally {
       setBusy(false)
     }
@@ -319,8 +461,6 @@ export function RoleDiagram({ project }: { project: Project }) {
       </div>
     )
   }
-
-  const ready = layoutReady && nodes.length === graph.nodes.length
 
   return (
     <div className="diagram-block">
@@ -348,6 +488,7 @@ export function RoleDiagram({ project }: { project: Project }) {
           >
             {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
+          <LayoutModeSelect value={layoutMode} onChange={setLayoutMode} />
         </div>
 
         <div className="diagram-legend">
@@ -374,22 +515,55 @@ export function RoleDiagram({ project }: { project: Project }) {
           <span className="selection-hint">
             {t('common.selectionHint')}
           </span>
+          {connectHintAt !== null && (
+            <span className="hint">{t('diagrams.invalidConnection')}</span>
+          )}
         </div>
       </div>
 
       <div className="diagram-canvas diagram-canvas-tall">
-        {!ready ? (
+        {nodes.length === 0 ? (
           <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
-            key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
-            edges={edges}
+            edges={displayEdges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}
+            onConnect={onConnect}
+            onEdgesChange={onEdgesChange}
+            onEdgesDelete={onEdgesDelete}
+            deleteKeyCode={['Backspace', 'Delete']}
+            onBeforeDelete={edgesOnlyDelete}
+            onNodeContextMenu={(event, node) => {
+              event.preventDefault()
+              setCanvasMenu(null)
+              setContextMenu({
+                kind: kindOf(node.data.tone),
+                artifactId: node.data.badge ?? node.id,
+                name: node.data.title,
+                x: event.clientX,
+                y: event.clientY
+              })
+            }}
+            onPaneContextMenu={(event) => {
+              event.preventDefault()
+              setContextMenu(null)
+              const flow = screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY
+              })
+              setCanvasMenu({
+                x: event.clientX,
+                y: event.clientY,
+                flowX: flow.x,
+                flowY: flow.y
+              })
+            }}
             fitView
             fitViewOptions={{ padding: 0.2 }}
+            connectionRadius={24}
             nodesConnectable={false}
             elementsSelectable
             multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
@@ -409,6 +583,36 @@ export function RoleDiagram({ project }: { project: Project }) {
           </ReactFlow>
         )}
       </div>
+      {contextMenu && (
+        <ArtifactContextMenu
+          target={contextMenu}
+          onClose={() => setContextMenu(null)}
+          deletable
+        />
+      )}
+      {canvasMenu && (
+        <CanvasContextMenu
+          position={canvasMenu}
+          kinds={['role', 'goal', 'perception', 'action', 'actor']}
+          onClose={() => setCanvasMenu(null)}
+          onCreate={(kind, name) => {
+            const offset = artifactNodeOffset(kind)
+            createNamedArtifact(kind, name, 'roleDiagram', {
+              x: canvasMenu.flowX - offset.x,
+              y: canvasMenu.flowY - offset.y
+            })
+            setRoleFilter('all')
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+export function RoleDiagram({ project }: { project: Project }) {
+  return (
+    <ReactFlowProvider>
+      <RoleDiagramContent project={project} />
+    </ReactFlowProvider>
   )
 }

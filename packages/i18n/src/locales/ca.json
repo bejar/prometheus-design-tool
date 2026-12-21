@@ -19,7 +19,8 @@
     "latexSaved": "Paquet LaTeX desat a {{path}}",
     "pdfExportFailed": "No s'ha pogut exportar el PDF.",
     "diagramExportFailed": "No s'ha pogut exportar el diagrama.",
-    "latexExportFailed": "No s'ha pogut exportar el paquet LaTeX."
+    "latexExportFailed": "No s'ha pogut exportar el paquet LaTeX.",
+    "confirmDelete": "Voleu eliminar {{id}}? S'esborraran les referències."
   },
   "menu": {
     "file": "Fitxer",
@@ -55,6 +56,9 @@
     "open": "Obre",
     "close": "Tanca",
     "cancel": "Cancel·la",
+    "save": "Desa",
+    "create": "Crea",
+    "back": "Enrere",
     "delete": "Elimina",
     "add": "Afegeix",
     "remove": "Treu",
@@ -101,8 +105,15 @@
     "detailedDesignViews": "Vistes de disseny detallat"
   },
   "diagrams": {
+    "layout": {
+      "label": "Disposició",
+      "hierarchical": "Jeràrquica",
+      "compact": "Compacta",
+      "spread": "Àmplia"
+    },
     "computingLayout": "Calculant el disseny…",
     "protocolSequenceHint": "Afegiu missatges o agents participants per dibuixar la seqüència del protocol.",
+    "invalidConnection": "Aquesta connexió no està permesa.",
     "noAgentType": "Sense tipus d'agent",
     "unknownAgentType": "Tipus d'agent desconegut",
     "noCapability": "Sense capacitat",
@@ -113,9 +124,28 @@
     "agentsCount": "{{count}} agents",
     "messagesAgentsCount": "{{count}} missatges · {{agents}} agents",
     "dataKindSubtitle": "Dades: {{kind}}",
+    "rename": {
+      "goal": "Reanomena l'objectiu",
+      "role": "Reanomena el rol",
+      "actor": "Reanomena l'actor",
+      "perception": "Reanomena la percepció",
+      "action": "Reanomena l'acció",
+      "agent": "Reanomena l'agent",
+      "dataSource": "Reanomena la font de dades",
+      "protocol": "Reanomena el protocol",
+      "plan": "Reanomena el pla",
+      "event": "Reanomena l'esdeveniment",
+      "belief": "Reanomena la creença",
+      "data": "Reanomena el descriptor de dades"
+    },
+    "deleteConfirm": "Voleu eliminar «{{name}}»? S'esborraran les referències.",
+    "chooseArtifact": "Trieu un artefacte per crear",
+    "createArtifact": "Crea un artefacte",
     "goal": {
       "emptyTitle": "Encara no hi ha objectius",
-      "emptyHint": "Creeu un objectiu per començar a dibuixar el diagrama d'objectius."
+      "emptyHint": "Creeu un objectiu per començar a dibuixar el diagrama d'objectius.",
+      "createGoal": "Crea un objectiu",
+      "invalidParent": "Aquesta connexió crearia un cicle."
     },
     "role": {
       "emptyTitle": "Encara no hi ha rols",
@@ -192,6 +222,7 @@
     "agentType": { "one": "Tipus d'agent", "many": "Tipus d'agent" },
     "agent": { "one": "Agent", "many": "Agents" },
     "protocol": { "one": "Protocol d'interacció", "many": "Protocols d'interacció" },
+    "message": { "one": "Missatge", "many": "Missatges" },
     "dataSource": { "one": "Font de dades", "many": "Fonts de dades" },
     "capability": { "one": "Capacitat", "many": "Capacitats" },
     "belief": { "one": "Creença", "many": "Creençes" },

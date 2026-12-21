@@ -78,6 +78,12 @@ interface ProjectStore {
   selectArtifact: (id: string | null) => void
   updateMetadata: (patch: Partial<ProjectMetadata>) => void
   createArtifact: (kind: EditableKind, protocolId?: string) => void
+  createNamedArtifact: (
+    kind: EditableKind,
+    name: string,
+    diagram: keyof DiagramLayout,
+    position?: DiagramPosition
+  ) => void
   createSubScenario: (parentId: string) => void
   updateArtifact: <K extends EditableKind>(
     kind: K,
@@ -85,6 +91,7 @@ interface ProjectStore {
     patch: Partial<EditableArtifactMap[K]>
   ) => void
   deleteArtifact: (kind: EditableKind, id: string) => void
+  removeArtifact: (kind: EditableKind, id: string) => void
   setDiagramPosition: (
     diagram: keyof DiagramLayout,
     nodeId: string,
@@ -295,6 +302,23 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     })
   },
 
+  createNamedArtifact: (kind, name, diagram, position) => {
+    const { project } = get()
+    if (!project) return
+    const result = createProjectArtifact(project, kind)
+    let next = updateProjectArtifact(result.project, kind, result.id, { name })
+    if (position) {
+      next = {
+        ...next,
+        layout: {
+          ...next.layout,
+          [diagram]: { ...next.layout[diagram], [result.id]: position }
+        }
+      }
+    }
+    set({ project: touchProject(next), dirty: true })
+  },
+
   createSubScenario: (parentId) => {
     const { project } = get()
     if (!project) return
@@ -320,15 +344,19 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     })
   },
 
-  deleteArtifact: (kind, id) => {
+  removeArtifact: (kind, id) => {
     const { project, selectedArtifactId } = get()
     if (!project) return
-    if (!window.confirm(`Delete ${id}? References to it will be cleared.`)) return
     set({
       project: touchProject(removeProjectArtifact(project, kind, id)),
       dirty: true,
       selectedArtifactId: selectedArtifactId === id ? null : selectedArtifactId
     })
+  },
+
+  deleteArtifact: (kind, id) => {
+    if (!window.confirm(i18n.t('notices.confirmDelete', { id }))) return
+    get().removeArtifact(kind, id)
   },
 
   setDiagramPosition: (diagram, nodeId, position) => {

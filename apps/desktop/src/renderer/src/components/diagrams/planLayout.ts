@@ -1,9 +1,13 @@
-import { layoutElk } from './elkLayout'
+import { layoutElk, layoutSpacing, type LayoutMode } from './elkLayout'
 
 export const PLAN_NODE_WIDTH = 200
 export const PLAN_NODE_HEIGHT = 80
 export const PLAN_ACTION_SIZE = 160
 export const PLAN_EVENT_HEIGHT = 110
+export const PLAN_GOAL_SIZE = 160
+export const PLAN_DATA_SIZE = 120
+export const PLAN_BELIEF_WIDTH = 160
+export const PLAN_BELIEF_HEIGHT = 120
 
 export type PlanLayoutNodeKind =
   | 'event'
@@ -33,6 +37,15 @@ export function planDimensions(kind: PlanLayoutNodeKind): {
   }
   if (kind === 'event') {
     return { width: PLAN_NODE_WIDTH, height: PLAN_EVENT_HEIGHT }
+  }
+  if (kind === 'goal') {
+    return { width: PLAN_GOAL_SIZE, height: PLAN_GOAL_SIZE }
+  }
+  if (kind === 'data') {
+    return { width: PLAN_DATA_SIZE, height: PLAN_DATA_SIZE }
+  }
+  if (kind === 'belief') {
+    return { width: PLAN_BELIEF_WIDTH, height: PLAN_BELIEF_HEIGHT }
   }
   return { width: PLAN_NODE_WIDTH, height: PLAN_NODE_HEIGHT }
 }
@@ -66,7 +79,8 @@ function fallbackLayout(
 
 export async function layoutPlanGraph(
   nodes: PlanLayoutNode[],
-  edges: PlanLayoutEdge[]
+  edges: PlanLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   if (nodes.length === 0) return new Map()
 
@@ -76,7 +90,9 @@ export async function layoutPlanGraph(
       ...planDimensions(node.kind)
     })),
     edges,
-    { direction: 'RIGHT', layerSpacing: '90', nodeSpacing: '50' }
+    mode === 'hierarchical'
+      ? { direction: 'RIGHT', layerSpacing: '90', nodeSpacing: '50' }
+      : { direction: 'RIGHT', ...layoutSpacing(mode) }
   )
 
   return positions.size === nodes.length ? positions : fallbackLayout(nodes)

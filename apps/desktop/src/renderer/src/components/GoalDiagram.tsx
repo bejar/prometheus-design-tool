@@ -8,20 +8,33 @@ import {
   MiniMap,
   Position,
   ReactFlow,
+  ReactFlowProvider,
   useNodesState,
+  useReactFlow,
   type Edge,
+  type Connection,
   type Node,
   type NodeProps
 } from '@xyflow/react'
 import type { Goal, Project, TreeLayoutNode } from '@prometheus/core'
 import { useProjectStore } from '../store/projectStore'
 import { isSelectionGesture, selectedPositions } from './diagrams/multiSelect'
+import { canSetGoalParent } from '../lib/goalGraph'
+import { edgesOnlyDelete, useEdgeSelection } from '../hooks/useEdgeSelection'
+import {
+  ArtifactContextMenu,
+  type ArtifactContextMenuTarget
+} from './diagrams/ArtifactContextMenu'
+import { GoalCanvasContextMenu } from './diagrams/GoalCanvasContextMenu'
+import { LayoutModeSelect, useLayoutMode } from './diagrams/LayoutModeSelect'
+import type { LayoutMode } from './diagrams/elkLayout'
 
 async function computeGoalLayout(
-  nodes: TreeLayoutNode[]
+  nodes: TreeLayoutNode[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   const { layoutGoalGraph } = await import('./diagrams/goalLayout')
-  return layoutGoalGraph(nodes)
+  return layoutGoalGraph(nodes, mode)
 }
 
 interface GoalNodeData extends Record<string, unknown> {
@@ -58,9 +71,11 @@ function GoalNode({ data, selected }: NodeProps<GoalFlowNode>) {
 
 const nodeTypes = { goal: GoalNode }
 
-export function GoalDiagram({ project }: { project: Project }) {
+function GoalDiagramContent({ project }: { project: Project }) {
   const { t } = useTranslation()
+  const { screenToFlowPosition, fitView } = useReactFlow()
   const selectArtifact = useProjectStore((state) => state.selectArtifact)
+  const updateArtifact = useProjectStore((state) => state.updateArtifact)
   const setDiagramPositions = useProjectStore((state) => state.setDiagramPositions)
   const replaceDiagramLayout = useProjectStore((state) => state.replaceDiagramLayout)
 
@@ -73,12 +88,20 @@ export function GoalDiagram({ project }: { project: Project }) {
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
   const [layoutReady, setLayoutReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [viewVersion, setViewVersion] = useState(0)
   const [nodes, setNodes, onNodesChange] = useNodesState<GoalFlowNode>([])
+  const [contextMenu, setContextMenu] = useState<ArtifactContextMenuTarget | null>(null)
+  const [connectHintAt, setConnectHintAt] = useState<number | null>(null)
+  const [layoutMode, setLayoutMode] = useLayoutMode('goalDiagram')
+  const [canvasMenu, setCanvasMenu] = useState<{
+    x: number
+    y: number
+    flowX: number
+    flowY: number
+  } | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    setLayoutReady(false)
+    if (nodes.length === 0) setLayoutReady(false)
 
     const fromFile = project.layout.goalDiagram
     const missing = goals.some((goal) => !fromFile[goal.id])
@@ -159,6 +182,12 @@ export function GoalDiagram({ project }: { project: Project }) {
     })
   }, [goals, layoutReady, positions, savedLayout, childCounts, setNodes])
 
+  useEffect(() => {
+    if (connectHintAt === null) return
+    const timer = setTimeout(() => setConnectHintAt(null), 3000)
+    return () => clearTimeout(timer)
+  }, [connectHintAt])
+
   const edges = useMemo<Edge[]>(() => {
     const goalIds = new Set(goals.map((goal) => goal.id))
     return goals
@@ -173,6 +202,8 @@ export function GoalDiagram({ project }: { project: Project }) {
       }))
   }, [goals])
 
+  const { edges: displayEdges, onEdgesChange } = useEdgeSelection(edges)
+
   const onNodeDragStop = useCallback(
     (_event: unknown, node: GoalFlowNode) => {
       const positions = selectedPositions(nodes)
@@ -184,10 +215,37 @@ export function GoalDiagram({ project }: { project: Project }) {
     [nodes, setDiagramPositions]
   )
 
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      const { source, target } = connection
+      if (!source || !target || source === target) return
+      if (!canSetGoalParent(goals, target, source)) {
+        setConnectHintAt(Date.now())
+        return
+      }
+      updateArtifact('goal', target, { parentId: source })
+    },
+    [goals, updateArtifact]
+  )
+
+  const onEdgesDelete = useCallback(
+    (deleted: Edge[]) => {
+      for (const edge of deleted) {
+        const target = project.specification.goals.find(
+          (goal) => goal.id === edge.target
+        )
+        if (target && target.parentId === edge.source) {
+          updateArtifact('goal', target.id, { parentId: null })
+        }
+      }
+    },
+    [project.specification.goals, updateArtifact]
+  )
+
   const autoArrange = async (): Promise<void> => {
     setBusy(true)
     try {
-      const computed = await computeGoalLayout(goals)
+      const computed = await computeGoalLayout(goals, layoutMode)
       const next: Record<string, { x: number; y: number }> = {}
       for (const goal of goals) {
         next[goal.id] = computed.get(goal.id) ?? { x: 0, y: 0 }
@@ -200,7 +258,9 @@ export function GoalDiagram({ project }: { project: Project }) {
           position: next[node.id] ?? node.position
         }))
       )
-      setViewVersion((version) => version + 1)
+      window.requestAnimationFrame(() => {
+        void fitView({ padding: 0.2 })
+      })
     } finally {
       setBusy(false)
     }
@@ -215,8 +275,6 @@ export function GoalDiagram({ project }: { project: Project }) {
     )
   }
 
-  const ready = layoutReady && nodes.length === goals.length
-
   return (
     <div className="diagram-block">
       <div className="diagram-controls">
@@ -228,6 +286,7 @@ export function GoalDiagram({ project }: { project: Project }) {
         >
           {busy ? t('common.arranging') : t('common.autoArrange')}
         </button>
+        <LayoutModeSelect value={layoutMode} onChange={setLayoutMode} />
         <span className="hint">
           Drag nodes to adjust. Positions are saved in the project; Auto-arrange
           recomputes them.
@@ -235,22 +294,54 @@ export function GoalDiagram({ project }: { project: Project }) {
         <span className="selection-hint">
           {t('common.selectionHint')}
         </span>
+        {connectHintAt !== null && (
+          <span className="hint">{t('diagrams.goal.invalidParent')}</span>
+        )}
       </div>
 
       <div className="goal-diagram">
-        {!ready ? (
+        {nodes.length === 0 ? (
           <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
-            key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
-            edges={edges}
+            edges={displayEdges}
             nodeTypes={nodeTypes}
             onNodesChange={onNodesChange}
             onNodeDragStop={onNodeDragStop}
+            onConnect={onConnect}
+            onEdgesChange={onEdgesChange}
+            onEdgesDelete={onEdgesDelete}
+            deleteKeyCode={['Backspace', 'Delete']}
+            onBeforeDelete={edgesOnlyDelete}
+            onNodeContextMenu={(event, node) => {
+              event.preventDefault()
+              setCanvasMenu(null)
+              setContextMenu({
+                kind: 'goal',
+                artifactId: node.id,
+                name: node.data.goal.name,
+                x: event.clientX,
+                y: event.clientY
+              })
+            }}
+            onPaneContextMenu={(event) => {
+              event.preventDefault()
+              setContextMenu(null)
+              const flow = screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY
+              })
+              setCanvasMenu({
+                x: event.clientX,
+                y: event.clientY,
+                flowX: flow.x - 80,
+                flowY: flow.y - 80
+              })
+            }}
             fitView
             fitViewOptions={{ padding: 0.2 }}
-            nodesConnectable={false}
+            nodesConnectable
             elementsSelectable
             multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
             onNodeClick={(event, node) => {
@@ -269,6 +360,27 @@ export function GoalDiagram({ project }: { project: Project }) {
           </ReactFlow>
         )}
       </div>
+      {contextMenu && (
+        <ArtifactContextMenu
+          target={contextMenu}
+          onClose={() => setContextMenu(null)}
+          deletable
+        />
+      )}
+      {canvasMenu && (
+        <GoalCanvasContextMenu
+          position={canvasMenu}
+          onClose={() => setCanvasMenu(null)}
+        />
+      )}
     </div>
+  )
+}
+
+export function GoalDiagram({ project }: { project: Project }) {
+  return (
+    <ReactFlowProvider>
+      <GoalDiagramContent project={project} />
+    </ReactFlowProvider>
   )
 }

@@ -19,6 +19,8 @@ import type {
   SystemOverviewNodeKind
 } from './systemOverviewLayout'
 import { isSelectionGesture, selectedPositions } from './multiSelect'
+import { LayoutModeSelect, useLayoutMode } from './LayoutModeSelect'
+import type { LayoutMode } from './elkLayout'
 
 const nodeTypes = { graph: GraphNode }
 
@@ -69,10 +71,11 @@ function dimensionsFor(kind: SystemOverviewNodeKind): {
 
 async function computeLayout(
   nodes: SystemOverviewLayoutNode[],
-  edges: SystemOverviewLayoutEdge[]
+  edges: SystemOverviewLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   const { layoutSystemOverviewGraph } = await import('./systemOverviewLayout')
-  return layoutSystemOverviewGraph(nodes, edges)
+  return layoutSystemOverviewGraph(nodes, edges, mode)
 }
 
 export function SystemOverviewDiagram({ project }: { project: Project }) {
@@ -104,17 +107,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
 
     const protocolParticipants = (protocolId: string): string[] => {
       const protocol = project.architecture.protocols.find((item) => item.id === protocolId)
-      if (!protocol) return []
-      return [
-        ...new Set([
-          ...protocol.agentIds,
-          ...protocol.messages.flatMap((message) =>
-            [message.senderAgentId, message.receiverAgentId].filter(
-              (id): id is string => Boolean(id)
-            )
-          )
-        ])
-      ]
+      return protocol ? [...new Set(protocol.agentIds)] : []
     }
 
     const nodes: GraphFlowNode[] = [
@@ -193,14 +186,24 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
     ]
 
     const present = new Set(nodes.map((node) => node.id))
-    const edgeSpecs: Array<{ source: string; target: string; color: string }> = []
+    const edgeSpecs: Array<{
+      source: string
+      target: string
+      color: string
+      label?: string
+    }> = []
     const seen = new Set<string>()
-    const addEdge = (source: string, target: string, color: string): void => {
+    const addEdge = (
+      source: string,
+      target: string,
+      color: string,
+      label?: string
+    ): void => {
       if (!present.has(source) || !present.has(target)) return
       const key = `${source}->${target}`
       if (seen.has(key)) return
       seen.add(key)
-      edgeSpecs.push({ source, target, color })
+      edgeSpecs.push({ source, target, color, ...(label ? { label } : {}) })
     }
 
     for (const agent of agents) {
@@ -211,11 +214,17 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
         addEdge(actionId, agent.id, EDGE_COLORS.action)
       }
 
-      const sourceIds = new Set(
-        agent.roleIds.flatMap((roleId) => roleById.get(roleId)?.dataSourceIds ?? [])
-      )
-      for (const sourceId of sourceIds) {
-        addEdge(agent.id, sourceId, EDGE_COLORS.dataSource)
+      const rolesBySource = new Map<string, string[]>()
+      for (const roleId of agent.roleIds) {
+        for (const sourceId of roleById.get(roleId)?.dataSourceIds ?? []) {
+          rolesBySource.set(sourceId, [
+            ...(rolesBySource.get(sourceId) ?? []),
+            roleId
+          ])
+        }
+      }
+      for (const [sourceId, roleIds] of rolesBySource) {
+        addEdge(agent.id, sourceId, EDGE_COLORS.dataSource, roleIds.join(', '))
       }
     }
 
@@ -259,12 +268,12 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
   const [layoutReady, setLayoutReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [viewVersion, setViewVersion] = useState(0)
   const [nodes, setNodes, onNodesChange] = useNodesState<GraphFlowNode>([])
+  const [layoutMode, setLayoutMode] = useLayoutMode('systemOverviewDiagram')
 
   useEffect(() => {
     let cancelled = false
-    setLayoutReady(false)
+    if (nodes.length === 0) setLayoutReady(false)
 
     const missing = graph.layoutNodes.some((node) => !savedLayout[node.id])
     if (!missing) {
@@ -336,6 +345,12 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
           dimensionsFor(layoutKind(target.data.tone))
         ),
         type: 'straight',
+        ...(spec.label
+          ? {
+              label: spec.label,
+              labelStyle: { fill: '#475467', fontSize: 9 }
+            }
+          : {}),
         style: { stroke: spec.color, strokeWidth: 1.5 }
       })
     }
@@ -357,7 +372,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
   const autoArrange = async (): Promise<void> => {
     setBusy(true)
     try {
-      const computed = await computeLayout(graph.layoutNodes, graph.layoutEdges)
+      const computed = await computeLayout(graph.layoutNodes, graph.layoutEdges, layoutMode)
       const next: Record<string, { x: number; y: number }> = {}
       for (const node of graph.layoutNodes) {
         next[node.id] = computed.get(node.id) ?? { x: 0, y: 0 }
@@ -370,7 +385,6 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
           position: next[node.id] ?? node.position
         }))
       )
-      setViewVersion((version) => version + 1)
     } finally {
       setBusy(false)
     }
@@ -392,7 +406,6 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
     )
   }
 
-  const ready = layoutReady && nodes.length === graph.nodes.length
   const toggleItems: Array<[keyof CategoryToggles, string]> = [
     ['perceptions', 'artifacts.perception.many'],
     ['actions', 'artifacts.action.many'],
@@ -412,6 +425,7 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
           >
             {busy ? t('common.arranging') : t('common.autoArrange')}
           </button>
+          <LayoutModeSelect value={layoutMode} onChange={setLayoutMode} />
           {toggleItems.map(([key, label]) => (
             <label key={key} className="toggle-chip">
               <input
@@ -453,11 +467,10 @@ export function SystemOverviewDiagram({ project }: { project: Project }) {
       </div>
 
       <div className="diagram-canvas diagram-canvas-tall">
-        {!ready ? (
+        {nodes.length === 0 ? (
           <div className="diagram-loading">{t('diagrams.computingLayout')}</div>
         ) : (
           <ReactFlow
-            key={`${layoutSignature}-${viewVersion}`}
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}

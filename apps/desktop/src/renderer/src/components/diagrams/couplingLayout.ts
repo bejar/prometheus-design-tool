@@ -1,8 +1,9 @@
-import { layoutElk } from './elkLayout'
+import { layoutElk, layoutSpacing, type LayoutMode } from './elkLayout'
 
 export const COUPLING_NODE_WIDTH = 200
 export const COUPLING_NODE_HEIGHT = 80
 export const COUPLING_SHAPED_SIZE = 160
+export const COUPLING_DATA_SIZE = 120
 
 export type CouplingNodeKind = 'role' | 'dataSource' | 'data'
 
@@ -12,6 +13,9 @@ export function couplingDimensions(kind: CouplingNodeKind): {
 } {
   if (kind === 'dataSource') {
     return { width: COUPLING_SHAPED_SIZE, height: COUPLING_SHAPED_SIZE }
+  }
+  if (kind === 'data') {
+    return { width: COUPLING_DATA_SIZE, height: COUPLING_DATA_SIZE }
   }
   return { width: COUPLING_NODE_WIDTH, height: COUPLING_NODE_HEIGHT }
 }
@@ -50,7 +54,8 @@ function fallbackLayout(
 
 export async function layoutCouplingGraph(
   nodes: CouplingLayoutNode[],
-  edges: CouplingLayoutEdge[]
+  edges: CouplingLayoutEdge[],
+  mode: LayoutMode = 'hierarchical'
 ): Promise<Map<string, { x: number; y: number }>> {
   if (nodes.length === 0) return new Map()
 
@@ -60,7 +65,7 @@ export async function layoutCouplingGraph(
       ...couplingDimensions(node.kind)
     })),
     edges,
-    { direction: 'RIGHT' }
+    { direction: 'RIGHT', ...layoutSpacing(mode) }
   )
 
   return positions.size === nodes.length ? positions : fallbackLayout(nodes)
