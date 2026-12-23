@@ -201,13 +201,18 @@ export function createSpecificationArtifact(
           goals: [...project.specification.goals, artifact as Goal]
         })
       }
-    case 'scenario':
+    case 'scenario': {
+      const goalId = makeId(SPECIFICATION_PREFIX.goal, existingIds)
+      const goal = defaultArtifact('goal', goalId) as Goal
+      const scenario = { ...(artifact as UseCaseScenario), goalId }
       return {
         id,
         project: withSpecification(project, {
-          scenarios: [...project.specification.scenarios, artifact as UseCaseScenario]
+          goals: [...project.specification.goals, goal],
+          scenarios: [...project.specification.scenarios, scenario]
         })
       }
+    }
     case 'role':
       return {
         id,

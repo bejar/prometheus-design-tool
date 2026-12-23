@@ -50,7 +50,13 @@
     "saveAs": "Guardar como…",
     "reports": "Informes",
     "language": "Idioma",
+    "theme": "Tema",
     "actions": "Acciones del proyecto"
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
   },
   "common": {
     "open": "Abrir",

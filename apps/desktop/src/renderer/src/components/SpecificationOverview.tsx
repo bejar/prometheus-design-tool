@@ -100,15 +100,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
             >
               + {labels.artifact('goal')}
             </button>
-          ) : tab === 'scenarioHierarchy' ? (
-            <button
-              type="button"
-              className="button button-outline button-small"
-              onClick={() => createArtifact('scenario')}
-            >
-              + {labels.artifact('scenario')}
-            </button>
-          ) : (
+          ) : tab === 'roleDiagram' ? (
             <button
               type="button"
               className="button button-outline button-small"
@@ -116,7 +108,7 @@ export function SpecificationOverview({ project }: { project: Project }) {
             >
               + {labels.artifact('role')}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
 

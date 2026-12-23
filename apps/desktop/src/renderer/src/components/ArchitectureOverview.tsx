@@ -48,24 +48,6 @@ export function ArchitectureOverview({ project }: { project: Project }) {
           <button
             type="button"
             role="tab"
-            aria-selected={tab === 'systemOverview'}
-            className={`tab ${tab === 'systemOverview' ? 'is-active' : ''}`}
-            onClick={() => setTab('systemOverview')}
-          >
-            {t('tabs.systemOverview')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'acquaintance'}
-            className={`tab ${tab === 'acquaintance' ? 'is-active' : ''}`}
-            onClick={() => setTab('acquaintance')}
-          >
-            {t('tabs.acquaintance')}
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={tab === 'dataCoupling'}
             className={`tab ${tab === 'dataCoupling' ? 'is-active' : ''}`}
             onClick={() => setTab('dataCoupling')}
@@ -80,6 +62,24 @@ export function ArchitectureOverview({ project }: { project: Project }) {
             onClick={() => setTab('agentRole')}
           >
             {t('tabs.agentRole')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'acquaintance'}
+            className={`tab ${tab === 'acquaintance' ? 'is-active' : ''}`}
+            onClick={() => setTab('acquaintance')}
+          >
+            {t('tabs.acquaintance')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'systemOverview'}
+            className={`tab ${tab === 'systemOverview' ? 'is-active' : ''}`}
+            onClick={() => setTab('systemOverview')}
+          >
+            {t('tabs.systemOverview')}
           </button>
         </div>
 

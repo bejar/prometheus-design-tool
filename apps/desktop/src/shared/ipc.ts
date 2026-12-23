@@ -5,6 +5,7 @@ export const IPC_CHANNELS = {
   exportText: 'file:exportText',
   exportLatex: 'report:exportLatex',
   setMenuLabels: 'app:setMenuLabels',
+  setTheme: 'app:setTheme',
   appInfo: 'app:info'
 } as const
 
@@ -97,6 +98,8 @@ export interface AppInfo {
   version: string
 }
 
+export type ThemeSource = 'light' | 'dark' | 'system'
+
 export interface PrometheusApi {
   openProject: (request: OpenProjectRequest) => Promise<OpenProjectResult>
   saveProject: (request: SaveProjectRequest) => Promise<SaveProjectResult>
@@ -104,5 +107,6 @@ export interface PrometheusApi {
   exportText: (request: ExportTextRequest) => Promise<ExportTextResult>
   exportLatex: (request: ExportLatexRequest) => Promise<ExportLatexResult>
   setMenuLabels: (labels: MenuLabels) => void
+  setTheme: (source: ThemeSource) => void
   getAppInfo: () => Promise<AppInfo>
 }

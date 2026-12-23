@@ -50,7 +50,13 @@
     "saveAs": "Desa com…",
     "reports": "Informes",
     "language": "Idioma",
+    "theme": "Tema",
     "actions": "Accions del projecte"
+  },
+  "theme": {
+    "light": "Clar",
+    "dark": "Fosc",
+    "system": "Sistema"
   },
   "common": {
     "open": "Obre",

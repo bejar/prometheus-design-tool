@@ -50,7 +50,13 @@
     "saveAs": "Save As…",
     "reports": "Reports",
     "language": "Language",
+    "theme": "Theme",
     "actions": "Project actions"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "common": {
     "open": "Open",

@@ -4,6 +4,7 @@ import {
   dialog,
   ipcMain,
   Menu,
+  nativeTheme,
   screen,
   type MenuItemConstructorOptions
 } from 'electron'
@@ -26,6 +27,12 @@ import {
 import { SessionStateStore, sanitizeWindowBounds } from './sessionState'
 
 const isSmokeTest = process.env['PROMETHEUS_SMOKE_TEST'] === '1'
+
+const THEME_BACKGROUND = { light: '#f6f7fb', dark: '#0f141d' } as const
+
+function themeBackground(): string {
+  return nativeTheme.shouldUseDarkColors ? THEME_BACKGROUND.dark : THEME_BACKGROUND.light
+}
 
 const PROJECT_EXTENSIONS = ['pdproj', 'json']
 
@@ -216,6 +223,12 @@ function registerIpcHandlers(sessionState: SessionStateStore): void {
     installMenu(value)
   })
 
+  ipcMain.on(IPC_CHANNELS.setTheme, (_event, value: unknown) => {
+    if (value === 'light' || value === 'dark' || value === 'system') {
+      nativeTheme.themeSource = value
+    }
+  })
+
   ipcMain.handle(
     IPC_CHANNELS.openProject,
     async (_event, request: unknown): Promise<OpenProjectResult> => {
@@ -399,7 +412,7 @@ function createWindow(sessionState: SessionStateStore): void {
     minWidth: 1024,
     minHeight: 680,
     show: false,
-    backgroundColor: '#f6f7fb',
+    backgroundColor: themeBackground(),
     title: 'Prometheus Design Tool',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -410,6 +423,12 @@ function createWindow(sessionState: SessionStateStore): void {
   })
 
   if (bounds.maximized) window.maximize()
+
+  const syncWindowTheme = (): void => {
+    if (!window.isDestroyed()) window.setBackgroundColor(themeBackground())
+  }
+  nativeTheme.on('updated', syncWindowTheme)
+  window.on('closed', () => nativeTheme.removeListener('updated', syncWindowTheme))
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   const persistBounds = (): void => {

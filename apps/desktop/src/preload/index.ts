@@ -7,7 +7,8 @@ import {
   type MenuLabels,
   type OpenProjectRequest,
   type PrometheusApi,
-  type SaveProjectRequest
+  type SaveProjectRequest,
+  type ThemeSource
 } from '../shared/ipc'
 
 const api: PrometheusApi = {
@@ -23,6 +24,7 @@ const api: PrometheusApi = {
     ipcRenderer.invoke(IPC_CHANNELS.exportLatex, request),
   setMenuLabels: (labels: MenuLabels) =>
     ipcRenderer.send(IPC_CHANNELS.setMenuLabels, labels),
+  setTheme: (source: ThemeSource) => ipcRenderer.send(IPC_CHANNELS.setTheme, source),
   getAppInfo: () => ipcRenderer.invoke(IPC_CHANNELS.appInfo)
 }
 

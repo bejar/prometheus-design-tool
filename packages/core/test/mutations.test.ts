@@ -53,6 +53,19 @@ describe('specification mutations', () => {
     expect(validateProject(project)).toEqual([])
   })
 
+  it('creates a linked goal when a root scenario is created', () => {
+    const created = createSpecificationArtifact(createEmptyProject('Scenarios'), 'scenario')
+    const goal = created.project.specification.goals[0]
+    const scenario = created.project.specification.scenarios.find(
+      (item) => item.id === created.id
+    )
+
+    expect(created.project.specification.goals).toHaveLength(1)
+    expect(goal?.name).toBe('New goal')
+    expect(scenario?.goalId).toBe(goal?.id)
+    expect(validateProject(created.project)).toEqual([])
+  })
+
   it('updates an artifact without mutating the original project', () => {
     const created = createSpecificationArtifact(createEmptyProject(), 'goal')
     const updated = updateSpecificationArtifact(created.project, 'goal', created.id, {

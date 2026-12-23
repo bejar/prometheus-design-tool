@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0] - 2026-12-23
+
+### Added
+
+- Light, dark and system themes selectable from the toolbar and persisted across sessions. The native window chrome and background follow the selected theme, and diagram canvases keep the light palette in dark mode.
+- Creating a root use case scenario also creates a linked goal named "New goal" that can be renamed afterwards.
+
+### Changed
+
+- Architecture views are ordered: artifacts, data coupling, agent-role grouping, agent acquaintance, system overview.
+- The scenario hierarchy no longer shows a duplicate "use case scenario" button next to "root scenario".
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

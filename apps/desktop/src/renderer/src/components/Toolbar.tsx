@@ -6,6 +6,7 @@ import {
   localeFrom
 } from '@prometheus/i18n'
 import { setLocale } from '../i18n'
+import { themeFrom, useThemeMode } from '../lib/theme'
 import { useProjectStore } from '../store/projectStore'
 import { ReportsDialog } from './ReportsDialog'
 
@@ -19,6 +20,7 @@ export function Toolbar() {
   const openProject = useProjectStore((state) => state.openProject)
   const saveProject = useProjectStore((state) => state.saveProject)
   const currentLocale = localeFrom(i18n.language)
+  const [themeMode, setThemeMode] = useThemeMode()
 
   useEffect(() => {
     let active = true
@@ -56,6 +58,19 @@ export function Toolbar() {
               {SUPPORTED_LOCALES.map((locale) => (
                 <option key={locale} value={locale}>
                   {LOCALE_LABELS[locale]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="toolbar-language">
+            <span>{t('toolbar.theme')}</span>
+            <select
+              value={themeMode}
+              onChange={(event) => setThemeMode(themeFrom(event.target.value))}
+            >
+              {(['light', 'dark', 'system'] as const).map((mode) => (
+                <option key={mode} value={mode}>
+                  {t(`theme.${mode}`)}
                 </option>
               ))}
             </select>
